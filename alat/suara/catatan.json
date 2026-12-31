@@ -1,0 +1,26 @@
+{
+ "tokoh": {
+  "ibu_penawar": "Suaranya laki-laki: naskah ini ikut terbaca di file Pak Jarot. Perlu direkam ulang dengan suara perempuan.",
+  "mas_keramas": "Suaranya perempuan: naskah ini ikut terbaca di file Alya. Perlu direkam ulang dengan suara laki-laki muda.",
+  "tukang_utang": "Suaranya perempuan: naskah ini ikut terbaca di file Alya. Perlu direkam ulang dengan suara laki-laki dewasa."
+ },
+ "kalimat": {
+  "maling_01": "\"nggak dicurigai\" terdengar \"udah dicurigai\", artinya jadi terbalik",
+  "penjual_11": "\"geblek\" dan \"lu kunyah\" tidak jelas",
+  "penjual_15": "\"Dik\" tidak jelas",
+  "penjual_20": "\"taruh\" terdengar \"tarong\"",
+  "ibu_penawar_11": "\"Ngobrolnya\" tidak jelas di salah satu mesin",
+  "montir_ucok_01": "\"Teh dingin\" terdengar \"Eh, dingin\"",
+  "sopir_angkot_01": "\"Kopi\" terdengar \"Hopi\"",
+  "bocah_03": "\"Rokok\" terdengar \"Prokok\"",
+  "bapak_buruburu_07": "\"napa\" terdengar \"apa\"",
+  "mbak_judes_02": "\"Kuota\" terdengar \"kota\"",
+  "mbak_judes_06": "\"Gombal lu\" terdengar \"Gomba lu\"",
+  "mas_keramas_06": "\"deterjen\" terdengar \"dia terjen\"",
+  "mas_keramas_09": "\"lu\" terdengar \"loh\"",
+  "tukang_utang_01": "\"gajian\" terdengar \"kejian\"",
+  "tukang_utang_03": "\"beranak\" terdengar \"beranat\"",
+  "tukang_utang_07": "\"dodol\" tidak jelas di akhir",
+  "tukang_utang_09": "\"ngutang\" terdengar \"mutang\""
+ }
+}
