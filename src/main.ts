@@ -1,0 +1,66 @@
+import * as THREE from 'three';
+import { Game } from './game';
+import { acakBenih } from './acak';
+
+const kanvas = document.getElementById('layar') as HTMLCanvasElement;
+const param = new URLSearchParams(location.search);
+const game = new Game(param.has('benih') ? acakBenih(Number(param.get('benih'))) : Math.random);
+const perender = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: 'high-performance' });
+perender.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+
+const ukur = () => {
+  perender.setSize(innerWidth, innerHeight, false);
+  game.pemain.kamera.aspect = innerWidth / innerHeight;
+  game.pemain.kamera.updateProjectionMatrix();
+};
+addEventListener('resize', ukur);
+ukur();
+
+// ---------- Mouse dan papan tombol ----------
+game.kunciMouse = (ya) => {
+  if (!ya) { if (document.pointerLockElement) document.exitPointerLock(); return; }
+  const janji = kanvas.requestPointerLock() as Promise<void> | undefined;
+  janji?.catch(() => game.jeda());
+};
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement) game.jeda();
+  else if (game.ui.terbuka) document.exitPointerLock();
+});
+document.addEventListener('mousemove', (e) => { if (document.pointerLockElement && game.fase === 'main') game.pemain.lihat(e.movementX, e.movementY); });
+
+document.addEventListener('mousedown', (e) => {
+  if (game.fase !== 'main' || game.ui.terbuka) return;
+  if (!document.pointerLockElement) return game.kunciMouse(true);
+  if (e.button === 0) game.aksi(true);
+  if (e.button === 2) game.taruh();
+});
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+const tekan = new Set<string>();
+const terapkan = () => {
+  const s = (k: string) => (tekan.has(k) ? 1 : 0);
+  game.pemain.masukan = { maju: s('KeyW') - s('KeyS'), kanan: s('KeyD') - s('KeyA'), lari: tekan.has('ShiftLeft') || tekan.has('ShiftRight') };
+};
+addEventListener('keydown', (e) => {
+  tekan.add(e.code);
+  terapkan();
+  if (e.repeat) return;
+  if (e.code === 'KeyE') game.aksi();
+  if (e.code === 'KeyQ') game.kembalikan();
+  if (e.code === 'KeyV') game.mulaiBicara();
+});
+addEventListener('keyup', (e) => { if (e.code === 'KeyV') game.selesaiBicara(); tekan.delete(e.code); terapkan(); });
+addEventListener('blur', () => { tekan.clear(); terapkan(); game.selesaiBicara(); game.jeda(); });
+
+// ---------- Putaran utama ----------
+let lalu = performance.now();
+let manual = false;
+perender.setAnimationLoop((t) => {
+  const dt = Math.min(0.05, Math.max(0, (t - lalu) / 1000));
+  lalu = t;
+  if (manual) return; // uji otomatis menjalankan waktunya sendiri
+  game.langkah(dt);
+  perender.render(game.adegan, game.pemain.kamera);
+});
+
+if (import.meta.env.DEV) Object.assign(window, { __warung: { game, perender, manual: (ya: boolean) => (manual = ya) } });

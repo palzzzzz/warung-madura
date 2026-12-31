@@ -1,0 +1,49 @@
+import * as THREE from 'three';
+import { CONFIG, type IdBarang, type TipePembeli } from '../config';
+import { rentang, type Acak } from '../acak';
+import type { Suara } from '../audio/suara';
+import type { Tawar } from '../economy/tawar';
+import { LEBAR_TERAS, UJUNG_TERAS, type Sasaran } from '../world/denah';
+import { Tokoh } from './tokoh';
+
+export class Pembeli extends Tokoh {
+  sasaran: THREE.Mesh;
+  kesabaran = 1;
+  sudahPesan = false;
+  ditenangkan = false;
+  sudahBilangAda = false;
+  dilayani = false;
+  sejakSelesai = 0;
+  omelan = 0;
+  tawar: Tawar | null = null;
+  /** Harga akhir dan uang yang disodorkan; terisi saat siap membayar. */
+  harga: number | null = null;
+  uang = 0;
+
+  constructor(readonly tipe: TipePembeli, readonly pesanan: IdBarang[], suara: Suara, r: Acak) {
+    super(tipe, suara, rentang(r, CONFIG.suara.pitch));
+    this.kecepatan = CONFIG.pembeli.kecepatanJalan * (tipe === 'buru' ? 1.3 : 1);
+    this.posisi.set((r() < 0.5 ? -1 : 1) * 9, 0, 7.4);
+    this.sasaran = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 1.7, 8));
+    this.sasaran.position.y = 0.85;
+    this.sasaran.visible = false;
+    this.sasaran.userData = { sasaran: { jenis: 'pembeli' } satisfies Sasaran, pembeli: this };
+    this.karakter.grup.add(this.sasaran);
+  }
+
+  /** Pesanan berubah, jadi harga dan tawar-menawar dihitung ulang. */
+  gantiBarang(lama: IdBarang, baru: IdBarang | null) {
+    this.pesanan.splice(this.pesanan.indexOf(lama), 1, ...(baru ? [baru] : []));
+    this.tawar = null; this.harga = null; this.uang = 0;
+  }
+  pergi(r: Acak) {
+    this.pulang = true;
+    const sisi = r() < 0.5 ? -1 : 1;
+    this.tujuan = [new THREE.Vector3(sisi * 1.3, 0, this.posisi.z + 0.5), new THREE.Vector3(sisi * 1.5, 0, UJUNG_TERAS + 1), new THREE.Vector3(sisi * (LEBAR_TERAS + 6), 0, 7.4)];
+  }
+  override perbarui(dt: number) {
+    if (this.pulang) this.sejakSelesai += dt;
+    this.marah = this.pulang ? 0 : 1 - this.kesabaran;
+    super.perbarui(dt);
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warung Madura 24 Jam</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/ui/gaya.css">
+</head>
+<body>
+<canvas id="layar"></canvas>
+<div id="hud" hidden>
+  <div id="atas"><b id="jam"></b><span id="kas"></span><span id="rep"><i>Reputasi</i><meter id="repBar" min="0" max="100"></meter><em id="repAngka"></em></span><span id="antre"></span></div>
+  <div id="pesanan" hidden></div>
+  <div id="silang"></div>
+  <div id="petunjuk"></div>
+  <div id="ucapan" hidden aria-live="polite"></div>
+  <div id="bawaan"></div>
+  <div id="pesan" aria-live="polite"></div>
+</div>
+<div id="panel" role="dialog" aria-modal="true" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
