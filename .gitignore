@@ -2,3 +2,5 @@ node_modules
 dist
 uji/hasil
 .venv-blender/
+render/adegan.*
+render/hasil/
