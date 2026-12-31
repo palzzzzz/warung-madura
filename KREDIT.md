@@ -12,3 +12,8 @@
 - Karakter, animasi, kemasan, perabot, label, dan tekstur dibuat sendiri untuk proyek ini dengan Blender (`bpy`) dan Pillow. Tidak ada model dari pihak lain.
 - Skrip pembuatnya: `alat/blender/atlas.py`, `barang.py`, `tokoh.py`, dan `kendaraan.py`.
 - Semua merek fiktif. Huruf pada label digambar dari font Windows (Impact, Arial) sebagai gambar; file fontnya tidak ikut disebarkan.
+
+## Tekstur foto mode Ultra (`public/aset/ultra/`)
+
+- Dari [ambientCG](https://ambientcg.com), lisensi **CC0 1.0** (bebas dipakai, termasuk komersial, tanpa wajib menyebut sumber): Asphalt026C, Concrete034, Wood066, PaintedPlaster017, Tiles074, Fabric061.
+- Diubah menjadi JPG 1024 piksel; hanya diunduh kalau pemain memilih mode Ultra.

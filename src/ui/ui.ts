@@ -1,4 +1,5 @@
 import { CONFIG, type IdBarang } from '../config';
+import { gantiMutu, ULTRA } from '../ultra/mode';
 import { rupiah } from '../economy/uang';
 import { perIsi, type Pegangan } from '../economy/stok';
 
@@ -139,9 +140,10 @@ export class Ui {
 
   private penuh(html: string, tombol: Pilihan) {
     const p = this.buka(`${html}<label>Volume <input type="range" min="0" max="1" step="0.05" value="${this.volume}"></label>
-      <div class="tombol dua"><button id="tes">Tes suara</button><button id="izin">${this.teksIzin()}</button></div><p id="hasilTes" aria-live="polite"></p><div class="tombol pilihan"></div>`, false);
+      <div class="tombol dua"><button id="tes">Tes suara</button><button id="izin">${this.teksIzin()}</button></div><div class="tombol"><button id="mutu">Gambar: ${ULTRA ? 'Ultra (butuh kartu grafis kuat). Ganti ke Ringan' : 'Ringan. Ganti ke Ultra (butuh kartu grafis kuat)'}</button></div><p id="hasilTes" aria-live="polite"></p><div class="tombol pilihan"></div>`, false);
     p.querySelector('input')!.oninput = (e) => { this.volume = +(e.target as HTMLInputElement).value; this.saatVolume(this.volume); };
     p.querySelector<HTMLElement>('#tes')!.onclick = () => this.saatTes((s) => { const h = document.getElementById('hasilTes'); if (h) h.textContent = s; });
+    p.querySelector<HTMLElement>('#mutu')!.onclick = () => gantiMutu(ULTRA ? 'ringan' : 'ultra');
     p.querySelector<HTMLElement>('#izin')!.onclick = () => this.saatIzin(() => this.penuh(html, tombol));
     this.pasangPilihan(p, [{ ...tombol, utama: true }]);
     this.tombol.delete('1');

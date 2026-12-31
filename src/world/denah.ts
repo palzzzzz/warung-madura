@@ -1,6 +1,7 @@
+import { ULTRA } from '../ultra/mode';
 import * as THREE from 'three';
 import { CONFIG, SEMUA_BARANG, type IdBarang } from '../config';
-import { ambilModel, salinModel, tekstur } from '../aset';
+import { permukaan, ambilModel, salinModel, tekstur } from '../aset';
 import { perIsi, type Dus, type Pegangan, type Stok } from '../economy/stok';
 import { ModelDus } from './dus';
 import { balokDi, cariTempat, cobaTaruh, type Balok, type Ukuran } from './taruh';
@@ -122,7 +123,7 @@ export class Dunia {
   constructor() {
     this.bangunan();
     this.cahaya();
-    this.panggang('seng');
+    if (!ULTRA) this.panggang('seng');
     for (const id of SEMUA_BARANG) this.rak(id);
   }
 
@@ -136,7 +137,7 @@ export class Dunia {
       if (rupa?.t === 'kayu' && y1 - y0 > Math.max(x1 - x0, z1 - z0)) uv.setXY(i, y / s, (x + z) / s); // serat tiang tegak
       else if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, z / s, y / s); else if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, x / s, z / s); else uv.setXY(i, x / s, y / s);
     }
-    const m = new THREE.Mesh(g, rupa ? new THREE.MeshLambertMaterial({ map: tekstur[rupa.t], color: rupa.w ?? 0xffffff }) : undefined);
+    const m = new THREE.Mesh(g, rupa ? permukaan(rupa.t, rupa.w ?? 0xffffff) : undefined);
     m.visible = !!rupa;
     m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     if (!opsi.tembus && opsi.sinar !== false) this.sinar.push(m);

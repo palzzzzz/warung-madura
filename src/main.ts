@@ -2,25 +2,35 @@ import * as THREE from 'three';
 import { Game } from './game';
 import { acakBenih } from './acak';
 import { muatAset } from './aset';
+import { ULTRA } from './ultra/mode';
 
 await muatAset();
-document.getElementById('memuat')!.remove();
 
 const kanvas = document.getElementById('layar') as HTMLCanvasElement;
 const param = new URLSearchParams(location.search);
 const game = new Game(param.has('benih') ? acakBenih(Number(param.get('benih'))) : Math.random);
-const perender = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: 'high-performance' });
+const perender = new THREE.WebGLRenderer({ canvas: kanvas, antialias: !ULTRA, powerPreference: 'high-performance' });
 const BATAS_RASIO = Math.min(devicePixelRatio, 0.85); // tidak pernah di bawah 85%
 let rasio = Math.min(devicePixelRatio, 1.5);
 perender.setPixelRatio(rasio);
 
+/** Mode Ultra punya jalur gambar sendiri; kodenya hanya dimuat kalau dipilih. */
+const ultra = ULTRA ? (await import('./ultra/ultra')).pasangUltra(perender, game) : null;
 const ukur = () => {
   perender.setSize(innerWidth, innerHeight, false);
   game.pemain.kamera.aspect = innerWidth / innerHeight;
   game.pemain.kamera.updateProjectionMatrix();
+  ultra?.ukur(innerWidth, innerHeight, rasio);
 };
 addEventListener('resize', ukur);
 ukur();
+if (ultra) {
+  const m = document.getElementById('memuat')!;
+  m.textContent = 'Menyiapkan cahaya dan hujan... (bisa sampai satu menit)';
+  m.style.cssText = 'z-index:99;background:#0d1020';
+  await ultra.siapkan();
+}
+document.getElementById('memuat')!.remove();
 
 // ---------- Mouse dan papan tombol ----------
 game.kunciMouse = (ya) => {
@@ -69,6 +79,7 @@ const jagaKelancaran = (ms: number) => {
   if (lamaFrame / jumlahFrame > 19 && rasio > BATAS_RASIO) { rasio = Math.max(BATAS_RASIO, rasio * 0.94); perender.setPixelRatio(rasio); ukur(); }
   lamaFrame = jumlahFrame = 0;
 };
+const gambar = (detik: number) => (ultra ? ultra.gambar(detik) : perender.render(game.adegan, game.pemain.kamera));
 let lalu = performance.now();
 let manual = false;
 perender.setAnimationLoop((t) => {
@@ -77,7 +88,7 @@ perender.setAnimationLoop((t) => {
   lalu = t;
   if (manual) return; // uji otomatis menjalankan waktunya sendiri
   game.langkah(dt);
-  perender.render(game.adegan, game.pemain.kamera);
+  gambar(t / 1000);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { __warung: { game, perender, manual: (ya: boolean) => (manual = ya) } });
+if (import.meta.env.DEV) Object.assign(window, { __warung: { game, perender, gambar, manual: (ya: boolean) => (manual = ya) } });

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { ULTRA } from './ultra/mode';
 
 /** Model dari Blender (alat/blender) dan teksturnya. Dimuat sekali sebelum game dibuat. */
 const model = new Map<string, THREE.Object3D>();
@@ -7,6 +8,12 @@ export const animasi: THREE.AnimationClip[] = [];
 const TEKSTUR = ['atlas', 'sachet', 'dus', 'kain_ibu', 'kain_warga', 'kayu', 'tembok', 'lantai', 'beton', 'aspal', 'papan'] as const;
 export const tekstur = {} as Record<(typeof TEKSTUR)[number], THREE.Texture>;
 const bahan: Record<string, THREE.Material> = {};
+
+type Permukaan = 'kayu' | 'tembok' | 'lantai' | 'beton' | 'aspal';
+/** Bahan dinding dan lantai; mode Ultra menggantinya dengan bahan foto. */
+export let permukaan: (t: Permukaan, warna: number) => THREE.Material = (t, warna) => new THREE.MeshLambertMaterial({ map: tekstur[t], color: warna });
+/** Hanya di mode Ultra: aspal dan trotoar basah. */
+export let basah: ((m: THREE.MeshStandardMaterial, genang: number, garis: boolean) => THREE.Material) | null = null;
 
 export async function muatAset() {
   const dasar = `${import.meta.env.BASE_URL}aset/`, gltf = new GLTFLoader(), tex = new THREE.TextureLoader();
@@ -40,6 +47,13 @@ export async function muatAset() {
   // Bangunan: cahayanya sudah dihitung di Blender. `nyala` untuk papan nama dan layar.
   bahan.bakar = new THREE.MeshBasicMaterial({ map: tekstur.atlas, vertexColors: true, side: THREE.DoubleSide });
   bahan.nyala = new THREE.MeshBasicMaterial({ map: tekstur.atlas });
+  if (ULTRA) {
+    const u = await import('./ultra/bahan');
+    await u.muatFoto();
+    u.ubahBahan(bahan, tekstur.atlas, tekstur);
+    permukaan = u.permukaan;
+    basah = u.basah;
+  }
   for (const [n, b] of Object.entries(bahan)) b.name = n;
   for (const g of [barang, tokoh, jalan, bangunan]) {
     g.scene.traverse((o) => {

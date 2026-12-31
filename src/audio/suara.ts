@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG, type JenisSuara } from '../config';
 import { NASKAH } from './naskah';
+import { ULTRA } from '../ultra/mode';
 
 const NADA: Record<JenisSuara, number> = { bapak_tua: 95, laki_dewasa: 125, perempuan_dewasa: 215, anak: 300, pemain: 145 };
 const VOKAL = [[750, 1200], [450, 1900], [330, 2300], [480, 900], [360, 800]];
@@ -33,6 +34,7 @@ export class Suara {
     if (this.ctx.state !== 'running') void this.ctx.resume();
     if (this.sudahMuat) return;
     this.sudahMuat = true;
+    if (ULTRA) this.hujan();
     const antre = [...NASKAH.keys()].sort((a, b) => Number(b.includes('_sapa_')) - Number(a.includes('_sapa_')));
     const pekerja = async () => { for (let id = antre.shift(); id; id = antre.shift()) await this.muat(id); };
     for (let i = 0; i < 4; i++) void pekerja();
@@ -103,6 +105,15 @@ export class Suara {
   mesin() {
     const w = 2 * Math.PI;
     return this.racik('#mesin', 1, (t) => [1, 2, 3, 4, 6].reduce((a, k) => a + Math.sin(w * 46 * k * t + k) / k, 0) * 0.2 * (1 + 0.35 * Math.sin(w * 23 * t)) + Math.sin(w * 311 * t + 3 * Math.sin(w * 97 * t)) * 0.05);
+  }
+  /** Gerimis di atap terpal: desis halus berulang, sengaja jauh lebih pelan dari suara orang. */
+  private hujan() {
+    let a = 0, b = 0;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), n = 6 * HZ;
+    s.buffer = this.racik('#hujan', 6, (t) => { const r = Math.random() * 2 - 1; a += (r - a) * 0.35; b += (r - b) * 0.03; return ((a - b) * 0.6 + (Math.random() < 0.0012 ? r * 0.9 : 0)) * Math.min(1, t * 8, (n / HZ - t) * 8) ** 0.5; });
+    s.loop = true; g.gain.value = 0.035;
+    s.connect(g).connect(this.pendengar.getInput());
+    s.start();
   }
   klakson() { return this.racik('#klakson', 0.5, (t) => (t < 0.12 || (t > 0.18 && t < 0.42) ? [392, 494].reduce((a, f) => a + [1, 3, 5].reduce((x, k) => x + Math.sin(2 * Math.PI * f * k * t) / k, 0), 0) * 0.3 : 0)); }
   ting() { return this.racik('#ting', 1, (t) => [0, 0.18, 0.36].reduce((a, m) => (t < m ? a : a + Math.sin(2 * Math.PI * 1870 * (t - m)) * Math.exp(-(t - m) * 14)), 0) * 0.4); }

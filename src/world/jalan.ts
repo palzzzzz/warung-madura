@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ambilModel, salinModel, tekstur } from '../aset';
+import { ambilModel, basah, permukaan, salinModel, tekstur } from '../aset';
 import { Karakter, type Gerak } from '../customers/karakter';
 import type { Suara } from '../audio/suara';
 import { CONFIG, type TipePembeli } from '../config';
@@ -25,7 +25,7 @@ const RUPA: Record<JenisMobil, Rupa> = {
 const acak = (a: number, b: number) => a + Math.random() * (b - a);
 const salahSatu = <T>(d: readonly T[]) => d[Math.floor(Math.random() * d.length)];
 
-const LAMPU = [...[-24, -15, -6.4, 7.2, 16, 25].map((x) => ({ x, z: 7.8, putar: 0 })), ...[-19, -10.5, 2.1, 10.5, 19].map((x) => ({ x, z: 13.15, putar: Math.PI }))];
+export const LAMPU = [...[-24, -15, -6.4, 7.2, 16, 25].map((x) => ({ x, z: 7.8, putar: 0 })), ...[-19, -10.5, 2.1, 10.5, 19].map((x) => ({ x, z: 13.15, putar: Math.PI }))];
 /** Terang jalan di satu titik: dihitung sekali saat mulai, bukan tiap frame. */
 function terang(x: number, z: number) {
   const n = LAMPU.reduce((a, l) => a + Math.exp(-((x - l.x) ** 2 + (z - l.z - (l.putar ? -1 : 1)) ** 2) / 15), 0.8 * Math.exp(-(x * x) / 30 - (z - 5) ** 2 / 9) + (Math.abs(x) < 11 ? 0.55 * Math.exp(-((z - 15) ** 2) / 4) : 0));
@@ -114,6 +114,8 @@ class Kendaraan {
     this.grup.add(b, l, p);
     this.grup.visible = false;
   }
+  /** Jarak dari pusat ke lampu depan. */
+  get moncong() { return RUPA[this.jenis].lampu[0]; }
   get parkir() { return !!this.mampir?.parkir && this.mampir.tahap === 'diam'; }
   berangkat(lajur: number, mampir: Mampir | null = null) {
     const l = LAJUR[lajur], r = RUPA[this.jenis];
@@ -259,6 +261,8 @@ export class Jalan {
   grup = new THREE.Group();
   readonly kendaraan: Kendaraan[] = [];
   private orang: Orang[] = [];
+  /** Permukaan basah mode Ultra; disembunyikan saat memotret pantulannya. */
+  readonly basah: THREE.Mesh[] = [];
   private bakso: Orang;
   private tunda = [0.5, 2];
   private denting: THREE.PositionalAudio;
@@ -327,10 +331,13 @@ export class Jalan {
       const p = g.attributes.position, uv = g.attributes.uv, w = new Float32Array(p.count * 3);
       for (let i = 0; i < p.count; i++) { uv.setXY(i, p.getX(i) / s, -p.getZ(i) / s); w.set(terang(p.getX(i), p.getZ(i)), i * 3); }
       g.setAttribute('color', new THREE.BufferAttribute(w, 3));
-      this.grup.add(new THREE.Mesh(g, bahan));
+      const m = new THREE.Mesh(g, bahan);
+      if (basah) this.basah.push(m);
+      this.grup.add(m);
     };
     const terangi = (m: THREE.MeshBasicMaterial, k: number) => { m.color.multiplyScalar(k); return m; };
-    const beton = terangi(new THREE.MeshBasicMaterial({ map: tekstur.beton, color: 0xc4bfb2, vertexColors: true }), 1.2), aspal = terangi(new THREE.MeshBasicMaterial({ map: tekstur.aspal, color: 0xdcdeea, vertexColors: true }), 1.75);
+    const basahi = (t: 'beton' | 'aspal', warna: number, genang: number) => basah!(permukaan(t, warna) as THREE.MeshStandardMaterial, genang, t === 'beton');
+    const beton = basah ? basahi('beton', 0xb8b4aa, 0.06) : terangi(new THREE.MeshBasicMaterial({ map: tekstur.beton, color: 0xc4bfb2, vertexColors: true }), 1.2), aspal = basah ? basahi('aspal', 0xffffff, 0.14) : terangi(new THREE.MeshBasicMaterial({ map: tekstur.aspal, color: 0xdcdeea, vertexColors: true }), 1.75);
     const L = 38, P = Math.PI;
     alas(-L, L, 6.2, 8, -0.05, beton, 1.3);
     alas(-L, -4.2, 2, 6.2, -0.05, beton, 1.3);
