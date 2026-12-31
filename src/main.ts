@@ -10,7 +10,8 @@ const kanvas = document.getElementById('layar') as HTMLCanvasElement;
 const param = new URLSearchParams(location.search);
 const game = new Game(param.has('benih') ? acakBenih(Number(param.get('benih'))) : Math.random);
 const perender = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: 'high-performance' });
-perender.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+let rasio = Math.min(devicePixelRatio, 1.5);
+perender.setPixelRatio(rasio);
 
 const ukur = () => {
   perender.setSize(innerWidth, innerHeight, false);
@@ -35,9 +36,10 @@ document.addEventListener('mousemove', (e) => { if (document.pointerLockElement 
 document.addEventListener('mousedown', (e) => {
   if (game.fase !== 'main' || game.ui.terbuka) return;
   if (!document.pointerLockElement) return game.kunciMouse(true);
-  if (e.button === 0) game.aksi(true);
-  if (e.button === 2) game.taruh();
+  if (e.button === 0) game.klik('kiri');
+  if (e.button === 2) game.klik('kanan');
 });
+addEventListener('mouseup', () => game.lepasKlik());
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 const tekan = new Set<string>();
@@ -49,18 +51,28 @@ addEventListener('keydown', (e) => {
   tekan.add(e.code);
   terapkan();
   if (e.repeat) return;
-  if (e.code === 'KeyE') game.aksi();
+  if (e.code === 'KeyE') game.tekanE();
   if (e.code === 'KeyQ') game.kembalikan();
   if (e.code === 'KeyV') game.mulaiBicara();
 });
-addEventListener('keyup', (e) => { if (e.code === 'KeyV') game.selesaiBicara(); tekan.delete(e.code); terapkan(); });
-addEventListener('blur', () => { tekan.clear(); terapkan(); game.selesaiBicara(); game.jeda(); });
+addEventListener('keyup', (e) => { if (e.code === 'KeyV') game.selesaiBicara(); if (e.code === 'KeyE') game.lepasE(); tekan.delete(e.code); terapkan(); });
+addEventListener('blur', () => { tekan.clear(); terapkan(); game.lepasE(); game.lepasKlik(); game.selesaiBicara(); game.jeda(); });
 
 // ---------- Putaran utama ----------
+/** Laptop yang tersendat menurunkan resolusi sedikit demi sedikit, supaya geraknya tetap mulus. */
+let lamaFrame = 0, jumlahFrame = 0;
+const jagaKelancaran = (ms: number) => {
+  if (ms > 200 || game.fase !== 'main') { lamaFrame = jumlahFrame = 0; return; } // tab baru dibuka lagi atau sedang di menu
+  lamaFrame += ms;
+  if (++jumlahFrame < 120) return;
+  if (lamaFrame / jumlahFrame > 19 && rasio > 0.8) { rasio = Math.max(0.8, rasio * 0.88); perender.setPixelRatio(rasio); ukur(); }
+  lamaFrame = jumlahFrame = 0;
+};
 let lalu = performance.now();
 let manual = false;
 perender.setAnimationLoop((t) => {
   const dt = Math.min(0.05, Math.max(0, (t - lalu) / 1000));
+  if (!manual) jagaKelancaran(t - lalu);
   lalu = t;
   if (manual) return; // uji otomatis menjalankan waktunya sendiri
   game.langkah(dt);

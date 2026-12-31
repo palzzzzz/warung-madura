@@ -5,7 +5,7 @@ bersihkan()
 rng = np.random.default_rng(3)
 s_ = lambda x: math.copysign(1, x)
 
-def bantal(l, t, d, reg, ujung, p=2.6, gerigi=.004, nu=22, nv=18, kerut=.05, lebar=.09):
+def bantal(l, t, d, reg, ujung, p=2.6, gerigi=.004, nu=16, nv=12, kerut=.05, lebar=.09, mat='atlas'):
     """Bungkus bantal. ujung 'x' atau 'y' = arah sisi yang dipres dan bergerigi."""
     b = Bentuk()
     for sisi in (1, -1):
@@ -21,11 +21,17 @@ def bantal(l, t, d, reg, ujung, p=2.6, gerigi=.004, nu=22, nv=18, kerut=.05, leb
             if k >= 1 and ujung == 'x': y *= 1 - .05 * isi
             if k >= 1 and ujung == 'y': x *= 1 - .05 * isi
             return (x, y, sisi * z)
-        b.kisi(nu, nv, fn, reg, balik=sisi < 0, uvfn=None if sisi > 0 else (lambda u, v: (1 - u, v)))
+        b.kisi(nu, nv, fn, reg, mat=mat, balik=sisi < 0, uvfn=None if sisi > 0 else (lambda u, v: (1 - u, v)))
     return b
 bantal(.19, .15, .05, 'mi', 'x').jadi('mi')
-bantal(.09, .15, .016, 'sampo', 'y', nu=12, nv=14, lebar=.08, gerigi=.003).jadi('sampo')
-bantal(.09, .15, .018, 'kopi', 'y', nu=12, nv=14, lebar=.08, gerigi=.003).jadi('kopi')
+SL, ST = .117, .195                                            # sachet; samakan dengan UKURAN di denah.ts
+SACHET = ('kopi', 'sampo', 'deterjen')
+def sachet(id): return bantal(SL, ST, .014, id, 'y', nu=8, nv=10, lebar=.055, gerigi=.003, kerut=.02, mat='sachet')
+for id in SACHET:
+    sachet(id).jadi(id); r = Bentuk()                          # renceng terlipat zigzag: tiga sachet bersambung
+    for k in range(3):
+        a = .27 * (1 if k % 2 else -1); q = sachet(id); r.tambah([(x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a) + (k - 1) * .054) for x, y, z in q.v], q.f, q.uv, 'sachet')
+    r.jadi('renceng_' + id)
 
 def beras():
     b = Bentuk(); L, T, D = .55, .24, .36
@@ -38,9 +44,9 @@ def beras():
             return (a * L / 2 + .004 * math.sin(c * 30) * (abs(a) > .95), max(-T / 2, min(T / 2, y)), -c * D / 2 * w)
         def reg(p, q, r):
             n = np.cross(np.subtract(q, p), np.subtract(r, q)); n = n / (np.linalg.norm(n) + 1e-9); return 'beras' if abs(n[1]) > .55 else 'goni'
-        b.kisi(34, 26, fn, reg, balik=sisi < 0, uvfn=None if sisi > 0 else (lambda u, v: (1 - u, v)))
+        b.kisi(20, 14, fn, reg, balik=sisi < 0, uvfn=None if sisi > 0 else (lambda u, v: (1 - u, v)))
     for x in (-1, 1):                                          # jahitan mulut karung
-        for i in range(12): z = -.14 + i * .0255; b.tabung((x * .262, .006, z), (x * .262, .006, z + .014), .0035, 'w_merah', 5)
+        for i in range(8): z = -.14 + i * .038; b.tabung((x * .262, .006, z), (x * .262, .006, z + .022), .0035, 'w_merah', 3)
     for x in (-1, 1): b.kotak(-.2 if x < 0 else .1, -.1 if x < 0 else .2, -.05, .03, x * .0 + .165, .172, 'w_hijau', .002)
     return b
 beras().jadi('beras')
@@ -55,14 +61,14 @@ def minyak():
             a, c = 2 * u - 1, v; tebal = D / 2 * (min(1, (1 - c) / .85) ** .6 if c < .88 else .16 * (1 - c)) * (1 if c > .06 else .75 + 4 * c)
             z = tebal * max(0, 1 - abs(a) ** 4) ** .5 + .001 + .0015 * math.sin(a * 14 + c * 9) * (1 - c)
             return (a * L / 2 * (1 - .06 * math.sin(math.pi * c)), -T / 2 + c * T, sisi * z)
-        b.kisi(16, 20, fn, 'minyak', balik=sisi < 0, uvfn=None if sisi > 0 else (lambda u, v: (1 - u, v)))
+        b.kisi(12, 13, fn, 'minyak', balik=sisi < 0, uvfn=None if sisi > 0 else (lambda u, v: (1 - u, v)))
     b.kotak(-.065, .065, -.11, -.106, -.024, .024, 'w_kuning', .002); b.tabung((.052, .088, 0), (.066, .108, 0), .011, 'w_hijau', 10); return b
 minyak().jadi('minyak')
 
 b = Bentuk(); b.kisi(20, 8, lambda u, v: ((u - .5) * .3, -.02 + .012 * math.cos(u * 10 * math.pi) * math.cos(v * 4 * math.pi), (.5 - v) * .15), 'karton_telur')
 b.kotak(-.15, .15, -.045, -.022, -.075, .075, 'karton_telur', .008)
 for i in range(5):
-    for j in range(2): b.putar([(.0245 * math.sin(math.pi * k / 8) * (1 - .12 * -math.cos(math.pi * k / 8)), -.031 * math.cos(math.pi * k / 8)) for k in range(9)], 'cangkang', 12, (-.118 + i * .059, .012, -.036 + j * .072))
+    for j in range(2): b.putar([(.0245 * math.sin(math.pi * k / 6) * (1 - .12 * -math.cos(math.pi * k / 6)), -.031 * math.cos(math.pi * k / 6)) for k in range(7)], 'cangkang', 9, (-.118 + i * .059, .012, -.036 + j * .072))
     b.tabung((-.0885 + min(i, 3) * .059, -.03, 0), (-.0885 + min(i, 3) * .059, .008, 0), .012, 'karton_telur', 8, r2=.005)
 b.jadi('telur')
 
@@ -72,31 +78,35 @@ b.kisi(24, len(prof) - 1, lambda u, v: (prof[round(v * 6)][0] * .04 * math.sin(2
 b.putar([(.02, .054), (.021, .058), (.021, .09), (.017, .096), (0, .096)], 'w_putih', 16); b.kotak(-.008, .008, .088, .1, .0, .024, 'w_biru_tua', .002); b.jadi('botolsampo')
 
 h = .26; prof = [(0, 0), (.036, 0), (.039, .006), (.039, .15), (.036, .168), (.021, .198), (.0155, .214), (.0145, .236), (.0185, .239), (.0195, .243), (.0185, .256), (.0, .26)]
-Bentuk().putar([(r, y - h / 2) for r, y in prof], 'teh', 20, geser=-.25).jadi('minuman')
+Bentuk().putar([(r, y - h / 2) for r, y in prof], 'teh', 14, geser=-.25).jadi('minuman')
 
 b = Bentuk(); B = lambda pr: [(r, y - .19) for r, y in pr]
 b.putar(B([(.1, 0), (.106, 0), (.106, .03), (.095, .034)]), 'w_oranye', 24)
-b.putar(B([(.06, .022), (.11, .034), (.138, .062), (.148, .1), (.148, .19), (.138, .228), (.112, .256), (.07, .272), (0, .276)]), 'gas', 28, y0=-.165, y1=.066, geser=-.25)
-b.putar(B([(.1485, .143), (.151, .145), (.151, .149), (.1485, .151)]), 'w_coklat', 28)
+b.putar(B([(.06, .022), (.11, .034), (.138, .062), (.148, .1), (.148, .19), (.138, .228), (.112, .256), (.07, .272), (0, .276)]), 'gas', 18, y0=-.165, y1=.066, geser=-.25)
+b.putar(B([(.1485, .143), (.151, .145), (.151, .149), (.1485, .151)]), 'w_coklat', 18)
 for k in range(3):                                            # gagang pelindung katup dengan tiga celah
     for r0, bal in ((.098, False), (.092, True)): b.kisi(8, 2, lambda u, v: ((r0) * math.sin(2 * math.pi * (k + .1 + .8 * u) / 3), .062 + v * .11, r0 * math.cos(2 * math.pi * (k + .1 + .8 * u) / 3)), 'w_oranye', balik=bal)
-b.putar(B([(.093, .366), (.101, .366), (.103, .373), (.1, .38), (.094, .38), (.091, .373), (.093, .366)]), 'w_oranye', 28)
+b.putar(B([(.093, .366), (.101, .366), (.103, .373), (.1, .38), (.094, .38), (.091, .373), (.093, .366)]), 'w_oranye', 18)
 b.putar(B([(.022, .27), (.022, .3), (.014, .304), (.014, .32)]), 'w_emas', 12); b.putar(B([(.0, .318), (.027, .318), (.027, .345), (.022, .35), (0, .35)]), 'segel', 16); b.jadi('gas')
 
 b = Bentuk(); pr = [(0, 0), (.115, 0), (.13, .012)]
 for k in range(4): y = .03 + k * .028; pr += [(.133, y), (.126, y + .007), (.133, y + .014)]
 pr += [(.1335, .15), (.1335, .29), (.126, .298), (.133, .306), (.133, .33), (.126, .338), (.13, .35), (.112, .392), (.07, .418), (.034, .43), (.031, .452)]
-b.putar([(r, y - .245) for r, y in pr], 'galon', 28, geser=-.25); b.putar([(r, y - .245) for r, y in [(.031, .445), (.038, .445), (.038, .478), (.034, .489), (0, .489)]], 'segel', 20); b.jadi('galon')
+b.putar([(r, y - .245) for r, y in pr], 'galon', 18, geser=-.25); b.putar([(r, y - .245) for r, y in [(.031, .445), (.038, .445), (.038, .478), (.034, .489), (0, .489)]], 'segel', 12); b.jadi('galon')
 
-for id in ('rokok', 'sampo', 'mi', 'minuman', 'minyak', 'kopi', 'telur', 'botolsampo'):
-    b = Bentuk(); X, Y, Z = .213, .16, .183; D = {k: 'dus' for k in ('x+', 'x-', 'z+', 'z-')}
-    b.kotak(-X, X, -Y, Y - .006, -Z, Z, 'dus', .007, sisi=D)
-    for z, m in ((-1, 1), (1, -1)): b.kisi(1, 1, lambda u, v: ((u - .5) * 2 * X, Y - .005 + (.005 if (v < .5) == (z > 0) else 0) * 1, (0 if (v > .5) == (z > 0) else z * Z) + 0), 'dus', halus=False, balik=False)
-    b.kotak(-X, X, Y - .003, Y, -.024, .024, 'w_krem', .0005); b.kotak(-.024 + 0, .024, 0, 0.001, 0, .001, 'w_krem', 0)
-    for zz in (-1, 1): b.kotak(-.022, .022, Y - .07, Y - .002, zz * Z - .001, zz * Z + .001, 'w_krem', 0)
-    st = 'stiker_' + id
-    b.kotak(-.13, .13, -.06, .07, Z, Z + .002, st, 0, sisi={'z+': st}); b.kotak(-.13, .13, -.06, .07, -Z - .002, -Z, st, 0, sisi={'z-': st})
-    b.kotak(X, X + .002, -.05, .065, -.115, .115, st, 0, sisi={'x+': st}); b.kotak(-X - .002, -X, -.05, .065, -.115, .115, st, 0, sisi={'x-': st}); b.jadi('dus_' + id)
+# Dus: utuh, badan terbuka, sayap berengsel, dan lakban. Alas dalam mengikuti tinggi isinya.
+X, Y, Z = .213, .16, .183; DS = dict(mat='dus')
+TINGGI = dict(rokok=.168, sampo=.2, mi=.15, minuman=.26, minyak=.22, kopi=.2, telur=.28, botolsampo=.2, deterjen=.2)
+for id, t in TINGGI.items():
+    r = 'dus_' + id; e = (-X, X, -Y, Y, -Z, Z); b = Bentuk()
+    b.kotak(*e, 'karton', .006, sisi={k: r for k in ('x+', 'x-', 'z+', 'z-')}, luas=e, **DS); b.kotak(-X, X, Y - .001, Y + .001, -.024, .024, 'lakban', 0, **DS); b.kotak(-X, X, Y - .0005, Y + .0006, -.0015, .0015, 'dus_kopi', 0, **DS)
+    for x in (-1, 1): b.kotak(x * X - .001, x * X + .001, Y - .02, Y, -.024, .024, 'lakban', 0, **DS)
+    b.jadi(r); b = Bentuk(); w = .005
+    for k, q in (('z+', (-X, X, -Y, Y, Z - w, Z)), ('z-', (-X, X, -Y, Y, -Z, -Z + w)), ('x+', (X - w, X, -Y, Y, -Z, Z)), ('x-', (-X, -X + w, -Y, Y, -Z, Z))): b.kotak(*q, 'karton', 0, sisi={k: r}, luas=e, **DS)
+    b.kotak(-X, X, Y - .012 - t - .004, Y - .012 - t, -Z, Z, 'karton', 0, **DS); b.jadi('dusbuka_' + id)
+Bentuk().kotak(-X + .002, X - .002, 0, .004, -Z + .001, 0, 'karton', .001, **DS).jadi('sayap_z'); Bentuk().kotak(-.17, 0, 0, .004, -Z + .008, Z - .008, 'karton', .001, **DS).jadi('sayap_x')
+Bentuk().kotak(-X, X, 0, .002, -.024, .024, 'lakban', 0, **DS).jadi('lakban')
+b = Bentuk(); b.kotak(-.24, .24, -.01, .0, -.19, .19, 'karton', .003, **DS); b.kotak(-.24, .235, .001, .01, -.185, .19, 'karton', .003, **DS); b.kotak(-.003, .003, .0095, .0112, -.185, .19, 'lakban', 0, **DS); b.jadi('kardus')
 
 b = Bentuk()
 for i in range(3): b.kisi(6, 2, lambda u, v: ((u - .5) * .15 + i * .008, .001 + i * .002 + .012 * math.sin(math.pi * u), (.5 - v) * .07 + i * .012), 'uang'); b.kisi(6, 2, lambda u, v: ((u - .5) * .15 + i * .008, i * .002 + .012 * math.sin(math.pi * u), (.5 - v) * .07 + i * .012), 'uang', balik=True)
@@ -133,9 +143,11 @@ b = Bentuk()
 for x0, x1, z1 in ((-2.45, -.75, -1.5), (.8, 2.45, -1.55)):
     for y in (.4, .9, 1.35, 1.8): b.kotak(x0 + .04, x1 - .04, y, y + .04, -1.99, z1, bulat=.006, **K); b.kotak(x0 + .05, x1 - .05, y + .002, y + .046, z1 - .004, z1 + .008, 'w_merah' if x0 < 0 else 'w_hijau', .004)
     for x in (x0, x1 - .05): b.kotak(x, x + .05, 0, 1.92, z1 - .055, z1 - .005, bulat=.008, **K); b.kotak(x, x + .05, 0, 1.92, -2.0, -1.95, bulat=.008, **K)
-b.tabung((-2.46, 2.145, 1.5), (-1.14, 2.145, 1.5), .012, 'w_krom', 10); b.tabung((2.42, 1.965, -1.3), (2.42, 1.965, -.1), .012, 'w_krom', 10)
+b.tabung((-2.46, 2.145, 1.5), (-1.14, 2.145, 1.5), .012, 'w_krom', 10); b.tabung((2.42, 2.03, -1.38), (2.42, 2.03, .28), .012, 'w_krom', 10)
 for x in (-2.4, -1.2): b.tabung((x, 2.145, 1.5), (x, 2.6, 1.5), .005, 'w_tali', 6)
-for z in (-1.28, -.12): b.tabung((2.42, 1.965, z), (2.5, 1.965, z), .01, 'w_krom', 8)
+for z in (-1.36, .26): b.tabung((2.42, 2.03, z), (2.5, 2.03, z), .01, 'w_krom', 8)
+for x in (-2.1, -1.9, -1.7, -1.5): b.tabung((x, 2.145, 1.5), (x, 2.115, 1.5), .004, 'w_krom', 6)   # kait renceng
+for z in (-1.25, -1.07, -.89, -.71, -.4, -.22, -.04, .14): b.tabung((2.42, 2.03, z), (2.42, 2.0, z), .004, 'w_krom', 6)
 # kusen pintu, tiang, lampu
 for z0, z1 in ((-2.13, -1.97),):
     for x in (-.55, .5): b.kotak(x, x + .05, 0, 2.15, z0, z1, bulat=.008, **K)

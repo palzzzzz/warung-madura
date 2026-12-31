@@ -69,7 +69,7 @@ class Bentuk:
             n = np.array(q.normal); k = int(np.argmax(abs(n))); nm = 'xyz'[k] + ('+' if n[k] > 0 else '-'); r = (sisi or {}).get(nm, reg); w = []
             for l in q.loops:
                 x, y, z = l.vert.co; X = [x, y, z]
-                if mat != 'atlas':
+                if mat not in ('atlas', 'dus', 'sachet'):
                     st = ((z, y), (x, z), (x, y))[k]; i, j = ((2, 1), (0, 2), (0, 1))[k]
                     w.append((st[1] / skala, st[0] / skala) if L[j] > L[i] else (st[0] / skala, st[1] / skala)); continue   # serat mengikuti sisi panjang
                 g = [(X[i] - e[2 * i]) / (e[2 * i + 1] - e[2 * i]) for i in range(3)]

@@ -3,7 +3,7 @@ import { CONFIG, SEMUA_TIPE } from '../src/config';
 import { acakBenih } from '../src/acak';
 import { nilaiKembalian, rupiah, uangDibayar } from '../src/economy/uang';
 import { hargaPas, mulaiTawar, pilihanHarga, tawarBalik, terima } from '../src/economy/tawar';
-import { Stok, Tangan } from '../src/economy/stok';
+import { dusBaru, kurangDari, satuan, Stok, Tangan } from '../src/economy/stok';
 import { barangPengganti, buatPesanan, jedaDatang, kurangiKesabaran, pilihTipe } from '../src/customers/aturan';
 import { kenaliMaksud, pilihanJawaban } from '../src/customers/jawaban';
 import { cariTempat, cobaTaruh, type Balok } from '../src/world/taruh';
@@ -73,17 +73,45 @@ describe('stok dan tangan', () => {
     t2.ambilDariRak(s, 'beras');
     expect(t2.ambilDariRak(s, 'mi')).toBe('penuh');
   });
-  it('isi ulang dan kembalikan tidak menciptakan atau menghilangkan barang', () => {
-    const s = new Stok(), t = new Tangan();
-    const awal = s.tersedia('mi');
-    t.ambilDus(s, 'mi');
-    const n = t.isiRak(s, 'mi');
-    expect(s.rak.mi).toBeLessThanOrEqual(CONFIG.barang.mi.kapasitasRak);
-    expect(n).toBeGreaterThan(0);
-    if (!t.kosong) t.kembalikan(s);
-    expect(s.tersedia('mi')).toBe(awal);
-    expect(t.isiRak(s, 'sampo')).toBe(0);
+  it('dus tersegel tidak bisa diambil isinya; dus terbuka mengisi rak satu per satu tanpa membocorkan stok', () => {
+    for (const id of ['mi', 'sampo'] as const) {
+      const s = new Stok(), t = new Tangan(), awal = s.tersedia(id);
+      const total = () => s.tersedia(id) + t.isi.reduce((n, p) => n + satuan(p), 0);
+      t.ambilDus(s, id);
+      expect(total()).toBe(awal);
+      expect(t.susunSatu(s, id)).toBe(false);
+      t.dus!.buka = true;
+      expect(t.susunSatu(s, 'rokok')).toBe(false);
+      let n = 0;
+      while (t.susunSatu(s, id)) { n++; expect(total()).toBe(awal); }
+      expect(n).toBeGreaterThan(0);
+      expect(s.rak[id]).toBeLessThanOrEqual(CONFIG.barang[id].kapasitasRak);
+      expect(t.kembalikan(s)).toBe(true);
+      expect(s.dus[id][s.dus[id].length - 1].buka).toBe(true); // yang terbuka selalu teratas
+      expect(s.tersedia(id)).toBe(awal);
+    }
   });
+  it('dari dus sampo keluar renceng; digantung hanya kalau kaitnya muat', () => {
+    const s = new Stok(), t = new Tangan(), d = dusBaru('sampo');
+    expect(t.ambilDariDus(d)).toBe('habis');
+    d.buka = true;
+    expect(t.ambilDariDus(d)).toBe('ok');
+    expect(t.akhir).toEqual({ jenis: 'renceng', id: 'sampo' });
+    s.rak.sampo = 10;
+    expect(t.kembalikan(s)).toBe(false);
+    s.rak.sampo = 9;
+    expect(t.kembalikan(s)).toBe(true);
+    expect(s.rak.sampo).toBe(12);
+  });
+  it('kardus ditumpuk sampai batasnya dan tidak dihitung sebagai stok', () => {
+    const t = new Tangan(), k = () => ({ jenis: 'kardus', id: 'mi', n: 1 }) as const;
+    for (let i = 0; i < CONFIG.dus.maksKardus; i++) expect(t.terima({ ...k() })).toBe(true);
+    expect(t.terima({ ...k() })).toBe(false);
+    expect(t.isi).toHaveLength(1);
+    expect(satuan(t.isi[0])).toBe(0);
+    expect(t.bisaAmbil(false)).toBe(false);
+  });
+  it('kekurangan pesanan menghitung jumlah', () => expect(kurangDari(['mi', 'mi', 'mi', 'kopi'], ['mi', 'kopi', 'telur'])).toEqual(['mi', 'mi']));
   it('rak habis', () => {
     const s = new Stok(); s.rak.rokok = 0;
     expect(new Tangan().ambilDariRak(s, 'rokok')).toBe('habis');
@@ -102,12 +130,24 @@ describe('pembeli', () => {
     const r = acakBenih(3);
     for (let i = 0; i < 1000; i++) {
       const tipe = pilihTipe(r), p = buatPesanan(tipe, (id) => (id === 'beras' ? 0 : 1), r)!;
-      expect(new Set(p).size).toBe(p.length);
       expect(p).not.toContain('beras');
       if (tipe === 'keramas') expect(p).toContain('sampo');
       for (const id of p) expect(NASKAH.has(`${tipe}_pesan_${id}`)).toBe(true);
     }
     expect(buatPesanan('keramas', () => 0, r)).toBeNull();
+  });
+  it('barang diminta satu atau tiga, tidak melebihi stok, dan kalimatnya ada', () => {
+    const r = acakBenih(9);
+    let tiga = 0;
+    for (let i = 0; i < 1500; i++) {
+      const tipe = pilihTipe(r), p = buatPesanan(tipe, (id) => (id === 'kopi' ? 2 : 5), r)!;
+      for (const id of new Set(p)) {
+        const n = p.filter((x) => x === id).length;
+        expect([1, 3]).toContain(n);
+        if (n === 3) { tiga++; expect(id).not.toBe('kopi'); expect(NASKAH.has(`${tipe}_pesan3_${id}`), `${tipe} ${id}`).toBe(true); }
+      }
+    }
+    expect(tiga).toBeGreaterThan(100);
   });
   it('jeda makin rapat', () => expect(jedaDatang(1, () => 0.5)).toBeLessThan(jedaDatang(0, () => 0.5)));
 });

@@ -10,5 +10,5 @@
 ## Model 3D, label, dan tekstur (`public/aset/`)
 
 - Karakter, animasi, kemasan, perabot, label, dan tekstur dibuat sendiri untuk proyek ini dengan Blender (`bpy`) dan Pillow. Tidak ada model dari pihak lain.
-- Skrip pembuatnya: `alat/blender/atlas.py`, `barang.py`, dan `tokoh.py`.
+- Skrip pembuatnya: `alat/blender/atlas.py`, `barang.py`, `tokoh.py`, dan `kendaraan.py`.
 - Semua merek fiktif. Huruf pada label digambar dari font Windows (Impact, Arial) sebagai gambar; file fontnya tidak ikut disebarkan.

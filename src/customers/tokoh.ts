@@ -42,13 +42,15 @@ export class Tokoh {
   /** Mengucapkan satu atau beberapa kalimat naskah, berurutan. */
   ucap(ids: string[]) { this.antreanUcap = [...ids]; this.sisaUcap = 0; }
 
+  /** Mendorong gerobak: tangan ke depan selama berjalan. */
+  protected mendorong = false;
   peraga(g: Gerak, detik: number) { this.gaya = g; this.sisaGaya = detik; }
   /** Peluang menggaruk kepala saat menunggu. */
   protected seringGaruk = 0.3;
   private pilihGerak(dt: number) {
     this.sisaGaya -= dt;
     this.santai -= dt;
-    if (this.berjalan) return this.karakter.gerak(this.kecepatan > 3 ? 'lari' : 'jalan', this.kecepatan);
+    if (this.berjalan) return this.karakter.gerak(this.mendorong ? 'dorong' : this.kecepatan > 3 ? 'lari' : 'jalan', this.kecepatan);
     if (this.sisaGaya > 0) return this.karakter.gerak(this.gaya!);
     if (this.santai < 0) { this.santai = 4 + Math.random() * 4; if (Math.random() < this.seringGaruk) return this.peraga('garuk', 3); }
     this.karakter.gerak(this.marah > 0.72 ? 'marah' : 'berdiri');
@@ -77,7 +79,7 @@ export class Tokoh {
       this.sisaUcap = buf.duration / this.pitch + 0.3;
       this.sisaBalon = Math.max(this.sisaUcap, 1.2 + baris.teks.length * 0.05);
       this.balon.tulis(baris.teks);
-      if (id.includes('_pesan_')) this.peraga('menunjuk', this.sisaUcap);
+      if (/_pesan3?_/.test(id)) this.peraga('menunjuk', this.sisaUcap);
       else if (/_(tunggu|kurang|sabarlagi|batal)_/.test(id)) this.peraga('marah', this.sisaUcap);
     }
     this.balon.sprite.visible = this.sisaBalon > 0;

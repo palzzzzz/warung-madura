@@ -4,28 +4,41 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /** Model dari Blender (alat/blender) dan teksturnya. Dimuat sekali sebelum game dibuat. */
 const model = new Map<string, THREE.Object3D>();
 export const animasi: THREE.AnimationClip[] = [];
-export const tekstur = {} as Record<'atlas' | 'kayu' | 'tembok' | 'lantai' | 'beton' | 'aspal' | 'papan', THREE.Texture>;
+const TEKSTUR = ['atlas', 'sachet', 'dus', 'kain_ibu', 'kain_warga', 'kayu', 'tembok', 'lantai', 'beton', 'aspal', 'papan', 'ruko'] as const;
+export const tekstur = {} as Record<(typeof TEKSTUR)[number], THREE.Texture>;
 const bahan: Record<string, THREE.Material> = {};
 
 export async function muatAset() {
   const dasar = `${import.meta.env.BASE_URL}aset/`, gltf = new GLTFLoader(), tex = new THREE.TextureLoader();
-  const [barang, tokoh] = await Promise.all([
-    gltf.loadAsync(`${dasar}barang.glb`), gltf.loadAsync(`${dasar}tokoh.glb`),
-    ...(['atlas', 'kayu', 'tembok', 'lantai', 'beton', 'aspal', 'papan'] as const).map(async (n) => {
+  const [barang, tokoh, jalan] = await Promise.all([
+    gltf.loadAsync(`${dasar}barang.glb`), gltf.loadAsync(`${dasar}tokoh.glb`), gltf.loadAsync(`${dasar}jalan.glb`),
+    ...TEKSTUR.map(async (n) => {
       const t = await tex.loadAsync(`${dasar}${n}.jpg`);
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
-      if (n === 'atlas') t.flipY = false; // mengikuti UV glTF
+      t.anisotropy = n === 'sachet' || n === 'dus' ? 16 : 8;
+      if (n === 'atlas' || n === 'sachet' || n === 'dus') t.flipY = false; // mengikuti UV glTF
       else t.wrapS = t.wrapT = THREE.RepeatWrapping;
       tekstur[n] = t;
     }),
   ]) as unknown as { scene: THREE.Group; animations: THREE.AnimationClip[] }[];
-  bahan.atlas = new THREE.MeshStandardMaterial({ map: tekstur.atlas, roughness: 0.42, side: THREE.DoubleSide });
-  bahan.kayu = new THREE.MeshStandardMaterial({ map: tekstur.kayu, roughness: 0.65 });
-  bahan.kaca = new THREE.MeshStandardMaterial({ color: 0xcfefff, transparent: true, opacity: 0.13, roughness: 0.05, depthWrite: false });
+  // Laptop biasa berat di pewarnaan piksel, jadi hanya kemasan, kaca, dan cat yang memakai bahan mengilap.
+  bahan.atlas = new THREE.MeshPhongMaterial({ map: tekstur.atlas, shininess: 38, specular: 0x4a4a4a, side: THREE.DoubleSide });
+  bahan.kayu = new THREE.MeshLambertMaterial({ map: tekstur.kayu });
+  bahan.kaca = new THREE.MeshPhongMaterial({ color: 0xcfefff, transparent: true, opacity: 0.13, shininess: 120, depthWrite: false });
   bahan.lampu = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
-  bahan.kulit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
-  for (const g of [barang, tokoh]) {
+  bahan.kulit = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // Sachet: tanpa kilap, sedikit menyala, dan mipmap satu tingkat lebih tajam, supaya labelnya terbaca dari 2 meter.
+  const sachet = new THREE.MeshLambertMaterial({ map: tekstur.sachet, side: THREE.DoubleSide, emissive: 0x404040, emissiveMap: tekstur.sachet });
+  sachet.userData.nyalaDasar = 0x404040;
+  sachet.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.7 )')); };
+  bahan.sachet = sachet;
+  bahan.dus = new THREE.MeshLambertMaterial({ map: tekstur.dus, side: THREE.DoubleSide });
+  bahan.kain_ibu = new THREE.MeshLambertMaterial({ map: tekstur.kain_ibu });
+  bahan.kain_warga = new THREE.MeshLambertMaterial({ map: tekstur.kain_warga });
+  bahan.cat = new THREE.MeshPhongMaterial({ shininess: 70, specular: 0x666666 });
+  bahan.lampu_merah = new THREE.MeshBasicMaterial({ color: 0xff2a18 });
+  for (const [n, b] of Object.entries(bahan)) b.name = n;
+  for (const g of [barang, tokoh, jalan]) {
     g.scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const n = (o.material as THREE.Material).name;

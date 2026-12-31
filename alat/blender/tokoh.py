@@ -66,10 +66,23 @@ def bobot(v, tulang, tajam=6, tebal=False):
     w = 1 / np.array(d).T ** tajam; k = np.argsort(-w, 1)[:, :4]; z = np.zeros_like(w); np.put_along_axis(z, k, np.take_along_axis(w, k, 1), 1); return z / z.sum(1, keepdims=True)
 class Orang:
     def __init__(s): s.b = []
-    def pakai(s, vf, warna, tulang, tajam=6): v, f = vf; c = np.array([warna(p) for p in v]) if callable(warna) else np.tile(warna, (len(v), 1)); s.b.append((v, f, c, list(tulang), bobot(v, tulang, tajam, 'perut' in tulang))); return s
+    def pakai(s, vf, warna, tulang, tajam=6, kain=None): v, f = vf; c = np.array([warna(p) for p in v]) if callable(warna) else np.tile(warna, (len(v), 1)); s.b.append((v, f, c, list(tulang), bobot(v, tulang, tajam, 'perut' in tulang), kain)); return s
+    def kain(s, me, v):
+        """Kain memakai tekstur berulang, supaya motifnya tajam tanpa menambah segitiga."""
+        uv, idx, nama = [], [], sorted({b[5] for b in s.b if len(b) > 5 and b[5]}); o = 0
+        if not nama: return
+        for n in nama: me.materials.append(bahan(n))
+        for b in s.b:
+            k = b[5] if len(b) > 5 else None; q = b[0][b[1]]; idx += [nama.index(k) + 1 if k else 0] * len(q)
+            if k == 'kain_warga': a = np.arctan2(q[..., 0], q[..., 2]) / (2 * np.pi); a = np.where((a.max(1) - a.min(1))[:, None] > .5, np.where(a < 0, a + 1, a), a); uv.append(np.stack([a * 8, q[..., 1] / .137], -1))
+            elif k:
+                n = np.abs(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])); m = n.argmax(1)[:, None]; x, y, z = q[..., 0], q[..., 1], q[..., 2]
+                uv.append(np.stack([np.where(m == 0, z, x), np.where(m == 1, z, y)], -1) / .24)
+            else: uv.append(np.zeros((len(q), 3, 2)))
+        me.polygons.foreach_set('material_index', idx); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.concatenate(uv).ravel())
     def jadi(s, nama):
         v = np.concatenate([b[0] for b in s.b]); o_ = np.cumsum([0] + [len(b[0]) for b in s.b]); f = np.concatenate([b[1] + o for b, o in zip(s.b, o_)]); c = np.concatenate([b[2] for b in s.b])
-        me = bpy.data.meshes.new(nama); me.from_pydata(ke_blender(v).tolist(), [], f.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(f)); me.materials.append(bahan('kulit'))
+        me = bpy.data.meshes.new(nama); me.from_pydata(ke_blender(v).tolist(), [], f.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(f)); me.materials.append(bahan('kulit')); s.kain(me, v)
         a = me.color_attributes.new('Color', 'BYTE_COLOR', 'POINT'); a.data.foreach_set('color_srgb', np.concatenate([c, np.ones((len(c), 1))], 1).ravel()); me.color_attributes.active_color = a
         o = bpy.data.objects.new(nama, me); bpy.context.scene.collection.objects.link(o)
         for b, k in zip(s.b, o_):
@@ -115,11 +128,11 @@ def celana(o, warna, sampai=.09, r=.082, sepatu='#3a2418', kulit=None):
             o.pakai(lebur(isi, .0075, 800), kulit, [f'betis_{h}', f'kaki_{h}']); o.pakai(lebur([K_((s * .1, .012, -.045), (s * .105, .012, .1), .05, .056)], .01, 220), hx('#2f6fc2'), [f'kaki_{h}'])
             o.pakai(lebur([K_((s * .1, .062, .1), (s * .1 - .045, .058, .02), .009), K_((s * .1, .062, .1), (s * .1 + .045, .058, .02), .009)], .005, 160), hx('#e8452f'), [f'kaki_{h}'])
         else: o.pakai(lebur([K_((s * .1, .062, -.03), (s * .106, .05, .1), .056, .06), K_((s * .1, .03, -.03), (s * .106, .03, .1), .058, .062)], .009, 420), hx(sepatu), [f'kaki_{h}'])
-def baju(o, warna, perut=.0, bawah=.6, lengan_=.62, muka=2600, pj=.0):
+def baju(o, warna, perut=.0, bawah=.6, lengan_=.62, muka=2600, kain=None):
     isi = [E_((0, 1.0, 0), (.185, .12, .125)), K_((0, .96, 0), (0, bawah + .1, .012 + perut * .4), .15, .155 + perut), E_((0, .74, .03 + perut * .3), (.185 + perut * .5, .15, .15 + perut))]
     if bawah < .6: isi += [K_((s * .05, .62, 0), (s * .085, bawah, 0), .165, .15) for s in (1, -1)] + [K_((0, .62, 0), (0, bawah, 0), .165, .16)]
     for s in (1, -1): a = sisi(BAHU, s); isi += [K_((s * .1, 1.05, 0), a, .08, .075), K_(a, a + sisi(D, s) * .235 * lengan_, .073, .069)]
-    o.pakai(lebur(isi, .0125, muka, 8), warna, TUBUH + (['paha_L', 'paha_R'] if bawah < .6 else []), 5)
+    o.pakai(lebur(isi, .0125, muka, 8), warna, TUBUH + (['paha_L', 'paha_R'] if bawah < .6 else []), 5, kain)
 def pasang_lengan(o, kulit):
     for s in (1, -1): vf, tl = LENGAN[s]; o.pakai(vf, kulit, tl, 7)
 RAMBUT = lambda extra=(): [E_((0, 1.462, -.04), (.238, .2, .212)), E_((0, 1.34, -.12), (.18, .15, .12))] + list(extra)
@@ -143,9 +156,7 @@ busa.append(E_((.15, 1.36, .13), .03)); o.pakai(lebur(busa, .011, 2200, 3), lamb
 
 # Ibu penawar: daster bintik, sanggul, anting, tas belanja anyaman
 kl = hx('#e6ae80'); o = Orang(); kepala(o, kl, hx('#2b1a12'), '#d0342f'); pasang_lengan(o, kl)
-def bintik(p):
-    q = V(p[0] * 13 + (1 if int(math.floor(p[1] * 13)) % 2 else 0) * .5, p[1] * 13); return hx('#ffe9a8') if np.linalg.norm(q - np.floor(q) - .5) < .27 else hx('#c93a86')
-baju(o, bintik, .02, .28, .7, 9000); celana(o, hx('#c93a86'), .3, .06, kulit=kl)
+baju(o, V(1, 1, 1), .02, .28, .7, 3200, 'kain_ibu'); celana(o, hx('#c93a86'), .3, .06, kulit=kl)
 o.pakai(lebur(RAMBUT([E_((0, 1.66, -.13), (.1, .085, .095)), E_((.09, 1.55, .09), (.11, .055, .085)), E_((-.11, 1.54, .09), (.08, .05, .08))]), .012, 1300), hx('#33201a'), ['kepala'])
 for s in (1, -1): o.pakai(lebur([E_((s * .236, 1.318, .0), .016)], .004, 80), hx('#f0c02c'), ['kepala'])
 tp = T['tangan_L'][1]; c = tp + V(.0, -.2, 0); keranjang = [K_((c[0], c[1] - .05, z), (c[0], c[1] + .05, z), .045, .055) for z in np.linspace(-.09, .09, 5)]
@@ -155,8 +166,15 @@ o.pakai(lebur([K_((c[0], c[1] + .08, .09 * math.cos(a)) if 0 else tuple(c + V(0,
 # Warga: kaus hijau dan sarung kotak-kotak
 kl = hx('#c98a5c'); o = Orang(); kepala(o, kl, hx('#1d1510'), kumis=hx('#1d1510')); pasang_lengan(o, kl); celana(o, hx('#6b2d3a'), .3, .06, kulit=kl)
 baju(o, lambda p: hx('#4f8a45') if abs(p[1] - .95) > .03 else hx('#f1e6b8'), .02)
-o.pakai(lebur([K_((s * .04, .7, .01), (s * .06, .2, .005), .17, .15) for s in (1, -1)] + [K_((0, .7, .01), (0, .2, .01), .175, .16), E_((0, .73, .15), (.07, .035, .04))], .0125, 7000), lambda p: hx('#e8d9b0') if (p[1] * 100) % 10 < 1.7 or (math.atan2(p[0], p[2]) * 100 / 1.0) % 42 < 6 else (hx('#7a2f46') if (p[1] * 100) % 20 < 10 else hx('#59223a')), ['panggul', 'perut', 'paha_L', 'paha_R', 'betis_L', 'betis_R'], 4)
+o.pakai(lebur([K_((s * .04, .7, .01), (s * .06, .2, .005), .17, .15) for s in (1, -1)] + [K_((0, .7, .01), (0, .2, .01), .175, .16), E_((0, .73, .15), (.07, .035, .04))], .0125, 2400), V(1, 1, 1), ['panggul', 'perut', 'paha_L', 'paha_R', 'betis_L', 'betis_R'], 4, 'kain_warga')
 o.pakai(lebur(RAMBUT([E_((0, 1.56, .08), (.17, .05, .09))]), .012, 1000), hx('#1d1510'), ['kepala']); o.jadi('warga')
+
+# ---------- Versi ringan untuk orang lewat ----------
+for n in ('buru', 'ibu', 'warga'):
+    a = bpy.data.objects[n]; o = bpy.data.objects.new('t', a.data); bpy.context.scene.collection.objects.link(o)   # grup titik tersimpan di mesh, jadi ikut tersalin
+    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .2; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); bpy.data.objects.remove(o)
+    o = bpy.data.objects.new(n + '_jauh', me); bpy.context.scene.collection.objects.link(o)
+    me.color_attributes.active_color = me.color_attributes['Color']; o.parent = rig; m = o.modifiers.new('rangka', 'ARMATURE'); m.object = rig; print(o.name, len(me.polygons), 'segitiga')
 
 # ---------- Animasi ----------
 REST = {b.name: np.array(b.matrix_local.to_3x3()) for b in arm.bones}
@@ -200,8 +218,10 @@ def menunjuk(t): k = .05 * sn(t * 2); rakit(SANTAI, ((.72, -.3 + k, .62), (.42, 
 def marah(t): k = .16 * sn(t * 2); rakit(((.55, -.72, .4), (-.12, .72 + k, .62)), ((.55, -.72, .4), (-.12, .72 - k, .62)), gl=80, gr=80, badan=(9 + 2 * sn(t * 2), 0, 2 * sn(t)), kepala=(3 + 3 * sn(t * 2), 7 * sn(t), 0), geser=(0, -.008 + .008 * abs(sn(t)), 0))
 def garuk(t): k = .09 * sn(t * 3); rakit(SANTAI, ((.9, .34, .2), (-.42 + k * .5, .88, -.02 + k)), gr=34 + 12 * sn(t * 3), badan=(0, 0, -2), kepala=(4, -6, -9 + sn(t)))
 def bayar(t): k = .5 - .5 * math.cos(2 * math.pi * t); k = min(1, k * 1.7); rakit(SANTAI, ((.3, -.95 + .5 * k, .02 + .78 * k), (.12 - .05 * k, -.96 + 1.0 * k, .25 + .7 * k), None, -95 * k), gr=22, badan=(5 * k, 0, 0), kepala=(4 * k, 0, 0))
+def duduk(t): L = ((.22, -.72, .62), (-.02, -.12 + .02 * sn(t), 1)); rakit(L, L, (80, 78), (80, 78), 45, 45, (6 + sn(t), 0, 0), (-4, 5 * sn(t, .2), 0))
+def dorong(t): s = sn(t); L = ((.12, -.72, .6), (.0, -.05, 1)); rakit(L, L, (24 * s, 8 + 32 * max(0, sn(t, .28))), (-24 * s, 8 + 32 * max(0, sn(t, .78))), 60, 60, (10, 0, 0), (-7, 0, 0), (0, -.02 + .014 * abs(sn(t, .25)), 0))
 rig.animation_data_create(); LEWAT = {'mulut', 'mata', 'alis_L', 'alis_R'}
-for nama, fn, dtk, n in (('berdiri', berdiri, 2.6, 8), ('jalan', jalan, .82, 12), ('lari', lari, .52, 12), ('menunjuk', menunjuk, 1.4, 12), ('marah', marah, .9, 16), ('garuk', garuk, 1.5, 24), ('bayar', bayar, 1.8, 16)):
+for nama, fn, dtk, n in (('berdiri', berdiri, 2.6, 8), ('jalan', jalan, .82, 12), ('lari', lari, .52, 12), ('menunjuk', menunjuk, 1.4, 12), ('marah', marah, .9, 16), ('garuk', garuk, 1.5, 24), ('bayar', bayar, 1.8, 16), ('duduk', duduk, 3.0, 8), ('dorong', dorong, .9, 12)):
     act = bpy.data.actions.new(nama); act.use_fake_user = True; rig.animation_data.action = act
     for i in range(n + 1):
         fn(i / n); f = i / n * dtk * 24

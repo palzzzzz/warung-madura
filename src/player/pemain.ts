@@ -4,6 +4,7 @@ import { selesaikan, type Kotak } from '../world/tabrakan';
 import { salinModel } from '../aset';
 import { buangModel, modelPegangan, ukuranPegangan } from '../world/denah';
 import type { Pegangan } from '../economy/stok';
+import { ModelDus } from '../world/dus';
 
 export class Pemain {
   kamera = new THREE.PerspectiveCamera(72, 1, 0.05, 60);
@@ -61,11 +62,11 @@ export class Pemain {
       this.tangan.add(w);
     };
     isi.forEach((p, i) => {
-      const m = modelPegangan(p), u = ukuranPegangan(p);
+      const m = p.jenis === 'dus' ? new ModelDus(p, true).grup : modelPegangan(p), u = ukuranPegangan(p);
       this.tangan.add(m);
-      if (p.jenis === 'dus' || CONFIG.barang[p.id].besar) {
+      if (p.jenis === 'dus' || p.jenis === 'kardus' || (p.jenis === 'barang' && CONFIG.barang[p.id].besar)) {
         // Dimiringkan ke arah mata supaya labelnya terbaca, dan sedikit di atas tulisan "Membawa".
-        const [y, z, miring] = p.jenis === 'dus' ? [-0.27, -0.95, -0.12] : p.id === 'beras' ? [-0.36, -0.82, 0.8] : p.id === 'galon' ? [-0.36, -0.95, 0.22] : [-0.34, -0.88, 0.25];
+        const [y, z, miring] = p.jenis === 'dus' ? (p.buka ? [-0.42, -0.8, 0.42] : [-0.27, -0.95, -0.12]) : p.jenis === 'kardus' ? [-0.34, -0.8, 0.5] : p.id === 'beras' ? [-0.36, -0.82, 0.8] : p.id === 'galon' ? [-0.36, -0.95, 0.22] : [-0.34, -0.88, 0.25];
         m.position.set(0, y, z);
         m.rotation.x = miring;
         // Telapak menghadap ke dalam, menjepit kedua sisi barang.

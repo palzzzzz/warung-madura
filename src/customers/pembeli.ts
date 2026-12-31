@@ -24,7 +24,7 @@ export class Pembeli extends Tokoh {
     super(tipe, suara, rentang(r, CONFIG.suara.pitch));
     this.kecepatan = CONFIG.pembeli.kecepatanJalan * (tipe === 'buru' ? 1.3 : 1);
     if (tipe === 'keramas') this.seringGaruk = 0.9;
-    this.posisi.set((r() < 0.5 ? -1 : 1) * 9, 0, 7.4);
+    this.posisi.set((r() < 0.5 ? -1 : 1) * 9, 0, 6.85);
     this.sasaran = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 1.7, 8));
     this.sasaran.position.y = 0.85;
     this.sasaran.visible = false;
@@ -34,13 +34,16 @@ export class Pembeli extends Tokoh {
 
   /** Pesanan berubah, jadi harga dan tawar-menawar dihitung ulang. */
   gantiBarang(lama: IdBarang, baru: IdBarang | null) {
-    this.pesanan.splice(this.pesanan.indexOf(lama), 1, ...(baru ? [baru] : []));
+    const sisa = this.pesanan.filter((id) => id !== lama);
+    this.pesanan.splice(0, this.pesanan.length, ...sisa, ...(baru ? [baru] : []));
     this.tawar = null; this.harga = null; this.uang = 0;
   }
+  /** Kalimat untuk seluruh pesanan; barang yang diminta tiga punya kalimat sendiri. */
+  get kalimatPesan() { return [...new Set(this.pesanan)].map((id) => `${this.tipe}_pesan${this.pesanan.filter((x) => x === id).length > 1 ? 3 : ''}_${id}`); }
   pergi(r: Acak) {
     this.pulang = true;
     const sisi = r() < 0.5 ? -1 : 1;
-    this.tujuan = [new THREE.Vector3(sisi * 1.3, 0, this.posisi.z + 0.5), new THREE.Vector3(sisi * 1.5, 0, UJUNG_TERAS + 1), new THREE.Vector3(sisi * (LEBAR_TERAS + 6), 0, 7.4)];
+    this.tujuan = [new THREE.Vector3(sisi * 1.3, 0, this.posisi.z + 0.5), new THREE.Vector3(sisi * 1.5, 0, UJUNG_TERAS + 1), new THREE.Vector3(sisi * (LEBAR_TERAS + 6), 0, 6.85)];
   }
   override perbarui(dt: number) {
     if (this.pulang) this.sejakSelesai += dt;

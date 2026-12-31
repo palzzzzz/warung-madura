@@ -1,12 +1,12 @@
 import { CONFIG, type IdBarang } from '../config';
 import { rupiah } from '../economy/uang';
-import type { Pegangan } from '../economy/stok';
+import { perIsi, type Pegangan } from '../economy/stok';
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export interface Pilihan { teks: string; aksi: () => void; utama?: boolean }
 export interface Laporan {
   judul: string; alasan: string; dilayani: number; pergi: number; omzet: number; modal: number; operasional: number;
-  salahKembalian: number; potongan: number; kas: number; reputasi: number;
+  salahKembalian: number; potongan: number; kardus: number; kas: number; reputasi: number;
 }
 
 export class Ui {
@@ -34,7 +34,7 @@ export class Ui {
   }
 
   tampilHud(ya: boolean) { el('hud').hidden = !ya; }
-  hud(d: { jam: string; kas: number; reputasi: number; antre: number; petunjuk: string; kena: boolean; tangan: Pegangan[]; pesanan: { nama: string; daftar: { id: IdBarang; ada: boolean }[]; sabar: number } | null }) {
+  hud(d: { jam: string; kas: number; reputasi: number; antre: number; petunjuk: string; kena: boolean; tangan: Pegangan[]; pesanan: { nama: string; daftar: { id: IdBarang; ada: number; minta: number }[]; sabar: number } | null }) {
     this.isi('jam', d.jam);
     this.isi('kas', rupiah(d.kas));
     this.isi('repAngka', String(Math.round(d.reputasi)));
@@ -42,13 +42,15 @@ export class Ui {
     this.isi('antre', `Antrean: ${d.antre}`);
     this.isi('petunjuk', d.petunjuk);
     el('silang').classList.toggle('kena', d.kena);
-    const dus = d.tangan[0]?.jenis === 'dus' ? d.tangan[0] : null;
-    this.isi('bawaan', dus ? `Membawa dus ${CONFIG.barang[dus.id].nama} (isi ${dus.isi})`
-      : d.tangan.length ? `Membawa: ${d.tangan.map((p) => CONFIG.barang[p.id].nama).join(', ')}` : 'Tangan kosong');
+    const p = d.tangan[0];
+    this.isi('bawaan', !p ? 'Tangan kosong'
+      : p.jenis === 'dus' ? `Membawa dus ${CONFIG.barang[p.id].nama} (${p.isi ? `isi ${p.isi}${perIsi(p.id) > 1 ? ' renceng' : ''}` : 'kosong'}${p.buka ? '' : ', tersegel'})`
+      : p.jenis === 'kardus' ? `Membawa ${p.n} kardus lipat`
+      : `Membawa: ${d.tangan.map((x) => `${x.jenis === 'renceng' ? 'renceng ' : ''}${CONFIG.barang[x.id].nama}`).join(', ')}`);
     el('pesanan').hidden = !d.pesanan;
     if (d.pesanan) {
       const s = Math.ceil(d.pesanan.sabar * 50) * 2;
-      this.isi('pesanan', `<b>${d.pesanan.nama}</b><ul>${d.pesanan.daftar.map((x) => `<li class="${x.ada ? 'ok' : ''}">${x.ada ? '✓' : '•'} ${CONFIG.barang[x.id].nama}</li>`).join('')}</ul>
+      this.isi('pesanan', `<b>${d.pesanan.nama}</b><ul>${d.pesanan.daftar.map((x) => `<li class="${x.ada >= x.minta ? 'ok' : ''}">${x.ada >= x.minta ? '✓' : '•'} ${CONFIG.barang[x.id].nama}${x.minta > 1 ? ` <b>×${x.minta}</b>${x.ada && x.ada < x.minta ? ` (${x.ada} siap)` : ''}` : ''}</li>`).join('')}</ul>
         <div class="sabar" role="meter" aria-label="Kesabaran" aria-valuenow="${s}"><div style="width:${s}%;background:${s > 50 ? '#7bd66f' : s > 25 ? '#ffc23d' : '#ff5d47'}"></div></div>`);
     }
   }
@@ -146,16 +148,16 @@ export class Ui {
   }
   awal(mulai: () => void) {
     this.penuh(`<h1>Warung Madura 24 Jam</h1><p>Layani pembeli sampai jam 4 pagi. Jangan sampai kas habis atau reputasi 0.</p>
-      <table><tr><td>Jalan / jalan cepat</td><td>WASD / Shift</td></tr><tr><td>Melihat</td><td>Mouse</td></tr><tr><td>Ambil barang</td><td>Klik kiri</td></tr><tr><td>Taruh barang</td><td>Klik kanan</td></tr><tr><td>Serahkan, terima uang</td><td>E</td></tr><tr><td>Kembalikan ke tempat asal</td><td>Q</td></tr><tr><td>Bicara ke pembeli</td><td>Tahan V</td></tr><tr><td>Jeda</td><td>Esc</td></tr></table>
-      <p>Rak bisa kosong. Ambil dus di gudang belakang untuk mengisinya lagi.</p>`, { teks: 'Mulai', aksi: mulai });
+      <table><tr><td>Jalan / jalan cepat</td><td>WASD / Shift</td></tr><tr><td>Melihat</td><td>Mouse</td></tr><tr><td>Ambil barang</td><td>Klik kiri</td></tr><tr><td>Taruh barang</td><td>Klik kanan</td></tr><tr><td>Buka atau lipat dus</td><td>Tahan E</td></tr><tr><td>Susun isi dus ke rak</td><td>Tahan klik kiri</td></tr><tr><td>Serahkan, terima uang</td><td>E</td></tr><tr><td>Kembalikan ke tempat asal</td><td>Q</td></tr><tr><td>Bicara ke pembeli</td><td>Tahan V</td></tr><tr><td>Jeda</td><td>Esc</td></tr></table>
+      <p>Rak bisa kosong. Buka dus di gudang belakang, angkat dengan E, lalu susun isinya ke rak. Kardus kosong bisa dijual ke tukang rongsok.</p>`, { teks: 'Mulai', aksi: mulai });
   }
   jeda(lanjut: () => void) { this.penuh('<h2>Jeda</h2><p>Warung menunggumu.</p>', { teks: 'Lanjut', aksi: lanjut }); }
   laporan(l: Laporan, lagi: () => void) {
-    const untung = l.omzet - l.modal - l.operasional;
+    const untung = l.omzet + l.kardus - l.modal - l.operasional;
     const b = (k: string, v: string) => `<tr><td>${k}</td><td>${v}</td></tr>`;
     this.penuh(`<h1>${l.judul}</h1><p>${l.alasan}</p><table>
       ${b('Pembeli dilayani', String(l.dilayani))}${b('Pembeli pergi', String(l.pergi))}
-      ${b('Uang masuk', rupiah(l.omzet))}${b('Modal barang terjual', rupiah(-l.modal))}${b('Listrik dan sewa', rupiah(-l.operasional))}
+      ${b('Uang masuk', rupiah(l.omzet))}${b('Jual kardus bekas', rupiah(l.kardus))}${b('Modal barang terjual', rupiah(-l.modal))}${b('Listrik dan sewa', rupiah(-l.operasional))}
       ${b('Untung bersih', rupiah(untung))}${b('Potongan tawar-menawar', rupiah(l.potongan))}${b('Selisih salah kembalian', rupiah(l.salahKembalian))}
       ${b('Kas akhir', rupiah(l.kas))}${b('Reputasi', String(Math.round(l.reputasi)))}</table>`, { teks: 'Main lagi', aksi: lagi });
   }

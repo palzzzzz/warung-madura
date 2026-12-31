@@ -90,14 +90,48 @@ export class Suara {
     return buf;
   }
 
+  /** Membuat dan menyimpan bunyi dari rumus; f menerima waktu dalam detik. */
+  private racik(kunci: string, detik: number, f: (t: number) => number): AudioBuffer {
+    const ada = this.cache.get(kunci);
+    if (ada) return ada;
+    const b = this.ctx.createBuffer(1, Math.ceil(detik * HZ), HZ), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = f(i / HZ);
+    this.cache.set(kunci, b);
+    return b;
+  }
+  /** Dengung mesin; semua nadanya kelipatan 1 Hz supaya bisa diulang tanpa bunyi putus. */
+  mesin() {
+    const w = 2 * Math.PI;
+    return this.racik('#mesin', 1, (t) => [1, 2, 3, 4, 6].reduce((a, k) => a + Math.sin(w * 46 * k * t + k) / k, 0) * 0.2 * (1 + 0.35 * Math.sin(w * 23 * t)) + Math.sin(w * 311 * t + 3 * Math.sin(w * 97 * t)) * 0.05);
+  }
+  ting() { return this.racik('#ting', 1, (t) => [0, 0.18, 0.36].reduce((a, m) => (t < m ? a : a + Math.sin(2 * Math.PI * 1870 * (t - m)) * Math.exp(-(t - m) * 14)), 0) * 0.4); }
+  /** Bunyi dus: sayat = pisau di lakban, buka = tutup terbuka, lipat = kardus dilipat, sobek = sachet disobek. */
+  kertas(jenis: 'sayat' | 'buka' | 'lipat' | 'sobek') {
+    let halus = 0;
+    const [lama, isi] = ({
+      sayat: [CONFIG.dus.sayatDetik, (t: number, r: number) => (r - halus) * (0.35 + 0.65 * Math.abs(Math.sin(t * 60))) * 0.55],
+      buka: [0.5, (t: number) => halus * 2.4 * (Math.exp(-t * 9) + 0.7 * Math.exp(-Math.abs(t - 0.24) * 26))],
+      lipat: [0.45, (t: number) => halus * 2.6 * (Math.exp(-Math.abs(t - 0.05) * 30) + Math.exp(-Math.abs(t - 0.3) * 22))],
+      sobek: [0.16, (t: number, r: number) => (r - halus) * 0.6 * Math.min(1, t * 60) * Math.exp(-t * 14)],
+    } as const)[jenis];
+    const b = this.racik(`#${jenis}`, lama, (t) => { const r = Math.random() * 2 - 1; halus += (r - halus) * (jenis === 'buka' || jenis === 'lipat' ? 0.09 : 0.4); return Math.max(-1, Math.min(1, isi(t, r))); });
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    s.buffer = b; g.gain.value = 0.5;
+    s.connect(g).connect(this.pendengar.getInput());
+    s.start();
+    return () => { try { s.stop(); } catch { /* sudah selesai */ } };
+  }
+
   /** Bunyi pendek untuk pemain (ambil, uang, salah). */
-  bunyi(jenis: 'ambil' | 'taruh' | 'uang' | 'salah' | 'lonceng' | 'langkah' | 'kentongan') {
+  bunyi(jenis: 'ambil' | 'taruh' | 'uang' | 'salah' | 'lonceng' | 'langkah' | 'kentongan' | 'klakson' | 'susun') {
     const pola: Record<typeof jenis, [number, number, OscillatorType, number][]> = {
       ambil: [[520, 0, 'sine', 0.08], [780, 0.05, 'sine', 0.08]],
       taruh: [[300, 0, 'triangle', 0.09]],
       uang: [[1050, 0, 'triangle', 0.1], [1400, 0.08, 'triangle', 0.25]],
       salah: [[190, 0, 'square', 0.14], [150, 0.14, 'square', 0.2]],
       lonceng: [[1320, 0, 'sine', 0.35], [990, 0.16, 'sine', 0.45]],
+      klakson: [[392, 0, 'square', 0.12], [494, 0, 'square', 0.12], [392, 0.18, 'square', 0.22], [494, 0.18, 'square', 0.22]],
+      susun: [[340, 0, 'triangle', 0.05], [510, 0.03, 'sine', 0.04]],
       langkah: [[85, 0, 'sine', 0.06]],
       kentongan: [0, 0.16, 0.32, 0.6, 0.76, 0.92].map((t) => [410, t, 'triangle', 0.12]),
     };

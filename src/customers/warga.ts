@@ -11,7 +11,7 @@ export class Warga extends Tokoh {
     super('warga', suara, nomor % 2 ? 1.05 : 0.95);
     this.sisi = nomor % 2 ? 1 : -1;
     this.kecepatan = 4.5;
-    this.posisi.set(this.sisi * 9, 0, 7.6);
+    this.posisi.set(this.sisi * 9, 0, 7.0);
     this.tujuan = [new THREE.Vector3(this.sisi * 1.6, 0, 6.4), new THREE.Vector3(this.sisi * 1.5, 0, 3.4)];
   }
   override perbarui(dt: number) {
@@ -25,7 +25,7 @@ export class Warga extends Tokoh {
     if (this.tunggu > 0 || this.pulang) return false;
     this.pulang = true;
     this.kecepatan = 1.8;
-    this.tujuan = [new THREE.Vector3(this.sisi * 1.6, 0, 6.4), new THREE.Vector3(this.sisi * 10, 0, 7.6)];
+    this.tujuan = [new THREE.Vector3(this.sisi * 1.6, 0, 6.4), new THREE.Vector3(this.sisi * 10, 0, 7.0)];
     if (this.nomor === 0) this.ucap(['warga_pulang_1']);
     return this.nomor === 0;
   }

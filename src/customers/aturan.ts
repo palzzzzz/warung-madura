@@ -11,8 +11,8 @@ export function pilihTipe(r: Acak, boleh: TipePembeli[] = SEMUA_TIPE): TipePembe
   for (const k of boleh) if ((x -= CONFIG.pembeli.peluang[k]) < 0) return k;
   return boleh[boleh.length - 1];
 }
-/** Pesanan berisi barang berbeda-beda; hanya barang yang masih ada stoknya. Null = tidak ada yang bisa dipesan. */
-export function buatPesanan(tipe: TipePembeli, sisa: (id: IdBarang) => number, r: Acak): IdBarang[] | null {
+/** Pesanan berisi barang berbeda-beda, dan satu barang kecil kadang diminta tiga sekaligus. Hanya barang yang masih ada stoknya. Null = tidak ada yang bisa dipesan. */
+export function buatPesanan(tipe: TipePembeli, sisa: (id: IdBarang) => number, r: Acak, bobot: (id: IdBarang) => number = () => 1): IdBarang[] | null {
   const d = CONFIG.pembeli.tipe[tipe];
   const hasil: IdBarang[] = [];
   if (tipe === 'keramas') {
@@ -22,11 +22,20 @@ export function buatPesanan(tipe: TipePembeli, sisa: (id: IdBarang) => number, r
   const calon = d.barang.filter((id) => sisa(id) > 0 && !hasil.includes(id));
   const jumlah = bulat(r, d.jumlah);
   while (hasil.length < jumlah && calon.length) {
-    const id = calon.splice(Math.floor(r() * calon.length), 1)[0];
+    let x = r() * calon.reduce((t, id) => t + bobot(id), 0), i = 0;
+    while (i < calon.length - 1 && (x -= bobot(calon[i])) >= 0) i++;
+    const id = calon.splice(i, 1)[0];
     // Barang besar dibawa satu-satu, jadi cukup satu per pesanan.
     if (!CONFIG.barang[id].besar || !hasil.some((x) => CONFIG.barang[x].besar)) hasil.push(id);
   }
+  const tiga = hasil.find((id) => CONFIG.pembeli.bisaTiga.includes(id) && sisa(id) >= 3);
+  if (tiga && r() < CONFIG.pembeli.peluangTiga) hasil.push(tiga, tiga);
   return hasil.length ? hasil : null;
+}
+/** Barang yang laris malam ini. */
+export function pilihLaris(semua: readonly IdBarang[], r: Acak): IdBarang[] {
+  const sisa = [...semua];
+  return Array.from({ length: CONFIG.pembeli.jumlahLaris }, () => sisa.splice(Math.floor(r() * sisa.length), 1)[0]);
 }
 export function jedaDatang(kemajuan: number, r: Acak) {
   const { jedaAwal: a, jedaAkhir: b } = CONFIG.pembeli;
