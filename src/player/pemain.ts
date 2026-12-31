@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config';
 import { selesaikan, type Kotak } from '../world/tabrakan';
-import { buangModel, modelPegangan } from '../world/denah';
+import { salinModel } from '../aset';
+import { buangModel, modelPegangan, ukuranPegangan } from '../world/denah';
 import type { Pegangan } from '../economy/stok';
 
 export class Pemain {
@@ -50,12 +51,32 @@ export class Pemain {
   tampilkan(isi: Pegangan[]) {
     buangModel(this.tangan);
     this.tangan.clear();
+    const tangan = (nama: 'tangan_kecil' | 'tangan_besar', kiri: boolean, x: number, y: number, z: number, putar: number) => {
+      const w = new THREE.Group(), m = salinModel(nama);
+      if (kiri) w.scale.x = -1;
+      m.rotation.z = putar;
+      if (nama === 'tangan_besar') w.rotation.x = 0.75; // siku turun ke luar layar
+      w.position.set(x, y, z);
+      w.add(m);
+      this.tangan.add(w);
+    };
     isi.forEach((p, i) => {
-      const m = modelPegangan(p);
-      const besar = p.jenis === 'dus' || CONFIG.barang[p.id].besar;
-      if (besar) m.position.set(0, -0.48, -0.75);
-      else { m.position.set(0.2 + i * 0.13, -0.24, -0.5); m.rotation.set(0.1, -0.3, 0); }
+      const m = modelPegangan(p), u = ukuranPegangan(p);
       this.tangan.add(m);
+      if (p.jenis === 'dus' || CONFIG.barang[p.id].besar) {
+        // Dimiringkan ke arah mata supaya labelnya terbaca, dan sedikit di atas tulisan "Membawa".
+        const [y, z, miring] = p.jenis === 'dus' ? [-0.27, -0.95, -0.12] : p.id === 'beras' ? [-0.36, -0.82, 0.8] : p.id === 'galon' ? [-0.36, -0.95, 0.22] : [-0.34, -0.88, 0.25];
+        m.position.set(0, y, z);
+        m.rotation.x = miring;
+        // Telapak menghadap ke dalam, menjepit kedua sisi barang.
+        for (const s of [1, -1]) tangan('tangan_besar', s < 0, s * (u.l / 2 + 0.018), y - 0.05, z + 0.04, Math.PI / 2);
+        return;
+      }
+      // Barang pertama di tangan kanan, kedua di kiri, ketiga ikut tangan kanan.
+      const kiri = i === 1, x = kiri ? -0.25 : i === 0 ? 0.25 : 0.36, y = -0.31, z = i === 2 ? -0.66 : -0.55;
+      m.position.set(x, y + u.t / 2 + 0.022, z);
+      m.rotation.set(-0.12, kiri ? 0.25 : -0.25, 0);
+      if (i < 2) tangan('tangan_kecil', kiri, x, y, z, 0);
     });
   }
 }

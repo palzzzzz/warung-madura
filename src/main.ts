@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { Game } from './game';
 import { acakBenih } from './acak';
+import { muatAset } from './aset';
+
+await muatAset();
+document.getElementById('memuat')!.remove();
 
 const kanvas = document.getElementById('layar') as HTMLCanvasElement;
 const param = new URLSearchParams(location.search);

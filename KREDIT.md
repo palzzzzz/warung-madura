@@ -6,3 +6,9 @@
 - Data latih: https://github.com/s-sakti/data_indsp_news_tts, lisensi **CC BY-NC-SA 4.0 (nonkomersial)**
 - Nada dan warna suaranya diubah untuk tiap tokoh dengan `alat/buat_suara_sementara.py`.
 - **Ganti dengan rekaman asli sebelum game dipakai untuk hal komersial**, termasuk konten yang dimonetisasi. Cukup timpa file dengan nama id yang sama.
+
+## Model 3D, label, dan tekstur (`public/aset/`)
+
+- Karakter, animasi, kemasan, perabot, label, dan tekstur dibuat sendiri untuk proyek ini dengan Blender (`bpy`) dan Pillow. Tidak ada model dari pihak lain.
+- Skrip pembuatnya: `alat/blender/atlas.py`, `barang.py`, dan `tokoh.py`.
+- Semua merek fiktif. Huruf pada label digambar dari font Windows (Impact, Arial) sebagai gambar; file fontnya tidak ikut disebarkan.

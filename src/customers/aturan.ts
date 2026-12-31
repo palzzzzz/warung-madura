@@ -21,7 +21,11 @@ export function buatPesanan(tipe: TipePembeli, sisa: (id: IdBarang) => number, r
   }
   const calon = d.barang.filter((id) => sisa(id) > 0 && !hasil.includes(id));
   const jumlah = bulat(r, d.jumlah);
-  while (hasil.length < jumlah && calon.length) hasil.push(calon.splice(Math.floor(r() * calon.length), 1)[0]);
+  while (hasil.length < jumlah && calon.length) {
+    const id = calon.splice(Math.floor(r() * calon.length), 1)[0];
+    // Barang besar dibawa satu-satu, jadi cukup satu per pesanan.
+    if (!CONFIG.barang[id].besar || !hasil.some((x) => CONFIG.barang[x].besar)) hasil.push(id);
+  }
   return hasil.length ? hasil : null;
 }
 export function jedaDatang(kemajuan: number, r: Acak) {
@@ -31,6 +35,6 @@ export function jedaDatang(kemajuan: number, r: Acak) {
 
 /** Barang pengganti saat pemain bilang "habis"; null kalau tidak ada yang cocok. */
 export function barangPengganti(tipe: TipePembeli, pesanan: IdBarang[], sisa: (id: IdBarang) => number, r: Acak): IdBarang | null {
-  const calon = CONFIG.pembeli.tipe[tipe].barang.filter((id) => !pesanan.includes(id) && sisa(id) > 0);
+  const calon = CONFIG.pembeli.tipe[tipe].barang.filter((id) => !pesanan.includes(id) && sisa(id) > 0 && !(CONFIG.barang[id].besar && pesanan.some((x) => CONFIG.barang[x].besar)));
   return calon.length ? calon[Math.floor(r() * calon.length)] : null;
 }

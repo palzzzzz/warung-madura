@@ -23,6 +23,7 @@ export class Pembeli extends Tokoh {
   constructor(readonly tipe: TipePembeli, readonly pesanan: IdBarang[], suara: Suara, r: Acak) {
     super(tipe, suara, rentang(r, CONFIG.suara.pitch));
     this.kecepatan = CONFIG.pembeli.kecepatanJalan * (tipe === 'buru' ? 1.3 : 1);
+    if (tipe === 'keramas') this.seringGaruk = 0.9;
     this.posisi.set((r() < 0.5 ? -1 : 1) * 9, 0, 7.4);
     this.sasaran = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 1.7, 8));
     this.sasaran.position.y = 0.85;

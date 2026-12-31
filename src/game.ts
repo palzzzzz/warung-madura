@@ -112,6 +112,7 @@ export class Game {
     this.datang(dt);
     this.perbaruiPembeli(dt);
     this.perbaruiWarga(dt);
+    this.dunia.ayun(dt);
     this.bidik();
     this.gambarHud();
     if (this.kas <= 0) this.akhiri('Kas habis', 'Uang di laci sudah tidak bersisa.');
@@ -372,8 +373,8 @@ export class Game {
     p.ucap([`${p.tipe}_bingung_1`]);
   }
   private barangHabis(p: Pembeli, kurang: IdBarang[], ucapan: string) {
-    const sebut: Record<IdBarang, RegExp> = { rokok: /rokok/i, sampo: /samp|shamp/i, mi: /\bmie?\b/i, minuman: /teh|minum/i, beras: /beras/i };
-    const lama = kurang.find((id) => sebut[id].test(ucapan)) ?? kurang.find((id) => this.stok.rak[id] === 0) ?? kurang[0];
+    const sebut: Record<IdBarang, RegExp> = { rokok: /rokok/i, sampo: /samp|shamp/i, mi: /\bmie?\b/i, minuman: /teh|minum/i, beras: /beras/i, minyak: /minyak/i, kopi: /kopi/i, telur: /telu?r/i, botolsampo: /botol/i, gas: /\bgas\b|elpiji/i, galon: /galon/i };
+    const lama = [...kurang].sort((a, b) => Number(b === 'botolsampo') - Number(a === 'botolsampo')).find((id) => sebut[id].test(ucapan)) ?? kurang.find((id) => this.stok.rak[id] === 0) ?? kurang[0];
     const baru = barangPengganti(p.tipe, p.pesanan, this.sisa, this.acak);
     p.gantiBarang(lama, baru);
     if (!p.pesanan.length) {
@@ -462,6 +463,7 @@ export class Game {
   private panelKembalian(p: Pembeli) {
     const total = (p.harga ??= totalHarga(p.pesanan));
     if (!p.uang) p.uang = uangDibayar(total, this.acak);
+    p.peraga('bayar', 60);
     this.bukaPanel();
     this.ui.kembalian(total, p.uang, this.kas + p.uang, (diberi) => this.bayar(p, total, diberi), this.tutupPanel);
   }

@@ -32,3 +32,4 @@ label{display:flex;gap:12px;align-items:center;margin-top:14px}input[type=range]
 #ucapan{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:#fff6e4;color:#33231a;text-shadow:none;font-weight:600;padding:8px 18px;border-radius:14px;max-width:92vw}
 #ucapan.dengar{outline:3px solid #ff5d47}
 .dua{grid-template-columns:1fr 1fr}#hasilTes:empty{display:none}
+#memuat{position:fixed;inset:0;display:grid;place-items:center;margin:0;font-size:22px}

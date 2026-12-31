@@ -10,4 +10,5 @@ curl -s -m 2 -o /dev/null $ALAMAT || { cat $J/server.log; exit 1; }
 (timeout 90 node uji/browser.mjs malam 2; timeout 90 node uji/browser.mjs malam 3) > $J/m2.log 2>&1 & C=$!
 wait $B $C
 timeout 100 node uji/browser.mjs paketA 5 > $J/paketA.log 2>&1
-cat $J/{paketA,m1,m2}.log; echo "$((SECONDS-T0)) detik"
+timeout 60 node uji/browser.mjs ramai 5 > $J/ramai.log 2>&1
+cat $J/{paketA,ramai,m1,m2}.log; echo "$((SECONDS-T0)) detik"

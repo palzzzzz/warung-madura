@@ -55,6 +55,12 @@ if (mode === 'paketA') {
   await h.evaluate(() => { window.__galatSuara = 'not-allowed'; if (__warung.game.depan) __warung.game.depan.kesabaran = 1; }); await bicara(''); await h.waitForTimeout(150); await foto('9-tombol-1-4'); cek('mikrofon ditolak: muncul 4 pilihan', (await h.locator('.pilihan button').count()) === 4);
   await h.keyboard.press('1'); await h.waitForTimeout(300); s = await baca(); cek('pilihan tombol menutup panel', s.fase === 'main' && s.kunci);
   const fps = await h.evaluate(() => new Promise((ok) => { const t = []; const f = (n) => { t.push(n); t.length < 241 ? requestAnimationFrame(f) : ok(240000 / (t.at(-1) - t[0])); }; requestAnimationFrame(f); })); cek('FPS', fps > 55, fps.toFixed(1));
+} else if (mode === 'ramai') {
+  // FPS terberat: antrean penuh, dua warga berlari, menghadap teras.
+  await h.evaluate(() => { const W = __warung, g = W.game; g.kunciMouse = () => {}; g.mulai(); W.manual(true); for (let i = 0; i < 9000 && g.antrean.length < 4; i++) { g.antrean.forEach((p) => (p.kesabaran = 1)); g.waktu = Math.min(g.waktu, 100); g.langkah(1 / 30); } g.jawab('maling'); W.manual(false); g.pemain.x = -0.4; g.pemain.z = 0.2; });
+  await h.waitForTimeout(1500);
+  const r = await h.evaluate(() => new Promise((ok) => { const t = []; const f = (n) => { __warung.game.antrean.forEach((p) => (p.kesabaran = 1)); t.push(n); if (t.length < 301) return requestAnimationFrame(f); const d = t.slice(1).map((x, i) => x - t[i]).sort((a, c) => a - c), i = __warung.perender.info; ok({ fps: +(300000 / (t[300] - t[0])).toFixed(1), p95: +d[285].toFixed(1), orang: __warung.game.antrean.length + __warung.game.warga.length, draw: i.render.calls, segitiga: i.render.triangles }); }; requestAnimationFrame(f); }));
+  console.log(r.fps > 55 ? 'LOLOS' : 'GAGAL', 'FPS saat ramai', JSON.stringify(r)); await foto('1');
 } else {
   const hasil = await h.evaluate(async (diam) => {
     const W = __warung, g = W.game, DT = 1 / 60, catatan = [], hitung = { tawar: 0, tenang: 0, isiUlang: 0, macet: 0 };
@@ -70,9 +76,9 @@ if (mode === 'paketA') {
     const pintu = { g: [[0, -1.3], [0, -2.7]], t: [[1.9, 1.1], [1.9, 3.1]] };
     const ke = async (d, x, z) => { const k = daerah(); if (k !== d) { if (k !== 'w') for (const q of [...pintu[k]].reverse()) await jalanKe(...q); if (d !== 'w') for (const q of pintu[d]) await jalanKe(...q); } await jalanKe(x, z); };
     const bidik = async (v, harap) => { const p = g.pemain, dx = v.x - p.x, dz = v.z - p.z; p.yaw = Math.atan2(-dx, -dz); p.pitch = Math.atan2(v.y - 1.6, Math.hypot(dx, dz)); await langkah(0.5); if (main() && g.sasaran?.jenis !== harap && !(harap === 'meja' && ['pembeli', 'lepas'].includes(g.sasaran?.jenis))) catatan.push(`bidikan ${harap} mengenai ${JSON.stringify(g.sasaran)}`); };
-    const berdiri = { rokok: ['w', -1.8, 0.9], sampo: ['w', -1.8, 0.9], mi: ['w', -1.6, -0.8], minuman: ['t', 3.2, 3.7], beras: ['g', 0, -3.9] };
+    const berdiri = { rokok: ['w', -1.8, 0.9], sampo: ['w', -1.8, 0.9], mi: ['w', -1.6, -0.8], minuman: ['t', 3.2, 3.7], beras: ['g', 0, -3.9], minyak: ['w', 1.3, -0.8], botolsampo: ['w', 2, -0.8], telur: ['w', 1.6, -0.8], kopi: ['w', 1.4, -0.6], gas: ['t', 2.5, 4.7], galon: ['t', 2.5, 5.4] }, BESAR = ['beras', 'gas', 'galon'];
     const kasir = async () => { await ke('w', 0.1, 0.9); await bidik({ x: 0.45, y: 0.94, z: 1.8 }, 'meja'); g.aksi(); };
-    const isiUlang = async (id) => { const v = g.dunia.pusatDus[id]; await ke('g', 0.2, v.z); await bidik(v, 'dus'); g.aksi(); await ke(...berdiri[id]); await bidik(g.dunia.pusat[id], 'rak'); g.aksi(); hitung.isiUlang++; if (g.tangan.dus) { await ke('g', 0.2, v.z); g.kembalikan(); if (g.tangan.dus) catatan.push('dus gagal dikembalikan'); } };
+    const isiUlang = async (id) => { const v = g.dunia.pusatDus[id]; const zd = Math.max(v.z, -3.95); await ke('g', 0, zd); await bidik(v, 'dus'); g.aksi(); await ke(...berdiri[id]); await bidik(g.dunia.pusat[id], 'rak'); g.aksi(); hitung.isiUlang++; if (g.tangan.dus) { await ke('g', 0, zd); g.kembalikan(); if (g.tangan.dus) catatan.push('dus gagal dikembalikan'); } };
     const panel = async () => {
       for (let i = 0; i < 8 && g.ui.terbuka && main(); i++) {
         const p = g.antrean[0]; await langkah(2.5); if (!g.ui.terbuka) return;
@@ -86,8 +92,8 @@ if (mode === 'paketA') {
       const punya = [...g.meja, ...g.tangan.isi.map((x) => x.id)], perlu = p.pesanan.filter((i) => !punya.includes(i));
       if (!perlu.length) { if (!g.tangan.kosong) await kasir(); if (g.depan === p && !g.ui.terbuka) { await kasir(); await panel(); } continue; }
       if (p.tipe === 'buru' && !p.ditenangkan && g.tangan.kosong) { await kasir(); await panel(); }
-      const id = perlu.sort((a, c) => (a === 'beras') - (c === 'beras'))[0];
-      if (id === 'beras' && !g.tangan.kosong) { await kasir(); continue; }
+      const id = perlu.sort((a, c) => BESAR.includes(a) - BESAR.includes(c))[0];
+      if (BESAR.includes(id) && !g.tangan.kosong) { await kasir(); continue; }
       if (g.stok.rak[id] === 0) { if (!g.tangan.kosong) await kasir(); if (g.stok.dus[id].length) await isiUlang(id); else await langkah(1); }
       else { await ke(...berdiri[id]); const s = g.stok.rak[id]; await bidik(g.dunia.pusat[id], 'rak'); g.aksi(); if (main() && g.stok.rak[id] !== s - 1) { catatan.push(`gagal ambil ${id}, tangan ${JSON.stringify(g.tangan.isi)}`); if (!g.tangan.kosong) await kasir(); } }
       await langkah(0.2);
