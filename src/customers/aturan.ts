@@ -28,7 +28,7 @@ export function buatPesanan(tipe: TipePembeli, sisa: (id: IdBarang) => number, r
     // Barang besar dibawa satu-satu, jadi cukup satu per pesanan.
     if (!CONFIG.barang[id].besar || !hasil.some((x) => CONFIG.barang[x].besar)) hasil.push(id);
   }
-  const tiga = hasil.find((id) => CONFIG.pembeli.bisaTiga.includes(id) && sisa(id) >= 3);
+  const tiga = d.tiga && hasil.find((id) => CONFIG.pembeli.bisaTiga.includes(id) && sisa(id) >= 3);
   if (tiga && r() < CONFIG.pembeli.peluangTiga) hasil.push(tiga, tiga);
   return hasil.length ? hasil : null;
 }

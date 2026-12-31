@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { CONFIG, type JenisSuara } from '../config';
-import { NASKAH } from './naskah';
+import { adaKasar, NASKAH, teksSensor, TINGKAT, waktuSensor, type Pembicara, type Tingkat } from './naskah';
 import { ULTRA } from '../ultra/mode';
 
-const NADA: Record<JenisSuara, number> = { bapak_tua: 95, laki_dewasa: 125, perempuan_dewasa: 215, anak: 300, pemain: 145 };
+const NADA: Record<JenisSuara, number> = { bapak_tua: 95, laki_dewasa: 125, laki_muda: 150, perempuan_dewasa: 215, perempuan_muda: 240, anak: 300, pemain: 145 };
 const VOKAL = [[750, 1200], [450, 1900], [330, 2300], [480, 900], [360, 800]];
 const HZ = 16_000;
 
@@ -14,6 +14,11 @@ export class Suara {
   private sudahMuat = false;
   private tingkat = Number(localStorage.getItem('warung.volume') ?? CONFIG.suara.volumeAwal);
   private redup = false;
+  private pemuatan = new Map<string, Promise<void>>();
+  private disiapkan = new Set<Pembicara>();
+  private tersensor = new WeakMap<AudioBuffer, AudioBuffer>();
+  private omongan: Tingkat = TINGKAT.find((t) => t === localStorage.getItem('warung.omongan')) ?? CONFIG.suara.omonganAwal;
+  private tiiit = localStorage.getItem('warung.sensor') === 'ya';
 
   constructor() {
     // Kompresor menjaga dialog tetap jelas di speaker laptop tanpa pecah.
@@ -29,38 +34,78 @@ export class Suara {
   /** Mengecilkan game selama pemain bicara supaya mikrofon tidak menangkap suara pembeli. */
   redupkan(ya: boolean) { this.redup = ya; this.terapkan(); }
 
-  /** Harus dipanggil dari klik pemain. Rekaman dimuat bertahap sesudahnya. */
+  /** Harus dipanggil dari klik pemain. */
   mulai() {
     if (this.ctx.state !== 'running') void this.ctx.resume();
     if (this.sudahMuat) return;
     this.sudahMuat = true;
     if (ULTRA) this.hujan();
-    const antre = [...NASKAH.keys()].sort((a, b) => Number(b.includes('_sapa_')) - Number(a.includes('_sapa_')));
+    this.siapkan('pemain'); this.siapkan('warga');
+  }
+  /** Mengambil rekaman satu tokoh sebelum ia bicara. File baru di folder `suara` langsung terpakai asal namanya sama dengan id di naskah. */
+  siapkan(tipe: Pembicara) {
+    if (this.disiapkan.has(tipe)) return;
+    this.disiapkan.add(tipe);
+    // Kalimat di atas tingkat pilihan pemain baru diambil kalau pilihannya berubah.
+    const maks = TINGKAT.indexOf(this.tingkatOmongan), antre = [...NASKAH.values()].filter((b) => b.tipe === tipe && TINGKAT.indexOf(b.tingkat) <= maks).map((b) => b.id);
     const pekerja = async () => { for (let id = antre.shift(); id; id = antre.shift()) await this.muat(id); };
     for (let i = 0; i < 4; i++) void pekerja();
   }
-  private async muat(id: string): Promise<void> {
-    if (this.rekaman.has(id)) return;
-    try {
-      const r = await fetch(`${import.meta.env.BASE_URL}suara/${id}.mp3`);
-      if (!r.ok || !r.headers.get('content-type')?.startsWith('audio')) return;
-      this.rekaman.set(id, await this.ctx.decodeAudioData(await r.arrayBuffer()));
-    } catch { /* gumaman menjadi pengganti */ }
+  private muat(id: string): Promise<void> {
+    const ada = this.pemuatan.get(id);
+    if (ada) return ada;
+    const janji = (async () => {
+      try {
+        const r = await fetch(`${import.meta.env.BASE_URL}suara/${id}.mp3`);
+        if (!r.ok || r.headers.get('content-type')?.startsWith('text/html')) return; // belum direkam
+        this.rekaman.set(id, await this.ctx.decodeAudioData(await r.arrayBuffer()));
+      } catch { /* gumaman menjadi pengganti */ }
+    })();
+    this.pemuatan.set(id, janji);
+    return janji;
   }
-  /** Rekaman kalau ada, gumaman kalau belum. */
+  punya(id: string) { return this.rekaman.has(id); }
+  get tingkatOmongan() { return this.omongan; }
+  aturOmongan(t: Tingkat) {
+    this.omongan = t; localStorage.setItem('warung.omongan', t);
+    const dulu = [...this.disiapkan]; this.disiapkan.clear();
+    for (const x of dulu) this.siapkan(x);
+  }
+  get sensor() { return this.tiiit; }
+  aturSensor(ya: boolean) { this.tiiit = ya; localStorage.setItem('warung.sensor', ya ? 'ya' : 'tidak'); }
+  teks(id: string) { const t = NASKAH.get(id)!.teks; return this.tiiit ? teksSensor(t) : t; }
+  /** Rekaman kalau ada, gumaman kalau belum. Dengan sensor, kata kasarnya ditutup bunyi tiiit. */
   kalimat(id: string): AudioBuffer {
-    const b = NASKAH.get(id)!;
-    return this.rekaman.get(id) ?? this.gumaman(id, b.suara, b.teks);
+    const b = NASKAH.get(id)!, asli = this.rekaman.get(id) ?? this.gumaman(id, b.suara, b.teks);
+    if (!this.tiiit || !adaKasar(b.teks)) return asli;
+    const ada = this.tersensor.get(asli);
+    if (ada) return ada;
+    const s = this.ctx.createBuffer(1, asli.length, asli.sampleRate), d = s.getChannelData(0), hz = asli.sampleRate;
+    d.set(asli.getChannelData(0));
+    for (const [t0, t1] of waktuSensor(b, asli.duration)) {
+      const n0 = Math.floor(t0 * hz), n1 = Math.min(d.length, Math.ceil(t1 * hz));
+      for (let i = n0; i < n1; i++) d[i] = Math.sin((2 * Math.PI * 1000 * i) / hz) * 0.2 * Math.min(1, (i - n0) / 200, (n1 - i) / 200);
+    }
+    this.tersensor.set(asli, s);
+    return s;
   }
   /** Memutar satu kalimat tanpa posisi: suara pemain dan tes suara. */
   async putar(id: string): Promise<void> {
     this.mulai();
     await this.muat(id);
+    await new Promise<void>((r) => { this.bunyikan(id, r); });
+  }
+  private kini: AudioBufferSourceNode | null = null;
+  /** Suara pemain. Kalimat baru memotong yang lama. Hasilnya lama kalimat dalam detik. */
+  bunyikan(id: string, selesai: () => void = () => {}): number {
+    try { this.kini?.stop(); } catch { /* sudah selesai */ }
     const s = this.ctx.createBufferSource();
     s.buffer = this.kalimat(id);
     s.connect(this.pendengar.getInput());
+    s.onended = selesai;
     s.start();
-    await new Promise((r) => (s.onended = r));
+    this.kini = s;
+    return s.buffer.duration;
   }
 
   /** Gumaman pengganti rekaman: suku kata bernada dengan warna vokal berganti-ganti. */

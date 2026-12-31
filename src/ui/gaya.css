@@ -13,7 +13,7 @@ meter{width:90px;height:14px}
 #silang.kena{border-color:#ffd76a;transform:scale(1.6)}
 #petunjuk{position:absolute;left:50%;top:calc(50% + 90px);transform:translateX(-50%);font-weight:600;text-align:center;width:max-content;max-width:min(90vw,460px)}
 #bawaan{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1c1830d9;padding:8px 16px;border-radius:12px;text-align:center;max-width:92vw}
-#pesan{position:absolute;top:84px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(92vw,520px)}
+#pesan{position:absolute;top:70px;left:12px;display:grid;gap:6px;justify-items:start;width:min(70vw,360px)}
 #pesan div{background:#1c1830e6;padding:7px 16px;border-radius:10px}#pesan .baik{color:#a4f0a4}#pesan .buruk{color:#ffab98}
 #panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0a0c1a8c;overflow:auto}
 #panel.ringan{background:none;place-items:end center;padding-bottom:28px}
@@ -35,3 +35,7 @@ label{display:flex;gap:12px;align-items:center;margin-top:14px}input[type=range]
 #memuat{position:fixed;inset:0;display:grid;place-items:center;margin:0;font-size:22px}
 
 #petunjuk:not(:empty) { background: rgb(20 16 40 / 0.72); border-radius: 8px; padding: 4px 10px; }
+
+@media(min-width:760px){.kartu:has(.omongan){width:720px;padding:16px 26px}.kartu:has(.omongan) tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.kartu:has(.omongan) tr{display:flex;justify-content:space-between;border-bottom:1px solid #33231a22}.kartu:has(.omongan) td{border:0;padding:3px 0}.kartu:has(.omongan) h1{font-size:26px}}
+.omongan{border:1px solid #33231a33;border-radius:10px;margin:12px 0 0;padding:4px 12px 10px}.omongan legend{font-weight:600;padding:0 6px}.omongan .tombol{margin-top:4px}.tiga{grid-template-columns:repeat(3,1fr)}
+.tiga button[aria-pressed=true]{background:#c8402c;color:#fff}.sensor{display:flex;gap:8px;align-items:center}.sensor:has(:disabled){opacity:.55}

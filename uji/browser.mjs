@@ -42,8 +42,9 @@ if (mode === 'paketA') {
   // dus: taruh di lantai dan ambil lagi
   await arah(1.2, 0.4, -3.8, 0.2, -3.6); await klik('left'); await arah(0, 0, -2.9, 0, -4); await klik('right'); await h.waitForTimeout(80); s = await baca(); cek('dus ditaruh di lantai', s.tangan.length === 0 && s.lepas === 3); await foto('4-dus-gudang'); await klik('left'); await h.keyboard.press('KeyQ');
   // pembeli
+  await h.evaluate(() => { const g = __warung.game, d = g.datang.bind(g); g.datang = (dt) => { const c = g.acak; let n = 0; g.acak = () => (n++ ? c() : 0.1); d(dt); g.acak = c; }; g.datangLagi = 999; g.datangLagi = 0; });
   await h.waitForFunction(() => __warung.game.depan?.sudahPesan, null, { timeout: 25000 });
-  await arah(0.1, 1.35, 2.65, 0.1, 0.8); await h.waitForTimeout(500); k = await keras(); cek('suara pembeli berbunyi', k > 0.1, k.toFixed(2)); cek('memakai rekaman, bukan gumaman', await h.evaluate(() => __warung.game.suara.rekaman.size === 106 && ![...__warung.game.suara.cache.keys()].some((k) => k[0] !== '#')), await h.evaluate(() => __warung.game.suara.rekaman.size + ' rekaman, ' + [...__warung.game.suara.cache.keys()].filter((k) => k[0] !== '#').length + ' gumaman')); await foto('5-pembeli-bicara');
+  await arah(0.1, 1.35, 2.65, 0.1, 0.8); await h.waitForTimeout(500); k = await keras(); cek('suara pembeli berbunyi', k > 0.1, k.toFixed(2)); cek('rekaman penjual termuat', await h.evaluate(() => __warung.game.suara.punya('penjual_01'))); await foto('5-pembeli-bicara');
   await h.keyboard.press('KeyV'); await h.waitForTimeout(200); await foto('6-izin-suara'); s = await baca(); cek('minta izin dulu, waktu berhenti', s.fase === 'jeda');
   await h.getByRole('button', { name: 'Izinkan mikrofon' }).click(); await h.waitForTimeout(400); s = await baca(); cek('kembali main setelah izin', s.fase === 'main' && s.kunci);
   const bicara = async (u) => { await h.evaluate((u) => (window.__ucap = u), u); await h.keyboard.down('KeyV'); await h.waitForTimeout(150); await h.keyboard.up('KeyV'); await h.waitForTimeout(250); };
@@ -52,7 +53,7 @@ if (mode === 'paketA') {
   await bicara('sabar ya'); const s1 = await sabar(); await foto('7-balas-sabar'); await bicara('sabar'); const s2 = await sabar(); cek('"sabar" menambah kesabaran sekali saja', s1 > 0.7 && s2 < s1, `${s1.toFixed(2)} lalu ${s2.toFixed(2)}`);
   const p1 = await h.evaluate(() => [...__warung.game.depan.pesanan]); await bicara('maaf habis'); const p2 = await h.evaluate(() => [...__warung.game.depan.pesanan]); cek('"habis" mengganti barang', p1.join() !== p2.join(), `${p1} -> ${p2}`);
   await bicara('maling'); await h.waitForTimeout(2600); await arah(0, 1.3, 4, 0.1, 0.8); await foto('8-warga'); cek('"maling" memanggil warga', await h.evaluate(() => __warung.game.warga.length === 2));
-  await h.evaluate(() => { window.__galatSuara = 'not-allowed'; if (__warung.game.depan) __warung.game.depan.kesabaran = 1; }); await bicara(''); await h.waitForTimeout(150); await foto('9-tombol-1-4'); cek('mikrofon ditolak: muncul 4 pilihan', (await h.locator('.pilihan button').count()) === 4);
+  await h.evaluate(() => { window.__galatSuara = 'not-allowed'; if (__warung.game.depan) __warung.game.depan.kesabaran = 1; }); await bicara(''); await h.waitForTimeout(150); await foto('9-tombol-1-4'); cek('mikrofon ditolak: muncul 6 pilihan', (await h.locator('.pilihan button').count()) === 6);
   await h.keyboard.press('1'); await h.waitForTimeout(300); s = await baca(); cek('pilihan tombol menutup panel', s.fase === 'main' && s.kunci);
   const fps = await h.evaluate(() => new Promise((ok) => { const t = []; const f = (n) => { t.push(n); t.length < 241 ? requestAnimationFrame(f) : ok(240000 / (t.at(-1) - t[0])); }; requestAnimationFrame(f); })); cek('FPS', fps > 55, fps.toFixed(1));
 } else if (mode === 'dus') {
@@ -77,6 +78,45 @@ if (mode === 'paketA') {
   await arah(1.2, 0.5, -3.2, 0.1, -3.1); await tahan(1350); await h.mouse.down(); await h.mouse.up(); await h.waitForTimeout(80); s = await S(); cek('dus sampo memberi serenceng', s.t?.jenis === 'renceng'); await foto('4-renceng-di-tangan');
   await arah(-1.8, 1.85, 1.5, -1.8, 0.6); await h.mouse.down({ button: 'right' }); await h.mouse.up({ button: 'right' }); await h.waitForTimeout(80); s = await S(); cek('renceng digantung di kait', s.sampo === 10 && s.n === 0);
   await h.mouse.down(); await h.mouse.up(); await h.waitForTimeout(80); s = await S(); cek('sachet disobek satu per satu', s.sampo === 9 && s.t?.jenis === 'barang');
+} else if (mode === 'suara') {
+  const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; };
+  await h.locator('[data-tingkat=kasar]').click(); await foto('0-menu'); cek('Kasar terpilih dan sensor bisa dinyalakan', await h.evaluate(() => document.querySelector('[data-tingkat=kasar]').ariaPressed === 'true' && !document.querySelector('#sensor').disabled));
+  await h.getByRole('button', { name: 'Mulai', exact: true }).click(); await h.waitForTimeout(200);
+  await h.evaluate(async () => {
+    const W = __warung, g = W.game; W.manual(true); g.kunciMouse = () => {}; g.datangLagi = 1e9; g.malingDatang = 1e9; g.rongsokKe = 9;
+    const { Pembeli } = await import('/src/customers/pembeli.ts'); window.kata = [];
+    const ambil = g.dek.ambil.bind(g.dek); g.dek.ambil = (...a) => { const id = ambil(...a); if (id) kata.push(id); return id; };
+    window.maju = async (dtk) => { for (let i = 0; i < dtk * 30; i++) { g.waktu = Math.min(g.waktu, 60); g.reputasi = Math.max(g.reputasi, 50); g.langkah(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); } };
+    window.datang = async (tipe, pesanan) => { [...g.antrean, ...g.pulang].forEach((p) => g.buang(p)); g.antrean = []; g.pulang = []; for (const l of [...g.dunia.lepas]) g.dunia.hapusLepas(l); g.tutupPanel(); g.tunda = []; kata.length = 0; const p = new Pembeli(tipe, pesanan, g.suara, () => 0.4); p.posisi.set(0.4, 0, 3.4); g.adegan.add(p.karakter.grup); g.antrean.push(p); g.aturAntrean(); for (let i = 0; i < 60 && (!p.sudahPesan || p.sedangBicara || g.tunda.length); i++) await maju(0.5); p.kesabaran = 1; return p; };
+    window.siapkanMeja = (p) => p.pesanan.forEach((id) => g.dunia.taruhDiMeja({ jenis: 'barang', id }));
+    window.pencet = (n) => { const b = document.querySelectorAll('.pilihan button')[n]; if (!b) throw Error('panel tidak terbuka: ' + kata.join(' ')); b.click(); };
+    window.lihat = (x = 0.1, y = 1.35, z = 2.65) => { const p = g.pemain; p.x = 0.1; p.z = 0.8; p.yaw = Math.atan2(-(x - p.x), -(z - p.z)); p.pitch = Math.atan2(y - 1.6, Math.hypot(x - p.x, z - p.z)); g.langkah(1 / 60); W.gambar(1); };
+    for (const t of ['buru', 'judes', 'sopir', 'ucok', 'qris', 'curhat', 'bocah', 'maling', 'utang', 'ibu', 'keramas']) g.suara.siapkan(t);
+  });
+  await h.waitForTimeout(2500);
+  const main = (f, a) => h.evaluate(f, a), S = () => main(() => ({ kata: [...kata], kas: __warung.game.kas, rep: __warung.game.reputasi, antre: __warung.game.antrean.length, meja: __warung.game.meja.length, utang: __warung.game.stat.utang, hilang: __warung.game.stat.hilang }));
+  const punya = (s, id) => s.kata.some((k) => k.startsWith(id));
+  let s;
+  await main(async () => { await datang('curhat', []); __warung.game.aksiMeja(); pencet(0); await maju(4); lihat(); }); await foto('1-curhat'); await main(() => maju(25)); s = await S(); cek('curhat: dua cerita lalu pamit, membayar permen', punya(s, 'tukang_curhat_07') && s.kas === 100500 && !s.antre, s.kata.join(' '));
+  await main(async () => { await datang('bocah', []); lihat(0.1, 1, 2.65); }); await foto('2-bocah'); await main(async () => { const g = __warung.game; for (let i = 0; i < 3; i++) { g.aksiMeja(); pencet(0); await maju(18); } }); s = await S(); cek('bocah: lupa, minta rokok, ditolak, dapat ciki', punya(s, 'bocah_02') && punya(s, 'bocah_03') && punya(s, 'penjual_15') && punya(s, 'bocah_07') && s.kas === 102500, s.kata.join(' '));
+  await main(async () => { const p = await datang('judes', ['kopi']); siapkanMeja(p); __warung.game.aksiMeja(); await maju(4); lihat(); }); await foto('3-qris-judes'); await main(async () => { pencet(1); await maju(3); }); s = await S(); cek('Mbak judes membayar lewat QRIS', s.kas === 104500 && !s.antre && punya(s, 'mbak_judes_09'), s.kata.join(' '));
+  await main(async () => { const p = await datang('qris', ['rokok']); siapkanMeja(p); const g = __warung.game; g.aksiMeja(); await maju(5); lihat(); }); await foto('4-qris-palsu'); await main(async () => { pencet(0); await maju(12); __warung.game.aksiMeja(); pencet(0); await maju(16); }); s = await S(); cek('QRIS palsu ketahuan, barang tetap di meja', s.meja === 1 && !s.antre && s.kas === 104500 && punya(s, 'penjual_14'), s.kata.join(' '));
+  await main(async () => { const p = await datang('qris', ['rokok']); siapkanMeja(p); __warung.game.aksiMeja(); pencet(1); await maju(2); }); s = await S(); cek('QRIS palsu diterima: rugi modal', s.hilang === 21500 && s.meja === 0 && s.kas === 104500);
+  await main(async () => { const p = await datang('utang', ['kopi']); siapkanMeja(p); __warung.game.aksiMeja(); await maju(3); lihat(); }); await foto('5-utang'); await main(async () => { pencet(1); await maju(6); }); s = await S(); cek('utang dicatat', s.utang === 2000 && !s.antre && s.meja === 0);
+  await main(async () => { const p = await datang('utang', ['kopi']); siapkanMeja(p); const g = __warung.game; g.acak = () => 0.1; g.aksiMeja(); pencet(0); await maju(14); g.acak = Math.random; }); s = await S(); cek('utang ditagih sampai lunas', punya(s, 'tukang_utang_09') && s.kas === 106500, s.kata.join(' '));
+  await main(async () => { const p = await datang('sopir', ['kopi']); p.kesabaran = 0.6; await maju(5); lihat(); }); await foto('6-sopir'); s = await S(); cek('sopir angkot memesan kopi dan mengomel kasar', punya(s, 'sopir_angkot_01') && punya(s, 'sopir_angkot_02'), s.kata.join(' '));
+  await main(async () => { const p = await datang('ucok', ['minuman']); p.kesabaran = 0.6; await maju(5); lihat(); }); await foto('7-ucok'); s = await S(); cek('montir Ucok', punya(s, 'montir_ucok_01') && punya(s, 'montir_ucok_02'), s.kata.join(' '));
+  const g1 = await main(async () => { const p = await datang('buru', ['rokok']), g = __warung.game; g.reputasi = 60; p.kesabaran = 0.5; g.acak = () => 0.9; g.jawab('gas'); const a = [p.kesabaran, g.reputasi]; g.acak = () => 0.1; g.jawab('gas'); const b = p.kesabaran; g.acak = Math.random; return [...a, b]; }); cek('ngegas berisiko: makin panas atau ciut', g1[0] < 0.3 && g1[1] === 56 && g1[2] > 0.5, g1.map((x) => x.toFixed(2)).join(' '));
+  await main(async () => { const g = __warung.game; g.tangan.isi = [{ jenis: 'barang', id: 'mi' }]; g.antrean[0].kesabaran = 1; kata.length = 0; await maju(5); g.aksiMeja(); await maju(0.3); g.tangan.isi = []; lihat(); }); await foto('8-salah'); s = await S(); cek('salah barang ditegur', punya(s, 'bapak_buruburu_08') || punya(s, 'bapak_buruburu_09'), s.kata.join(' '));
+  // Maling: ditangkap, lalu yang berikutnya lolos.
+  await main(async () => { const g = __warung.game; await datang('ucok', ['minuman']); g.stok.rak.mi = 9; g.malingDatang = 0; for (let i = 0; i < 60 && !(g.maling?.tahap === 'pergi'); i++) await maju(0.5); window.miHilang = g.stok.rak.mi; kata.length = 0; }); const mi = await main(() => miHilang);
+  await main(async () => { const g = __warung.game; g.jedaWarga = 0; g.bilang('maling', ['maling']); g.jawab('maling'); await maju(0.8); lihat(-1.6, 1.2, 4); }); await foto('9-maling'); s = await S(); cek('maling mengambil mi, diteriaki, mi kembali', mi === 7 && (await main(() => __warung.game.stok.rak.mi)) === 9 && (punya(s, 'penjual_16') || punya(s, 'penjual_17')) && punya(s, 'maling_02'), s.kata.join(' '));
+  await main(async () => { const g = __warung.game; for (let i = 0; i < 60 && (g.maling || g.warga.length); i++) await maju(0.5); g.malingDatang = 0; await maju(1); for (let i = 0; i < 80 && g.maling; i++) await maju(0.5); }); s = await S(); cek('maling yang dibiarkan lolos membawa mi', s.hilang === 21500 + 5800 && (await main(() => __warung.game.stok.rak.mi)) === 7);
+  // Tingkat dan sensor.
+  const t = await main(() => { const g = __warung.game, S = g.suara, n = {}; for (const k of ['sopan', 'pedas', 'kasar']) { S.aturOmongan(k); n[k] = new Set(); for (let i = 0; i < 60; i++) for (const [t, j] of [['buru', 'tunggu'], ['judes', 'tunggu'], ['pemain', 'gas'], ['qris', 'kabur'], ['maling', 'ampun']]) { const id = g.dek.ambil(t, j, k, Math.random); if (id) n[k].add(S.teks(id)); } n[k] = [...n[k]].join(' '); } const id = 'bapak_buruburu_01', a = S.kalimat(id), hz = a.sampleRate; S.aturSensor(true); const b = S.kalimat(id), rms = (x, t0, t1) => { const d = x.getChannelData(0); let q = 0; for (let i = Math.floor(t0 * hz); i < t1 * hz; i++) q += d[i] ** 2; return Math.sqrt(q / ((t1 - t0) * hz)); }; const r = { n, teks: S.teks(id), beda: a !== b, tiit: rms(b, 0.1, 0.6), sama: Math.abs(rms(a, 1.2, 2.5) - rms(b, 1.2, 2.5)), durasi: a.duration }; S.aturSensor(false); return r; });
+  const K = /anjir|buset|kampret|bangke|goblok|tolol|bacot|brengsek/i; cek('kata kasar hanya di tingkat Kasar', !K.test(t.n.sopan) && !K.test(t.n.pedas) && K.test(t.n.kasar)); cek('sensor: teks dan suara ditutup, sisanya utuh', t.teks.startsWith('Tiiit,') && t.beda && Math.abs(t.tiit - 0.141) < 0.01 && t.sama < 1e-6 && Math.abs(t.durasi - 3.11) < 0.12, JSON.stringify({ ...t, n: 0 }));
+  // Karakter tanpa rekaman yang cocok bergumam; tidak ada file yang tercampur.
+  const c = await main(() => { const r = [...__warung.game.suara.rekaman.keys()]; return { n: r.length, salah: r.filter((k) => /^(ibu|keramas|utang|mas_keramas|tukang_utang|buru_|maling_01)/.test(k)) }; }); cek('hanya rekaman yang benar yang terpakai', c.n === 95 && !c.salah.length, JSON.stringify(c));
 } else if (mode === 'paketC') {
   const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; };
   await h.getByRole('button', { name: 'Mulai', exact: true }).click(); await h.waitForTimeout(300);
@@ -125,7 +165,7 @@ if (mode === 'paketA') {
     const W = __warung, g = W.game, DT = 1 / 60, catatan = [], hitung = { tawar: 0, tenang: 0, isiUlang: 0, lipat: 0, jualKardus: 0, macet: 0 };
     W.manual(true); g.kunciMouse = () => {}; g.mulai();
     const jenis = Object.keys(g.stok.rak), total0 = Object.fromEntries(jenis.map((i) => [i, g.stok.tersedia(i)])), jual = Object.fromEntries(jenis.map((i) => [i, 0]));
-    const bayarAsli = g.bayar.bind(g); g.bayar = (p, t, d) => { p.pesanan.forEach((i) => jual[i]++); bayarAsli(p, t, d); };
+    const serahAsli = g.serahkan.bind(g); g.serahkan = (p) => { p.pesanan.forEach((i) => jual[i]++); serahAsli(p); }; let dicuri = 0; hitung.tipe = {}; const lepasAsli = g.lepas.bind(g); g.lepas = (p, j, k) => { hitung.tipe[`${p.tipe}:${j}`] = (hitung.tipe[`${p.tipe}:${j}`] ?? 0) + 1; lepasAsli(p, j, k); }; const malingAsli = g.perbaruiMaling.bind(g); g.perbaruiMaling = (dt) => { const a = g.stok.rak.mi; malingAsli(dt); dicuri += a - g.stok.rak.mi; }; const tangkapAsli = g.tangkap.bind(g); g.tangkap = (m) => { dicuri -= m.bawaan; tangkapAsli(m); };
     let n = 0; const main = () => g.fase === 'main';
     const langkah = async (dtk) => { for (let i = 0; i < dtk * 60 && main(); i++) { g.langkah(DT); if (++n % 600 === 0) await new Promise((r) => setTimeout(r)); } };
     const tombol = (key) => dispatchEvent(new KeyboardEvent('keydown', { key }));
@@ -140,7 +180,7 @@ if (mode === 'paketA') {
     const R = { sampo: 3, kopi: 3, deterjen: 3 }, perIsi = (i) => R[i] ?? 1, satuan = (q) => (q.jenis === 'dus' ? q.isi * perIsi(q.id) : q.jenis === 'renceng' ? 3 : q.jenis === 'kardus' ? 0 : 1);
     const lipat = async () => { // dus kosong: taruh, lipat, lalu tinggalkan di lantai
       g.kembalikan(); const l = g.dunia.lepas.at(-1); if (l?.isi.jenis !== 'dus') return; await bidik(l.model.position, 'lepas'); g.tekanE(); await langkah(1); g.lepasE();
-      if (g.tangan.kardus) { hitung.lipat++; g.kembalikan(); } else catatan.push('dus gagal dilipat');
+      if (g.tangan.kardus) { hitung.lipat++; g.kembalikan(); } else if (main()) catatan.push('dus gagal dilipat ' + JSON.stringify([g.waktu, g.sasaran?.jenis, l.isi, g.tangan.isi, g.ui.terbuka]));
     };
     const isiUlang = async (id) => {
       const v = g.dunia.pusatDus[id], zd = Math.max(v.z, -3.95); await ke('g', 0, zd); await bidik({ x: v.x, y: 0.3, z: v.z }, 'dus');
@@ -158,10 +198,11 @@ if (mode === 'paketA') {
       for (let i = 0; i < 8 && g.ui.terbuka && main(); i++) {
         const p = g.antrean[0]; await langkah(2.5); if (!g.ui.terbuka) return;
         if (document.querySelector('.uang')) { let k = p.uang - p.harga; const pc = [500, 1000, 2000, 5000, 10000, 20000, 50000]; for (let j = 6; j >= 0; j--) while (k >= pc[j]) { tombol(String(j + 1)); k -= pc[j]; } tombol('Enter'); }
-        else if (p.tawar) { hitung.tawar++; tombol('2'); } else { hitung.tenang++; tombol('1'); }
+        else if (p.tawar || (p.tipe === 'judes' && document.querySelector('.kartu h2').textContent.startsWith('Bayar QRIS'))) { hitung.tawar++; tombol('2'); } else { hitung.tenang++; tombol('1'); }
       }
     };
     while (main()) {
+      if (g.maling?.bisaDitangkap && g.jedaWarga <= 0 && Number(new URLSearchParams(location.search).get('benih')) % 2) { hitung.tangkap = 1; g.jawab('maling'); }
       const p = g.depan;
       if (!p?.sudahPesan) { const id = jenis.find((i) => g.stok.rak[i] <= 5 && g.stok.dus[i].length); if (g.rongsok?.menunggu && g.tangan.kosong && g.dunia.lepas.some((l) => l.isi.jenis === 'kardus')) await jualKardus(); else if (id && !g.antrean.length && g.tangan.kosong) await isiUlang(id); else await langkah(0.3); continue; }
       const punya = [...g.meja, ...g.tangan.isi.map((x) => x.id)], perlu = kurang(p.pesanan, punya);
@@ -173,7 +214,7 @@ if (mode === 'paketA') {
       else { await ke(...berdiri[id]); const s = g.stok.rak[id]; await bidik(g.dunia.pusat[id], 'rak'); g.aksi(); if (main() && g.stok.rak[id] !== s - 1) { catatan.push(`gagal ambil ${id}, tangan ${JSON.stringify(g.tangan.isi)}`); if (!g.tangan.kosong) await kasir(); } }
       await langkah(0.2);
     }
-    for (const i of jenis) { const sisa = g.stok.tersedia(i) + [...g.tangan.isi, ...g.dunia.lepas.map((l) => l.isi)].reduce((a, q) => a + (q.id === i ? satuan(q) : 0), 0); if (sisa + jual[i] !== total0[i]) catatan.push(`stok ${i} bocor: ${sisa}+${jual[i]} != ${total0[i]}`); }
+    for (const i of jenis) { const sisa = g.stok.tersedia(i) + [...g.tangan.isi, ...g.dunia.lepas.map((l) => l.isi)].reduce((a, q) => a + (q.id === i ? satuan(q) : 0), 0); if (sisa + jual[i] + (i === 'mi' ? dicuri : 0) !== total0[i]) catatan.push(`stok ${i} bocor: ${sisa}+${jual[i]} != ${total0[i]}`); }
     if (g.kas !== 100000 + g.stat.omzet + g.stat.kardus - 8000) catatan.push('kas tidak cocok');
     return { waktu: Math.round(g.waktu), judul: document.querySelector('.kartu h1').textContent, ...g.stat, kas: g.kas, untung: g.stat.omzet + g.stat.kardus - g.stat.modal - 8000, reputasi: g.reputasi, terjual: jual, hitung, catatan: [...new Set(catatan)].slice(0, 12) };
   }, mode === 'diam');

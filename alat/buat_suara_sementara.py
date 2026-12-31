@@ -1,5 +1,7 @@
 """Membuat suara sementara dari suara/naskah.csv memakai Piper (offline).
 
+Hanya untuk warga dan tukang rongsok. Tokoh lain memakai rekaman ElevenLabs (alat/suara/pasang.py), supaya satu tokoh tidak punya dua suara.
+
 Pakai: python alat/buat_suara_sementara.py <model.onnx> [id ...]
 Butuh: pip install piper-tts pyworld-prebuilt lameenc numpy
 File yang sudah ada tidak ditimpa kecuali id-nya disebut, jadi rekaman asli aman.
@@ -39,7 +41,7 @@ def main():
     tujuan = AKAR / 'public' / 'suara'
     tujuan.mkdir(parents=True, exist_ok=True)
     baris = [b for b in csv.DictReader(open(AKAR / 'suara' / 'naskah.csv', encoding='utf-8-sig'))
-             if b['id'] in pilih or (not pilih and not (tujuan / f"{b['id']}.mp3").exists())]
+             if b['tipe_pembeli'] == 'warga' and b['jenis_suara'] and (b['id'] in pilih or (not pilih and not (tujuan / f"{b['id']}.mp3").exists()))]
     def satu(b):
         gaya = GAYA[b['jenis_suara']]
         c = SynthesisConfig(length_scale=gaya[2], noise_scale=0.6, noise_w_scale=0.5)

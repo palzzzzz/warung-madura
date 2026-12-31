@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { TipePembeli } from '../config';
+import { CONFIG, type TipePembeli } from '../config';
 import { NASKAH } from '../audio/naskah';
 import type { Suara } from '../audio/suara';
 import { Balon } from '../ui/balon';
@@ -24,8 +24,11 @@ export class Tokoh {
   private sisaUcap = 0;
   private sisaBalon = 0;
 
-  constructor(tipe: TipePembeli | 'warga', private suara: Suara, private pitch: number) {
-    this.karakter = new Karakter(tipe);
+  constructor(tipe: TipePembeli | 'warga' | 'maling', private suara: Suara, private pitch: number) {
+    const d = tipe === 'warga' ? { model: 'warga' as const } : tipe === 'maling' ? { model: 'warga' as const, baju: 0.68 } : CONFIG.pembeli.tipe[tipe];
+    this.karakter = new Karakter(d.model, false, 'baju' in d ? d.baju : 0);
+    if ('skala' in d && d.skala) { this.karakter.cukur(); this.karakter.grup.scale.setScalar(d.skala); this.karakter.tulangKepala().scale.setScalar(1.2); this.balon.sprite.scale.divideScalar(d.skala); }
+    suara.siapkan(tipe);
     this.audio = new THREE.PositionalAudio(suara.pendengar);
     this.audio.setRefDistance(2);
     this.audio.setRolloffFactor(1.1);
@@ -40,7 +43,10 @@ export class Tokoh {
   get sedangBicara() { return this.sisaUcap > 0 || this.antreanUcap.length > 0; }
 
   /** Mengucapkan satu atau beberapa kalimat naskah, berurutan. */
-  ucap(ids: string[]) { this.antreanUcap = [...ids]; this.sisaUcap = 0; }
+  ucap(ids: (string | null)[]) { this.antreanUcap = ids.filter((x) => x !== null); this.sisaUcap = 0; }
+  private sesudah: (() => void) | null = null;
+  /** Dijalankan sekali begitu ia selesai bicara. */
+  setelahBicara(f: () => void) { this.sesudah = f; }
 
   /** Mendorong gerobak: tangan ke depan selama berjalan. */
   protected mendorong = false;
@@ -78,10 +84,11 @@ export class Tokoh {
       this.audio.play();
       this.sisaUcap = buf.duration / this.pitch + 0.3;
       this.sisaBalon = Math.max(this.sisaUcap, 1.2 + baris.teks.length * 0.05);
-      this.balon.tulis(baris.teks);
-      if (/_pesan3?_/.test(id)) this.peraga('menunjuk', this.sisaUcap);
-      else if (/_(tunggu|kurang|sabarlagi|batal)_/.test(id)) this.peraga('marah', this.sisaUcap);
+      this.balon.tulis(this.suara.teks(id));
+      if (/^pesan/.test(baris.situasi)) this.peraga('menunjuk', this.sisaUcap);
+      else if (/^(tunggu|antre|kurang|sabarlagi|batal|salah|nuduh)$/.test(baris.situasi)) this.peraga('marah', this.sisaUcap);
     }
+    if (this.sesudah && !this.sedangBicara) { const f = this.sesudah; this.sesudah = null; f(); }
     this.balon.sprite.visible = this.sisaBalon > 0;
     const vol = this.audio.isPlaying ? Math.min(1, this.analis.getAverageFrequency() / 90) : 0;
     this.pilihGerak(dt);

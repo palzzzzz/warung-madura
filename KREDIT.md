@@ -17,3 +17,9 @@
 
 - Dari [ambientCG](https://ambientcg.com), lisensi **CC0 1.0** (bebas dipakai, termasuk komersial, tanpa wajib menyebut sumber): Asphalt026C, Concrete034, Wood066, PaintedPlaster017, Tiles074, Fabric061.
 - Diubah menjadi JPG 1024 piksel; hanya diunduh kalau pemain memilih mode Ultra.
+
+## Rekaman pembeli, penjual, dan maling (`public/suara/`, 90 kalimat)
+
+- Dibuat pemilik proyek dengan ElevenLabs, lalu dipotong per kalimat memakai skrip di `alat/suara/`. Naskahnya di `suara/naskah-suara.csv`. Hak pakainya mengikuti paket ElevenLabs pemilik proyek.
+- Whisper (lisensi MIT) hanya dipakai saat memotong, tidak ikut di dalam game.
+- Suara sementara Piper sekarang hanya dipakai warga dan tukang rongsok (5 kalimat).

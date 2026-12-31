@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { CONFIG, SEMUA_BARANG, SEMUA_TIPE, type IdBarang } from './config';
-import { pilih, type Acak } from './acak';
+import { type Acak } from './acak';
 import { Suara } from './audio/suara';
-import { variasi } from './audio/naskah';
+import { Dek } from './audio/dek';
 import { barangPengganti, buatPesanan, jedaDatang, kurangiKesabaran, pilihLaris, pilihTipe } from './customers/aturan';
 import { kenaliMaksud, pilihanJawaban, TEKS_MAKSUD, type Maksud } from './customers/jawaban';
+import { Maling } from './customers/maling';
 import { Pembeli } from './customers/pembeli';
 import { Rongsok } from './customers/rongsok';
 import { Warga } from './customers/warga';
@@ -15,7 +16,8 @@ import { nilaiKembalian, rupiah, totalHarga, totalModal, uangDibayar } from './e
 import { Pemain } from './player/pemain';
 import { Ui, type Pilihan } from './ui/ui';
 import { Dunia, titikAntre, type Calon, type Lepas, type Sasaran } from './world/denah';
-import { Jalan } from './world/jalan';
+import { Jalan, Kendaraan } from './world/jalan';
+import { ULTRA } from './ultra/mode';
 
 type Fase = 'awal' | 'main' | 'jeda' | 'selesai';
 
@@ -38,6 +40,13 @@ export class Game {
   /** Barang yang sudah ada di meja kasir. */
   get meja(): IdBarang[] { return this.dunia.diMeja.flatMap((l) => (l.isi.jenis === 'barang' ? [l.isi.id] : [])); }
   private jedaWarga = 0;
+  private dek = new Dek();
+  /** Hal yang terjadi sebentar lagi, misalnya pembeli menjawab setelah penjual selesai bicara. */
+  private tunda: { t: number; f: () => void }[] = [];
+  maling: Maling | null = null;
+  private malingDatang = 0;
+  private gumamRak = 0;
+  private klaksonLalu = 0;
   laris: IdBarang[] = [];
   /** Pembeli yang masih di kendaraan. */
   diJalan: { p: Pembeli; t: number }[] = [];
@@ -50,7 +59,7 @@ export class Game {
   private tersusun = 0;
   antrean: Pembeli[] = [];
   pulang: Pembeli[] = [];
-  stat = { dilayani: 0, pergi: 0, omzet: 0, modal: 0, salahKembalian: 0, potongan: 0, kardus: 0 };
+  stat = { dilayani: 0, pergi: 0, omzet: 0, modal: 0, salahKembalian: 0, potongan: 0, kardus: 0, utang: 0, hilang: 0 };
   sasaran: Sasaran | null = null;
   /** Diisi main.ts: meminta atau melepas kunci mouse. */
   kunciMouse: (ya: boolean) => void = () => {};
@@ -67,16 +76,19 @@ export class Game {
     this.ui.volume = this.suara.nilaiVolume;
     this.ui.saatVolume = (v) => this.suara.volume(v);
     this.ui.saatTes = async (tulis) => {
-      tulis('Suara bapak: "Cak, cepat ya, motor saya masih nyala!"');
-      await this.suara.putar('buru_sapa_1');
-      tulis('Suara ibu: "Cak, langganan nih. Harga langganan, ya!"');
-      await this.suara.putar('ibu_sapa_2');
+      for (const [nama, id] of [['penjual', 'penjual_01'], ['bocah', 'bocah_01']]) {
+        tulis(`Suara ${nama}: "${this.suara.teks(id)}"`);
+        await this.suara.putar(id);
+      }
       tulis('Tidak terdengar? Cek volume Windows dan pastikan tab ini tidak dibisukan.');
     };
     this.ui.teksIzin = () => `Balas pakai suara: ${this.mik.izin === 'ya' && this.mik.didukung ? 'nyala' : 'mati'}`;
     this.ui.saatIzin = (kembali) => {
       if (this.mik.izin === 'ya') { this.mik.aturIzin('tidak'); kembali(); } else this.mintaIzin(kembali);
     };
+    this.ui.omongan = () => ({ tingkat: this.suara.tingkatOmongan, sensor: this.suara.sensor });
+    this.ui.saatOmongan = (t) => this.suara.aturOmongan(t);
+    this.ui.saatSensor = (ya) => this.suara.aturSensor(ya);
     this.siapkan();
     this.ui.awal(() => this.mulai());
   }
@@ -91,7 +103,10 @@ export class Game {
     for (const l of [...this.dunia.lepas]) this.dunia.hapusLepas(l);
     this.stok = new Stok(); this.tangan = new Tangan();
     this.waktu = 0; this.kas = CONFIG.awal.kas; this.reputasi = CONFIG.awal.reputasi;
-    this.stat = { dilayani: 0, pergi: 0, omzet: 0, modal: 0, salahKembalian: 0, potongan: 0, kardus: 0 };
+    this.stat = { dilayani: 0, pergi: 0, omzet: 0, modal: 0, salahKembalian: 0, potongan: 0, kardus: 0, utang: 0, hilang: 0 };
+    this.dek.kocok(); this.tunda = []; this.gumamRak = 0;
+    if (this.maling) { this.buang(this.maling); this.maling = null; }
+    this.malingDatang = CONFIG.maling.datang[0] + this.acak() * (CONFIG.maling.datang[1] - CONFIG.maling.datang[0]);
     this.datangLagi = CONFIG.pembeli.datangPertama;
     this.pemain.reset();
     this.pemain.pasangKamera();
@@ -119,7 +134,7 @@ export class Game {
     this.pemain.tampilkan(this.tangan.isi);
   }
   private buangRongsok() { if (this.rongsok) { this.adegan.remove(this.rongsok.gerobak); this.buang(this.rongsok); this.rongsok = null; } }
-  private buang(p: Pembeli | Warga | Rongsok) { this.adegan.remove(p.karakter.grup); p.buang(); }
+  private buang(p: Pembeli | Warga | Rongsok | Maling) { this.adegan.remove(p.karakter.grup); p.buang(); }
   get depan(): Pembeli | null { const p = this.antrean[0]; return p && !p.berjalan ? p : null; }
 
   // ---------- Simulasi ----------
@@ -130,11 +145,14 @@ export class Game {
       const orang = [...this.antrean, ...this.pulang].filter((p) => p.posisi.z < 6.5).map((p) => ({ x0: p.posisi.x - 0.08, x1: p.posisi.x + 0.08, z0: p.posisi.z - 0.08, z1: p.posisi.z + 0.08 }));
       if (this.pemain.gerak(dt, [...orang, ...this.dunia.tabrak])) this.suara.bunyi('langkah');
     }
+    for (const x of [...this.tunda]) if ((x.t -= dt) <= 0) { this.tunda.splice(this.tunda.indexOf(x), 1); x.f(); }
+    this.gumamRak -= dt;
     this.datang(dt);
     this.perbaruiPembeli(dt);
+    this.perbaruiMaling(dt);
     this.perbaruiWarga(dt);
     this.perbaruiRongsok(dt);
-    const orang = [...this.antrean, ...this.pulang, ...this.warga, ...(this.rongsok ? [this.rongsok] : [])];
+    const orang = [...this.antrean, ...this.pulang, ...this.warga, ...(this.maling ? [this.maling] : []), ...(this.rongsok ? [this.rongsok] : [])];
     this.jalan.perbarui(dt, this.pemain.kamera, orang.some((p) => p.sedangBicara), [...orang.map((p) => p.posisi), ...(this.rongsok ? [this.rongsok.gerobak.position] : [])]);
     this.dunia.ayun(dt);
     this.bidik();
@@ -153,11 +171,12 @@ export class Game {
     if (this.datangLagi > 0) return;
     if (this.antrean.length + this.diJalan.length >= CONFIG.pembeli.maksAntre) { this.datangLagi = 3; return; }
     this.datangLagi = jedaDatang(this.waktu / m.durasiDetik, this.acak);
-    const tipe = pilihTipe(this.acak, SEMUA_TIPE.filter((t) => t !== 'keramas' || this.sisa('sampo') > 0));
-    const pesanan = buatPesanan(tipe, this.sisa, this.acak, (id) => (this.laris.includes(id) ? CONFIG.pembeli.bobotLaris : 1));
+    const tipe = pilihTipe(this.acak, SEMUA_TIPE.filter((t) => (t !== 'keramas' || this.sisa('sampo') > 0) && (SEMUA_TIPE.indexOf(t) < 3 || !this.antrean.some((p) => p.tipe === t))));
+    const D = CONFIG.pembeli.tipe[tipe];
+    const pesanan = D.barang.length ? buatPesanan(tipe, this.sisa, this.acak, (id) => (this.laris.includes(id) ? CONFIG.pembeli.bobotLaris : 1) * (D.suka === id ? CONFIG.pembeli.bobotSuka : 1)) : [];
     if (!pesanan) return;
     const p = new Pembeli(tipe, pesanan, this.suara, this.acak);
-    if (tipe !== 'keramas' && this.acak() < CONFIG.jalan.peluangMampir) {
+    if (tipe !== 'keramas' && !p.tanpaBarang && this.acak() < CONFIG.jalan.peluangMampir) {
       const k = this.jalan.antar(tipe, (posisi) => this.turun(p, posisi));
       if (k) { this.diJalan.push({ p, t: 0 }); p.motor = k.parkir; p.jemput = k.jemput; return; }
     }
@@ -197,12 +216,16 @@ export class Game {
       const diDepan = p === this.antrean[0];
       if (diDepan && !p.sudahPesan) {
         p.sudahPesan = true;
-        p.ucap([this.kalimat(p, 'sapa'), ...p.kalimatPesan]);
+        p.mengobrol = true;
+        const mulai = () => { p.mengobrol = false; p.ucap([this.kalimat(p, 'sapa'), ...this.kalimatPesan(p)]); };
+        if (this.acak() < CONFIG.jawaban.peluangSapa) this.bilang('sapa', [], mulai); else mulai();
       }
+      if (p.mengobrol) continue;
+      if (!p.sedangBicara && this.antrean.every((q) => !q.sedangBicara)) this.celetuk(p, diDepan, dt);
       p.kesabaran = kurangiKesabaran(p.kesabaran, p.tipe, diDepan, dt);
       if (p.sudahPesan && !p.sedangBicara && p.kesabaran < (CONFIG.pembeli.batasOmelan[p.omelan] ?? -1)) {
         p.omelan++;
-        p.ucap([`${p.tipe}_tunggu_${p.omelan}`]);
+        p.ucap([this.kalimat(p, 'tunggu')]);
       }
     }
     const marah = this.antrean.filter((p) => p.kesabaran <= 0);
@@ -215,13 +238,36 @@ export class Game {
     for (const p of this.pulang) p.perbarui(dt);
     this.pulang = this.pulang.filter((p) => { if (p.selesai) { p.jemput?.(); this.buang(p); } return !p.selesai; });
   }
-  private kalimat(p: Pembeli, jenis: string) { return pilih(this.acak, variasi(`${p.tipe}_${jenis}_`)); }
-  private lepas(p: Pembeli, jenis: string) {
+  /** Satu kalimat dari naskah untuk keadaan ini, sesuai tingkat omongan pilihan pemain. */
+  private kalimat(p: Pembeli | Maling, situasi: string, keadaan: string[] = []) {
+    const t = p instanceof Pembeli ? p.tipe : 'maling', rekaman = t === 'maling' && this.suara.punya('maling_01') ? ['rekaman'] : [];
+    return this.dek.ambil(t, situasi, this.suara.tingkatOmongan, this.acak, [...(p instanceof Pembeli && situasi !== 'ganti' ? p.pesanan : []), ...(ULTRA ? ['hujan'] : []), ...rekaman, ...keadaan]);
+  }
+  private kalimatPesan(p: Pembeli) { return p.situasiPesan.map((s) => this.kalimat(p, s)); }
+  private nanti(t: number, f: () => void) { this.tunda.push({ t, f }); }
+  /** Penjual bicara dengan rekaman; `lalu` dijalankan setelah kalimatnya selesai. */
+  private bilang(situasi: string, keadaan: string[] = [], lalu: () => void = () => {}) {
+    const id = this.dek.ambil('pemain', situasi, this.suara.tingkatOmongan, this.acak, keadaan);
+    if (!id) return lalu();
+    this.ui.ucapan(`Kamu: "${this.suara.teks(id)}"`);
+    this.nanti(this.suara.bunyikan(id) + 0.15, lalu);
+  }
+  /** Komentar yang muncul sendiri, masing-masing sekali per pembeli. */
+  private celetuk(p: Pembeli, diDepan: boolean, dt: number) {
+    const C = CONFIG.pembeli, sekali = (s: string, keadaan: string[] = []) => { if (p.sudah.has(s)) return; p.sudah.add(s); p.ucap([this.kalimat(p, s, keadaan)]); };
+    if (!diDepan) { if (p.kesabaran < C.batasAntre) sekali('antre'); return; }
+    if (!p.sudahPesan) return;
+    if (p.tipe === 'sopir' && Kendaraan.klakson > this.klaksonLalu) { this.klaksonLalu = Kendaraan.klakson; sekali('klakson'); }
+    p.dipandang = this.sasaran?.jenis === 'pembeli' && this.tangan.kosong && !this.ui.terbuka ? p.dipandang + dt : 0;
+    if (p.dipandang > C.dipandangDetik) sekali('dilihat');
+    else if (p.kesabaran < C.batasCeloteh) sekali('celoteh');
+  }
+  private lepas(p: Pembeli, jenis: string, keadaan: string[] = []) {
     if (p === this.antrean[0] && this.ui.terbuka) this.tutupPanel();
     if (jenis === 'puas') { this.stat.dilayani++; p.dilayani = true; } else this.stat.pergi++;
     this.antrean.splice(this.antrean.indexOf(p), 1);
     this.pulang.push(p);
-    p.ucap([this.kalimat(p, jenis)]);
+    p.ucap([this.kalimat(p, jenis, keadaan) ?? this.kalimat(p, 'kecewa')]);
     p.pergi(this.acak);
     this.aturAntrean();
   }
@@ -285,7 +331,8 @@ export class Game {
     if (t.kardus) return 'Kardus dijual ke tukang rongsok';
     if (t.dus) return 'Tangan penuh dus';
     if (!t.kosong) return 'E: serahkan semua ke meja';
-    if (p && this.lengkap(p)) return p.tipe === 'ibu' && p.harga === null ? 'E: tawar-menawar' : 'E: terima uang';
+    if (p?.tanpaBarang) return p.sudahPesan ? 'E: ngobrol' : '';
+    if (p && this.lengkap(p)) return p.tipe === 'utang' ? 'E: tanya pembayarannya' : p.tipe === 'judes' || p.tipe === 'qris' ? 'E: cek pembayaran QRIS' : p.tipe === 'ibu' && p.harga === null ? 'E: tawar-menawar' : 'E: terima uang';
     if (p?.tipe === 'buru' && !p.ditenangkan) return 'E: tenangkan bapak';
     return s.jenis === 'pembeli' && p ? CONFIG.pembeli.tipe[p.tipe].nama : 'Meja kasir';
   }
@@ -381,7 +428,7 @@ export class Game {
     if (!s) return;
     if (s.jenis === 'rak') {
       if (t.dus) { if (!this.susun(s.id)) this.suara.bunyi('salah'); }
-      else if (t.ambilDariRak(this.stok, s.id) !== 'ok') this.suara.bunyi('salah');
+      else if (t.ambilDariRak(this.stok, s.id) !== 'ok') { this.suara.bunyi('salah'); if (!this.stok.rak[s.id] && this.gumamRak <= 0) { this.gumamRak = 40; this.bilang('rakkosong'); } }
       else if (CONFIG.barang[s.id].renceng) this.suara.kertas('sobek');
       else this.suara.bunyi('ambil');
     } else if (!klik && s.jenis === 'lepas' && s.lepas.diMeja && (!t.kosong || (p && this.lengkap(p)))) this.aksiMeja(); // di meja, E berarti melayani
@@ -404,11 +451,16 @@ export class Game {
       t.isi = sisa;
       if (sisa.length) this.ui.pesan('Meja penuh', 'buruk');
       else if (salah.length) this.ui.pesan(`Tidak dipesan: ${salah.map((x) => CONFIG.barang[x.id].nama).join(', ')}`, 'buruk');
+      if (salah.length && p?.sudahPesan) p.ucap([this.kalimat(p, 'salah', salah.map((x) => `salah${x.id}`))]);
       return this.suara.bunyi(ada ? 'taruh' : 'salah');
     }
     if (!p) return;
+    if (p.mengobrol) return;
+    if (p.tanpaBarang) { if (p.sudahPesan && !p.sedangBicara) this.panelObrolan(p); return; }
     if (this.lengkap(p)) {
-      if (p.tipe === 'ibu' && p.harga === null) this.panelTawar(p);
+      if (p.tipe === 'utang') this.panelUtang(p);
+      else if (p.tipe === 'judes' || p.tipe === 'qris') this.panelQris(p);
+      else if (p.tipe === 'ibu' && p.harga === null) this.panelTawar(p);
       else this.panelKembalian(p);
     } else if (p.tipe === 'buru' && !p.ditenangkan) this.panelTenang(p);
   }
@@ -478,9 +530,9 @@ export class Game {
   private get baruBeli() { return this.pulang.find((p) => p.dilayani && p.sejakSelesai < CONFIG.jawaban.makasihDetik) ?? null; }
   private panelJawab() {
     const p = this.depan;
-    const daftar = pilihanJawaban({ menawar: !!p && p.tipe === 'ibu' && this.lengkap(p) && p.harga === null, baruBeli: !!this.baruBeli, kurangBarang: !!p && !this.lengkap(p), sudahSabar: !!p?.ditenangkan });
+    const daftar = pilihanJawaban({ menawar: !!p && p.tipe === 'ibu' && this.lengkap(p) && p.harga === null, baruBeli: !!this.baruBeli, kurangBarang: !!p && !this.lengkap(p), sudahSabar: !!p?.ditenangkan, galak: this.suara.tingkatOmongan !== 'sopan' && !!p && !p.tanpaBarang });
     this.bukaPanel();
-    this.ui.dialog('Bilang apa?', '', daftar.map((m) => ({ teks: TEKS_MAKSUD[m], aksi: () => { this.tutupPanel(); void this.suara.putar(`pemain_${m}`); this.ui.ucapan(`Kamu: ${TEKS_MAKSUD[m]}`); this.jawab(m); } })), this.tutupPanel);
+    this.ui.dialog('Bilang apa?', '', daftar.map((m) => ({ teks: TEKS_MAKSUD[m], aksi: () => { this.tutupPanel(); const d = this.maling?.bisaDitangkap ? ['maling'] : p?.tipe === 'utang' ? ['utang'] : []; if (m === 'maling') { this.bilang(m, d); this.jawab(m); } else this.bilang(m, d, () => this.fase === 'main' && this.jawab(m)); } })), this.tutupPanel);
   }
 
   /** Reaksi pembeli terhadap maksud pemain. */
@@ -491,29 +543,37 @@ export class Game {
       const b = this.baruBeli;
       b.dilayani = false; // hanya sekali per pembeli
       this.ubahReputasi(J.makasihReputasi);
-      return b.ucap([`${b.tipe}_sama_1`]);
+      return b.ucap([this.kalimat(b, 'sama')]);
     }
     if (!p || !p.sudahPesan) return this.ui.pesan('Belum ada pembeli di depan kasir');
     if (Math.hypot(p.posisi.x - this.pemain.x, p.posisi.z - this.pemain.z) > J.jarakDengar) return this.ui.pesan('Pembelinya terlalu jauh untuk mendengar');
     const ubah = (n: number) => (p.kesabaran = Math.max(0.02, Math.min(1, p.kesabaran + n)));
     const kurang = kurangDari(p.pesanan, this.meja);
+    if (m === 'sindir' || m === 'gas') {
+      if (p.tanpaBarang) return p.ucap([this.kalimat(p, 'bingung')]);
+      const ciut = this.acak() < (m === 'gas' ? J.gasCiut : J.sindirCiut);
+      ubah(ciut ? (m === 'gas' ? J.gasNaik : J.sindirNaik) : m === 'gas' ? J.gasTurun : J.sindirTurun);
+      if (!ciut) { this.ubahReputasi(m === 'gas' ? J.gasReputasi : J.sindirReputasi); this.ui.pesan('Pembelinya makin panas', 'buruk'); }
+      else this.ui.pesan('Pembelinya ciut', 'baik');
+      return p.ucap([this.kalimat(p, ciut ? 'ciut' : 'tunggu')]);
+    }
     if (m === 'sabar') {
-      if (p.ditenangkan) return p.ucap([`${p.tipe}_sabarlagi_1`]);
+      if (p.ditenangkan) return p.ucap([this.kalimat(p, 'sabarlagi')]);
       p.ditenangkan = true;
       ubah(J.sabar);
-      return p.ucap([`${p.tipe}_sabar_1`]);
+      return p.ucap([this.kalimat(p, 'sabar')]);
     }
-    if (m === 'berapa') return p.ucap(p.kalimatPesan);
+    if (m === 'berapa') return p.ucap(p.pesanan.length ? this.kalimatPesan(p) : [this.kalimat(p, 'berapa') ?? this.kalimat(p, 'bingung')]);
     if (m === 'ada' && kurang.length) {
       if (!p.sudahBilangAda) { p.sudahBilangAda = true; ubah(J.ada); }
-      return p.ucap([`${p.tipe}_ada_1`]);
+      return p.ucap([this.kalimat(p, 'ada')]);
     }
     if (m === 'habis' && kurang.length) return this.barangHabis(p, kurang, ucapan);
     if (m === 'pas' && p.tipe === 'ibu' && this.lengkap(p) && p.harga === null) {
       p.tawar ??= mulaiTawar(totalHarga(p.pesanan), this.acak);
       return this.akhirTawar(p, hargaPas(p.tawar, this.acak));
     }
-    p.ucap([`${p.tipe}_bingung_1`]);
+    p.ucap([this.kalimat(p, 'bingung')]);
   }
   private barangHabis(p: Pembeli, kurang: IdBarang[], ucapan: string) {
     const sebut: Record<IdBarang, RegExp> = { rokok: /rokok/i, sampo: /samp|shamp/i, mi: /\bmie?\b/i, minuman: /teh|minum/i, beras: /beras/i, minyak: /minyak/i, kopi: /kopi/i, telur: /telu?r/i, botolsampo: /botol/i, deterjen: /deter[gj]en|sabun/i, gas: /\bgas\b|elpiji/i, galon: /galon/i };
@@ -522,17 +582,20 @@ export class Game {
     p.gantiBarang(lama, baru);
     if (!p.pesanan.length) {
       this.ubahReputasi(CONFIG.jawaban.batalHabisReputasi);
-      return this.lepas(p, 'kecewa');
+      return this.lepas(p, 'kecewa', ['habis']);
     }
     p.kesabaran = Math.max(0.02, p.kesabaran + CONFIG.jawaban.habis);
-    p.ucap([`${p.tipe}_ganti_1`, ...(baru ? [`${p.tipe}_pesan_${baru}`] : [])]);
+    p.ucap([this.kalimat(p, 'ganti', [lama]), baru && this.kalimat(p, `pesan_${baru}`)]);
   }
   private panggilWarga() {
     if (this.jedaWarga > 0) return this.ui.pesan('Warga masih jengkel dengan teriakan tadi');
     this.jedaWarga = CONFIG.jawaban.jedaWarga;
     this.suara.bunyi('kentongan');
+    const ada = !!this.maling?.bisaDitangkap;
+    if (ada) this.tangkap(this.maling!);
     for (let i = 0; i < CONFIG.jawaban.jumlahWarga; i++) {
       const w = new Warga(i, this.suara);
+      w.adaMaling = ada;
       this.warga.push(w);
       this.adegan.add(w.karakter.grup);
     }
@@ -542,7 +605,6 @@ export class Game {
     for (const w of this.warga) {
       w.perbarui(dt);
       if (w.kecewa()) {
-        // Maling baru ada di Tahap 3, jadi untuk sekarang teriakan ini selalu salah.
         this.ubahReputasi(CONFIG.jawaban.salahTeriakMaling);
         this.ui.pesan('Warga datang, tapi tidak ada maling. Reputasi turun.', 'buruk');
       }
@@ -575,7 +637,7 @@ export class Game {
   private akhirTawar(p: Pembeli, h: HasilTawar) {
     if (h.hasil === 'sepakat') {
       p.harga = h.harga;
-      p.ucap(['ibu_sepakat_1']);
+      p.ucap([this.kalimat(p, 'sepakat')]);
       this.panelKembalian(p);
     } else if (h.hasil === 'batal') {
       this.ubahReputasi(CONFIG.reputasi.batalTawar);
@@ -585,12 +647,12 @@ export class Game {
     }
   }
   private panelTawar(p: Pembeli) {
-    if (!p.tawar) { p.tawar = mulaiTawar(totalHarga(p.pesanan), this.acak); p.ucap(['ibu_tawar_1']); }
+    if (!p.tawar) { p.tawar = mulaiTawar(totalHarga(p.pesanan), this.acak); p.ucap([this.kalimat(p, 'tawar')]); }
     const t = p.tawar;
     const balik = (h: number) => () => {
       const hasil = tawarBalik(t, h);
       if (hasil.hasil !== 'lanjut') return this.akhirTawar(p, hasil);
-      p.ucap([`ibu_tawar_${t.putaran}`]);
+      p.ucap([this.kalimat(p, 'tawar')]);
       this.panelTawar(p);
     };
     this.bukaPanel();
@@ -606,6 +668,11 @@ export class Game {
   private panelKembalian(p: Pembeli) {
     const total = (p.harga ??= totalHarga(p.pesanan));
     if (!p.uang) p.uang = uangDibayar(total, this.acak);
+    if (!p.sudah.has('harga')) {
+      p.sudah.add('harga');
+      const h = this.kalimat(p, 'harga');
+      if (h) p.ucap([h]); else if (this.acak() < CONFIG.jawaban.peluangUang) this.bilang('uang');
+    }
     p.peraga('bayar', 60);
     this.bukaPanel();
     this.ui.kembalian(total, p.uang, this.kas + p.uang, (diberi) => this.bayar(p, total, diberi), this.tutupPanel);
@@ -617,7 +684,7 @@ export class Game {
     this.stat.modal += totalModal(p.pesanan);
     this.stat.salahKembalian -= h.selisih;
     this.stat.potongan += totalHarga(p.pesanan) - total;
-    for (const id of p.pesanan) this.dunia.hapusLepas(this.dunia.diMeja.find((l) => l.isi.jenis === 'barang' && l.isi.id === id)!);
+    this.serahkan(p);
     this.suara.bunyi('uang');
     if (h.jenis === 'kurang') {
       this.ubahReputasi(R.kembalianKurang);
@@ -628,7 +695,96 @@ export class Game {
       else this.ui.pesan(`Terjual ${rupiah(total)}`, 'baik');
     }
     this.lepas(p, 'puas');
-    if (h.jenis === 'kurang') p.ucap([this.kalimat(p, 'kurang')]);
+    if (h.jenis === 'kurang') p.ucap([this.kalimat(p, 'kurang', h.selisih === -1000 ? ['seribu'] : [])]);
+    this.segarkan();
+  }
+  /** Barang pesanan pindah dari meja ke pembeli. */
+  private serahkan(p: Pembeli) { for (const id of p.pesanan) this.dunia.hapusLepas(this.dunia.diMeja.find((l) => l.isi.jenis === 'barang' && l.isi.id === id)!); }
+
+  // ---------- Pembeli khusus ----------
+  /** Pesan penjual, lalu jawaban pembeli, lalu langkah berikutnya. Kesabaran tidak habis di tengah obrolan. */
+  private obrol(p: Pembeli, situasi: string, jawab: (string | null)[], lalu: () => void = () => {}) {
+    this.tutupPanel();
+    p.mengobrol = true;
+    p.kesabaran = Math.max(p.kesabaran, 0.6);
+    this.bilang(situasi, [], () => { if (!this.antrean.includes(p)) return; p.kesabaran = Math.max(p.kesabaran, 0.6); p.ucap(jawab); p.setelahBicara(() => { p.mengobrol = false; if (this.antrean.includes(p)) lalu(); }); });
+  }
+  private terimaReceh(uang: number, modal: number) { this.kas += uang; this.stat.omzet += uang; this.stat.modal += modal; this.suara.bunyi('uang'); }
+  private panelObrolan(p: Pembeli) {
+    const K = CONFIG.khusus;
+    this.bukaPanel();
+    if (p.tipe === 'curhat') return this.ui.dialog('Bapak ini mau curhat', '<p>Permen satu, ceritanya panjang.</p>', [
+      { teks: `Dengarkan sampai selesai (reputasi +${K.reputasiCurhat})`, aksi: () => this.obrol(p, 'dengar', [this.kalimat(p, 'curhat'), this.kalimat(p, 'curhat')], () => { this.terimaReceh(K.hargaPermen, K.modalPermen); this.ubahReputasi(K.reputasiCurhat); this.lepas(p, 'puas'); }) },
+      { teks: 'Maaf Pak, lagi ramai', aksi: () => this.obrol(p, 'sibuk', [], () => this.lepas(p, 'potong')) },
+    ], this.tutupPanel);
+    if (p.babak < 2) return this.ui.dialog('Bocah ini disuruh bapaknya', '<p>Ia lupa disuruh beli apa.</p>', [
+      { teks: '"Bapak pesan apa, Dik?"', aksi: () => { const b = p.babak++; this.obrol(p, 'tanya', [this.kalimat(p, b ? 'rokok' : 'berapa')], () => { p.babak = b + 1; }); } },
+    ], this.tutupPanel);
+    this.ui.dialog('Ia minta rokok "buat Bapak"', '<p>Anak-anak tidak boleh beli rokok.</p>', [
+      { teks: `"Nggak boleh, Dik. Ciki saja." (${rupiah(K.hargaCiki)})`, aksi: () => this.obrol(p, 'tolakrokok', [this.kalimat(p, 'ditolak'), this.kalimat(p, 'bayar')], () => { this.terimaReceh(K.hargaCiki, K.modalCiki); this.ubahReputasi(K.reputasiBocah); this.lepas(p, 'puas'); }) },
+    ], this.tutupPanel);
+  }
+  private panelUtang(p: Pembeli) {
+    const K = CONFIG.khusus, total = (p.harga ??= totalHarga(p.pesanan));
+    if (!p.sudah.has('utang')) { p.sudah.add('utang'); p.ucap([this.kalimat(p, 'utang')]); }
+    const tolak = () => { this.ubahReputasi(K.reputasiTolakUtang); this.lepas(p, 'ditolak'); this.ui.pesan('Barangnya masih di meja. Kembalikan ke rak.'); };
+    this.bukaPanel();
+    this.ui.dialog(`Mau utang ${rupiah(total)}`, `<p>Modal barangnya ${rupiah(totalModal(p.pesanan))}.</p>`, [
+      { teks: '"Bayar dulu utang yang kemarin!"', aksi: () => this.obrol(p, 'tagih', [this.kalimat(p, 'tagih')], () => {
+        if (this.acak() >= K.peluangLunas || !this.lengkap(p)) return tolak();
+        p.uang = total; this.bayar(p, total, 0); p.ucap([this.kalimat(p, 'lunas')]);
+      }) },
+      { teks: `Catat dulu (reputasi +${K.reputasiUtang}, uangnya belum masuk)`, aksi: () => this.obrol(p, 'catat', [], () => {
+        if (!this.lengkap(p)) return;
+        this.stat.utang += total; this.stat.modal += totalModal(p.pesanan); this.serahkan(p); this.ubahReputasi(K.reputasiUtang); this.lepas(p, 'puas'); this.segarkan();
+      }) },
+      { teks: 'Tolak baik-baik', aksi: () => this.obrol(p, 'tolakutang', [], tolak) },
+    ], this.tutupPanel);
+  }
+  /** Mbak judes benar-benar membayar; Mas QRIS hanya menunjukkan gambar. Pemain harus melihat HP warung. */
+  private panelQris(p: Pembeli) {
+    const K = CONFIG.khusus, total = (p.harga ??= totalHarga(p.pesanan)), masuk = p.tipe === 'judes';
+    if (!p.sudah.has('qris')) { p.sudah.add('qris'); p.ucap([this.kalimat(p, 'qris')]); if (masuk) this.suara.ting(); }
+    this.bukaPanel();
+    this.ui.dialog(`Bayar QRIS ${rupiah(total)}`, `<p class="baris"><span>HP warung</span><b>${masuk ? `Masuk ${rupiah(total)}` : 'Belum ada uang masuk'}</b></p>`, [
+      { teks: 'Uangnya belum masuk', aksi: () => {
+        if (masuk) { p.kesabaran = Math.max(0.05, p.kesabaran + K.qrisDituduh); this.tutupPanel(); return this.bilang('cekqris', [], () => { p.ucap([this.kalimat(p, 'qris')]); }); }
+        const b = p.babak++;
+        if (!b) return this.obrol(p, 'cekqris', [this.kalimat(p, 'alasan')]);
+        this.obrol(p, 'cekqris', [this.kalimat(p, 'ketahuan'), this.kalimat(p, 'nuduh')], () => { this.ubahReputasi(K.reputasiQrisKetahuan); this.ui.pesan('Bukti QRIS-nya palsu. Barangnya selamat di meja.', 'baik'); this.lepas(p, 'kabur'); });
+      } },
+      { teks: 'Terima, barang boleh dibawa', aksi: () => {
+        this.tutupPanel();
+        if (masuk) { p.uang = total; return this.bayar(p, total, 0); }
+        const m = totalModal(p.pesanan);
+        this.stat.modal += m; this.stat.hilang += m; this.serahkan(p);
+        this.ui.pesan(`Bukti QRIS-nya palsu. Rugi ${rupiah(m)}`, 'buruk'); this.suara.bunyi('salah');
+        this.lepas(p, 'kabur'); this.segarkan();
+      } },
+    ], this.tutupPanel);
+  }
+
+  // ---------- Maling ----------
+  private perbaruiMaling(dt: number) {
+    if (!this.maling && this.waktu >= this.malingDatang) {
+      this.malingDatang = Infinity;
+      this.maling = new Maling(this.suara, this.acak() < 0.5 ? -1 : 1, {
+        intai: () => { this.maling!.ucap([this.kalimat(this.maling!, 'intai')]); this.ui.pesan('Ada orang celingukan di teras...'); },
+        ambil: () => { const n = Math.min(CONFIG.maling.jumlahMi, this.stok.rak.mi); this.stok.rak.mi -= n; if (n) this.ui.pesan('Mi di rak berkurang! Teriak maling (V)!', 'buruk'); this.segarkan(); return n; },
+        lolos: () => { const n = this.maling!.bawaan, m = n * CONFIG.barang.mi.modal; this.stat.modal += m; this.stat.hilang += m; this.ui.pesan(`Maling lolos membawa ${n} mi`, 'buruk'); },
+      });
+      this.adegan.add(this.maling.karakter.grup);
+    }
+    this.maling?.perbarui(dt);
+    if (this.maling?.selesai) { this.buang(this.maling); this.maling = null; }
+  }
+  private tangkap(m: Maling) {
+    this.stok.rak.mi += m.bawaan;
+    if (m.bawaan) this.ui.pesan('Mi-nya kembali ke rak', 'baik');
+    m.bawaan = 0;
+    this.ubahReputasi(CONFIG.maling.reputasiTangkap);
+    m.ucap([this.kalimat(m, 'ketahuan'), this.kalimat(m, 'ampun'), this.kalimat(m, 'kabur'), this.kalimat(m, 'jatuh')]);
+    m.kabur();
     this.segarkan();
   }
 
@@ -642,6 +798,7 @@ export class Game {
     this.kunciMouse(false);
     this.ui.tampilHud(false);
     this.kas -= CONFIG.biayaOperasional;
+    if (this.stat.omzet + this.stat.kardus - this.stat.modal - CONFIG.biayaOperasional < CONFIG.suara.untungTipis) this.bilang('tutup');
     if (this.kas <= 0) { judul = 'Kas habis'; alasan = 'Uangnya tidak cukup untuk listrik dan sewa.'; }
     this.ui.laporan({ judul, alasan, ...this.stat, operasional: CONFIG.biayaOperasional, kas: this.kas, reputasi: this.reputasi }, () => this.mulai());
   }

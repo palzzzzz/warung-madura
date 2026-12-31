@@ -1,4 +1,5 @@
 import { CONFIG, type IdBarang } from '../config';
+import { TINGKAT, type Tingkat } from '../audio/naskah';
 import { gantiMutu, ULTRA } from '../ultra/mode';
 import { rupiah } from '../economy/uang';
 import { perIsi, type Pegangan } from '../economy/stok';
@@ -7,7 +8,7 @@ const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as
 export interface Pilihan { teks: string; aksi: () => void; utama?: boolean }
 export interface Laporan {
   judul: string; alasan: string; dilayani: number; pergi: number; omzet: number; modal: number; operasional: number;
-  salahKembalian: number; potongan: number; kardus: number; kas: number; reputasi: number;
+  utang: number; hilang: number; salahKembalian: number; potongan: number; kardus: number; kas: number; reputasi: number;
 }
 
 export class Ui {
@@ -19,6 +20,9 @@ export class Ui {
   saatTes: (tulis: (s: string) => void) => void = () => {};
   /** Baris tombol "Balas dengan suara" di menu; kembali() membuka menu lagi. */
   teksIzin: () => string = () => '';
+  omongan: () => { tingkat: Tingkat; sensor: boolean } = () => ({ tingkat: 'pedas', sensor: false });
+  saatOmongan: (t: Tingkat) => void = () => {};
+  saatSensor: (ya: boolean) => void = () => {};
   saatIzin: (kembali: () => void) => void = () => {};
 
   constructor() {
@@ -140,8 +144,15 @@ export class Ui {
 
   private penuh(html: string, tombol: Pilihan) {
     const p = this.buka(`${html}<label>Volume <input type="range" min="0" max="1" step="0.05" value="${this.volume}"></label>
+      <fieldset class="omongan"><legend>Omongan pembeli</legend><div class="tombol tiga">${TINGKAT.map((t) => `<button data-tingkat="${t}">${t[0].toUpperCase()}${t.slice(1)}</button>`).join('')}</div>
+      <p id="artiOmongan" aria-live="polite"></p><label class="sensor"><input type="checkbox" id="sensor"> Sensor kata kasar dengan bunyi "tiiit"</label></fieldset>
       <div class="tombol dua"><button id="tes">Tes suara</button><button id="izin">${this.teksIzin()}</button></div><div class="tombol"><button id="mutu">Gambar: ${ULTRA ? 'Ultra (butuh kartu grafis kuat). Ganti ke Ringan' : 'Ringan. Ganti ke Ultra (butuh kartu grafis kuat)'}</button></div><p id="hasilTes" aria-live="polite"></p><div class="tombol pilihan"></div>`, false);
-    p.querySelector('input')!.oninput = (e) => { this.volume = +(e.target as HTMLInputElement).value; this.saatVolume(this.volume); };
+    const arti = { sopan: 'Semua orang bicara baik-baik.', pedas: 'Banyak sindiran, tanpa kata kasar.', kasar: 'Ada makian. Kurang cocok kalau ada anak kecil di dekatmu.' };
+    const tandai = () => { const o = this.omongan(); p.querySelectorAll<HTMLElement>('[data-tingkat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tingkat === o.tingkat))); p.querySelector('#artiOmongan')!.textContent = arti[o.tingkat]; const s = p.querySelector<HTMLInputElement>('#sensor')!; s.checked = o.sensor; s.disabled = o.tingkat !== 'kasar'; };
+    p.querySelectorAll<HTMLElement>('[data-tingkat]').forEach((b) => (b.onclick = () => { this.saatOmongan(b.dataset.tingkat as Tingkat); tandai(); }));
+    p.querySelector<HTMLInputElement>('#sensor')!.onchange = (e) => this.saatSensor((e.target as HTMLInputElement).checked);
+    tandai();
+    p.querySelector<HTMLInputElement>('input[type=range]')!.oninput = (e) => { this.volume = +(e.target as HTMLInputElement).value; this.saatVolume(this.volume); };
     p.querySelector<HTMLElement>('#tes')!.onclick = () => this.saatTes((s) => { const h = document.getElementById('hasilTes'); if (h) h.textContent = s; });
     p.querySelector<HTMLElement>('#mutu')!.onclick = () => gantiMutu(ULTRA ? 'ringan' : 'ultra');
     p.querySelector<HTMLElement>('#izin')!.onclick = () => this.saatIzin(() => this.penuh(html, tombol));
@@ -160,6 +171,7 @@ export class Ui {
     this.penuh(`<h1>${l.judul}</h1><p>${l.alasan}</p><table>
       ${b('Pembeli dilayani', String(l.dilayani))}${b('Pembeli pergi', String(l.pergi))}
       ${b('Uang masuk', rupiah(l.omzet))}${b('Jual kardus bekas', rupiah(l.kardus))}${b('Modal barang terjual', rupiah(-l.modal))}${b('Listrik dan sewa', rupiah(-l.operasional))}
+      ${l.utang ? b('Utang tercatat (belum dibayar)', rupiah(l.utang)) : ''}${l.hilang ? b('Rugi maling dan QRIS palsu', rupiah(-l.hilang)) : ''}
       ${b('Untung bersih', rupiah(untung))}${b('Potongan tawar-menawar', rupiah(l.potongan))}${b('Selisih salah kembalian', rupiah(l.salahKembalian))}
       ${b('Kas akhir', rupiah(l.kas))}${b('Reputasi', String(Math.round(l.reputasi)))}</table>`, { teks: 'Main lagi', aksi: lagi });
   }

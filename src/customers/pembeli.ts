@@ -15,6 +15,13 @@ export class Pembeli extends Tokoh {
   dilayani = false;
   sejakSelesai = 0;
   omelan = 0;
+  /** Hal yang cukup sekali: menggerutu di antrean, bergumam sendiri, menegur karena dipandangi, mengomentari harga. */
+  sudah = new Set<string>();
+  dipandang = 0;
+  /** Langkah percakapan pembeli khusus. */
+  babak = 0;
+  /** Sedang di tengah percakapan, jadi E tidak membuka pilihan baru. */
+  mengobrol = false;
   /** Motor yang menunggunya di tepi jalan. */
   motor: { x: number; z: number } | null = null;
   jemput: (() => void) | null = null;
@@ -41,8 +48,10 @@ export class Pembeli extends Tokoh {
     this.pesanan.splice(0, this.pesanan.length, ...sisa, ...(baru ? [baru] : []));
     this.tawar = null; this.harga = null; this.uang = 0;
   }
-  /** Kalimat untuk seluruh pesanan; barang yang diminta tiga punya kalimat sendiri. */
-  get kalimatPesan() { return [...new Set(this.pesanan)].map((id) => `${this.tipe}_pesan${this.pesanan.filter((x) => x === id).length > 1 ? 3 : ''}_${id}`); }
+  /** Situasi naskah untuk seluruh pesanan; barang yang diminta tiga punya kalimat sendiri. */
+  get situasiPesan() { return [...new Set(this.pesanan)].map((id) => `pesan${this.pesanan.filter((x) => x === id).length > 1 ? 3 : ''}_${id}`); }
+  /** Datang bukan untuk mengambil barang di rak. */
+  get tanpaBarang() { return this.tipe === 'curhat' || this.tipe === 'bocah'; }
   pergi(r: Acak) {
     this.pulang = true;
     const sisi = r() < 0.5 ? -1 : 1;

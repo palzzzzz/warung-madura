@@ -8,8 +8,11 @@ import { barangPengganti, buatPesanan, jedaDatang, kurangiKesabaran, pilihTipe }
 import { kenaliMaksud, pilihanJawaban } from '../src/customers/jawaban';
 import { cariTempat, cobaTaruh, type Balok } from '../src/world/taruh';
 import { selesaikan } from '../src/world/tabrakan';
-import { NASKAH, uraiCsv, variasi } from '../src/audio/naskah';
+import { adaKasar, NASKAH, teksSensor, TINGKAT, uraiCsv, waktuSensor, type Pembicara } from '../src/audio/naskah';
+import { Dek } from '../src/audio/dek';
+import pasangPy from '../alat/suara/pasang.py?raw';
 
+const dekUji = new Dek();
 const REKAMAN = import.meta.glob('../public/suara/*.mp3');
 
 describe('uang', () => {
@@ -129,10 +132,10 @@ describe('pembeli', () => {
   it('pesanan unik, tersedia, dan keramas selalu minta sampo', () => {
     const r = acakBenih(3);
     for (let i = 0; i < 1000; i++) {
-      const tipe = pilihTipe(r), p = buatPesanan(tipe, (id) => (id === 'beras' ? 0 : 1), r)!;
+      const tipe = pilihTipe(r, SEMUA_TIPE.filter((t) => CONFIG.pembeli.tipe[t].barang.length)), p = buatPesanan(tipe, (id) => (id === 'beras' ? 0 : 1), r)!;
       expect(p).not.toContain('beras');
       if (tipe === 'keramas') expect(p).toContain('sampo');
-      for (const id of p) expect(NASKAH.has(`${tipe}_pesan_${id}`)).toBe(true);
+      for (const id of p) expect(dekUji.boleh(tipe, `pesan_${id}`, 'sopan').length).toBeGreaterThan(0);
     }
     expect(buatPesanan('keramas', () => 0, r)).toBeNull();
   });
@@ -140,11 +143,11 @@ describe('pembeli', () => {
     const r = acakBenih(9);
     let tiga = 0;
     for (let i = 0; i < 1500; i++) {
-      const tipe = pilihTipe(r), p = buatPesanan(tipe, (id) => (id === 'kopi' ? 2 : 5), r)!;
+      const tipe = pilihTipe(r, SEMUA_TIPE.filter((t) => CONFIG.pembeli.tipe[t].barang.length)), p = buatPesanan(tipe, (id) => (id === 'kopi' ? 2 : 5), r)!;
       for (const id of new Set(p)) {
         const n = p.filter((x) => x === id).length;
         expect([1, 3]).toContain(n);
-        if (n === 3) { tiga++; expect(id).not.toBe('kopi'); expect(NASKAH.has(`${tipe}_pesan3_${id}`), `${tipe} ${id}`).toBe(true); }
+        if (n === 3) { tiga++; expect(id).not.toBe('kopi'); expect(dekUji.boleh(tipe, `pesan3_${id}`, 'sopan').length, `${tipe} ${id}`).toBeGreaterThan(0); }
       }
     }
     expect(tiga).toBeGreaterThan(100);
@@ -164,12 +167,34 @@ describe('tabrakan', () => {
 
 describe('naskah', () => {
   it('koma dan tanda kutip', () => expect(uraiCsv('a,"b, ""c""",d')).toEqual([['a', 'b, "c"', 'd']]));
-  it('setiap tipe punya semua jenis kalimat dan suaranya cocok', () => {
+  const dek = new Dek(), ada = (t: Pembicara, j: string, k: string[] = []) => dek.boleh(t, j, 'sopan', k).length;
+  it('setiap tipe punya kalimat sopan untuk semua situasinya', () => {
     for (const t of SEMUA_TIPE) {
-      for (const j of ['sapa', 'tunggu', 'puas', 'kecewa', 'kurang', 'sabar', 'sabarlagi', 'ganti', 'ada', 'bingung', 'sama']) expect(variasi(`${t}_${j}_`).length, `${t}_${j}`).toBeGreaterThan(0);
-      for (const id of CONFIG.pembeli.tipe[t].barang) expect(NASKAH.has(`${t}_pesan_${id}`)).toBe(true);
+      const d = CONFIG.pembeli.tipe[t], jajan = d.barang.length > 0;
+      for (const j of ['tunggu', 'puas', 'kecewa', 'sabar', 'sabarlagi', 'bingung', 'sama', ...(jajan ? ['ada', 'salah', 'ciut'] : []), ...(d.barang.length > 1 ? ['ganti'] : []), ...(jajan && !['judes', 'qris', 'utang'].includes(t) ? ['kurang'] : [])]) if (!(t === 'qris' && j === 'puas')) expect(ada(t, j), `${t} ${j}`).toBeGreaterThan(0);
+      for (const id of d.barang) { expect(ada(t, `pesan_${id}`), `${t} ${id}`).toBeGreaterThan(0); if (d.tiga && CONFIG.pembeli.bisaTiga.includes(id)) expect(ada(t, `pesan3_${id}`), `${t} 3 ${id}`).toBeGreaterThan(0); }
     }
-    for (const b of NASKAH.values()) { if (b.tipe !== 'pemain' && b.tipe !== 'warga') expect(b.suara).toBe(CONFIG.pembeli.tipe[b.tipe].suara); expect(b.teks).toBeTruthy(); expect(`../public/suara/${b.id}.mp3` in REKAMAN, b.id).toBe(true); }
+    for (const [t, j] of [['curhat', 'sapa'], ['curhat', 'curhat'], ['curhat', 'potong'], ['bocah', 'sapa'], ['bocah', 'berapa'], ['bocah', 'rokok'], ['bocah', 'ditolak'], ['bocah', 'bayar'], ['utang', 'utang'], ['utang', 'tagih'], ['utang', 'ditolak'], ['utang', 'lunas'], ['qris', 'qris'], ['judes', 'qris'], ['qris', 'alasan'], ['qris', 'ketahuan'], ['qris', 'kabur'], ['ibu', 'tawar'], ['ibu', 'sepakat'], ['ibu', 'batal'], ['maling', 'ketahuan'], ['maling', 'ampun'], ['maling', 'kabur'],
+      ...['sapa', 'sabar', 'habis', 'ada', 'berapa', 'pas', 'makasih', 'maling', 'dengar', 'sibuk', 'tanya', 'tolakrokok', 'tagih', 'catat', 'tolakutang', 'cekqris'].map((x) => ['pemain', x])] as [Pembicara, string][]) expect(ada(t, j), `${t} ${j}`).toBeGreaterThan(0);
+  });
+  it('kata kasar hanya di tingkat kasar, dan bocah tidak pernah kebagian', () => {
+    for (const b of NASKAH.values()) { expect(b.teks).toBeTruthy(); expect(TINGKAT).toContain(b.tingkat); if (b.tingkat !== 'kasar') expect(adaKasar(b.teks), b.id).toBe(false); if (b.tipe === 'bocah') expect(b.tingkat).toBe('sopan'); }
+  });
+  it('sensor menutup semua kata kasar, juga untuk rekaman baru yang panjangnya lain', () => {
+    expect(teksSensor('Buset, dasar kutu kupret! Santai aja.')).toBe('Tiiit, dasar tiiit! Santai aja.');
+    for (const b of NASKAH.values()) if (adaKasar(b.teks)) for (const d of [b.detik || 2, 4]) { const w = waktuSensor(b, d); expect(w.length, b.id).toBeGreaterThan(0); for (const [x, y] of w) { expect(y - x, b.id).toBeGreaterThan(0.2); expect(y).toBeLessThanOrEqual(d + 0.01); } }
+  });
+  it('kalimat tidak terulang sebelum pilihannya habis, dan yang setingkat didahulukan', () => {
+    const d = new Dek(), r = acakBenih(4), n = d.boleh('buru', 'tunggu', 'kasar', ['rokok']).length, s = Array.from({ length: n }, () => d.ambil('buru', 'tunggu', 'kasar', r, ['rokok'])!);
+    expect(n).toBeGreaterThanOrEqual(8); expect(new Set(s).size).toBe(n); expect(NASKAH.get(s[0])!.tingkat).toBe('kasar');
+    for (let i = 0; i < 40; i++) expect(NASKAH.get(d.ambil('buru', 'tunggu', 'sopan', r)!)!.tingkat).toBe('sopan');
+  });
+  it('semua rekaman yang lolos cek terpasang, dan namanya ada di naskah', () => {
+    const pasang = Object.keys(REKAMAN).map((f) => f.split('/').pop()!.slice(0, -4));
+    for (const id of pasang) expect(NASKAH.has(id), id).toBe(true);
+    const salah = pasangPy.match(/SALAH_SUARA = \{(.*)\}/)![1].split(', ').map((x: string) => x.slice(1, -1));
+    for (const b of NASKAH.values()) if (b.utama && b.id !== 'maling_01' && !salah.some((t: string) => b.id.startsWith(t))) expect(pasang, b.id).toContain(b.id);
+    expect(pasangPy).toMatch(/JANGAN = \{'maling_01'\}/);
   });
 });
 
@@ -177,6 +202,7 @@ describe('jawaban pemain', () => {
   it.each([
     ['Sabar ya Pak', 'sabar'], ['maaf samponya habis', 'habis'], ['nggak ada, Bu', 'habis'], ['ada kok', 'ada'], ['berapa tadi', 'berapa'],
     ['nggak bisa kurang Bu', 'pas'], ['gak bisa kurang', 'pas'], ['tidak bisa dikurangi', 'pas'], ['makasih ya', 'makasih'], ['terima kasih', 'makasih'], ['MALING! maling', 'maling'],
+    ['bacot lu', 'gas'], ['silakan marah dulu', 'sindir'],
     ['selamat malam', null], ['adaptor', null], ['', null],
   ])('%s -> %s', (u, m) => expect(kenaliMaksud(u)).toBe(m));
   it('selalu tepat empat pilihan berbeda dan ada maling', () => {
@@ -185,6 +211,7 @@ describe('jawaban pemain', () => {
       expect(new Set(d).size).toBe(4);
       expect(d).toContain('maling');
       if (i & 1) expect(d[0]).toBe('pas');
+      expect(pilihanJawaban({ menawar: !!(i & 1), baruBeli: !!(i & 2), kurangBarang: !!(i & 4), sudahSabar: !!(i & 8), galak: true })).toEqual([...d.slice(0, 3), 'sindir', 'gas', 'maling']);
     }
   });
   it('pengganti tidak dobel dan harus ada stok', () => {

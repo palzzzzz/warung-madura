@@ -20,12 +20,15 @@ export class Warga extends Tokoh {
     if (!this.tiba) { this.tiba = true; if (this.nomor === 0) this.ucap(['warga_datang_1']); }
     this.tunggu -= dt;
   }
+  /** Malingnya memang ada, jadi warga tidak merasa ditipu. */
+  adaMaling = false;
   /** Bernilai true satu kali, saat warga pertama sadar tidak ada maling. Semua warga lalu pulang. */
   kecewa(): boolean {
     if (this.tunggu > 0 || this.pulang) return false;
     this.pulang = true;
     this.kecepatan = 1.8;
     this.tujuan = [new THREE.Vector3(this.sisi * 1.6, 0, 6.4), new THREE.Vector3(this.sisi * 10, 0, 7.0)];
+    if (this.adaMaling) return false;
     if (this.nomor === 0) this.ucap(['warga_pulang_1']);
     return this.nomor === 0;
   }

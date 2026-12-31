@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import type { TipePembeli } from '../config';
+import type { ModelOrang } from '../config';
 import { ambilModel, animasi, salinModel } from '../aset';
 
 export type Gerak = 'berdiri' | 'jalan' | 'lari' | 'menunjuk' | 'marah' | 'garuk' | 'bayar' | 'duduk' | 'dorong' | 'jongkok' | 'melayani';
@@ -28,6 +28,28 @@ function gantiBaju(asal: THREE.BufferGeometry, kunci: string, geser: number, bib
   return g;
 }
 
+/** Anak-anak memakai tubuh warga dewasa, jadi kumisnya dilipat menjadi satu titik di dalam wajah. */
+function cukurKumis(m: THREE.SkinnedMesh) {
+  const kunci = `${m.geometry.uuid}|tanpaKumis`, ada = lemari.get(kunci);
+  if (ada) return ada;
+  const asal = m.geometry, g = new THREE.BufferGeometry(), p = asal.attributes.position.clone(), w = asal.attributes.color, v = new THREE.Vector3(), kepala = m.skeleton.bones.findIndex((t) => t.name === 'kepala');
+  for (const [n, a] of Object.entries(asal.attributes)) g.setAttribute(n, a);
+  g.setIndex(asal.index);
+  m.updateWorldMatrix(true, false);
+  m.skeleton.bones.forEach((t) => t.updateWorldMatrix(true, false));
+  let titik = -1;
+  for (let i = 0; i < p.count; i++) {
+    if (asal.attributes.skinIndex.getX(i) !== kepala || w.getX(i) > 0.05) continue;
+    m.localToWorld(m.getVertexPosition(i, v));
+    if (v.y < 1.3 || v.y > 1.375 || v.z < 0.15 || Math.abs(v.x) > 0.1) continue;
+    if (titik < 0) titik = i;
+    p.setXYZ(i, p.getX(titik), p.getY(titik), p.getZ(titik));
+  }
+  g.setAttribute('position', p);
+  lemari.set(kunci, g);
+  return g;
+}
+
 /** Karakter bertulang dari Blender; wajah menghadap +Z lokal. */
 export class Karakter {
   grup = new THREE.Group();
@@ -42,7 +64,7 @@ export class Karakter {
   private kedip = Math.random() * 4;
 
   /** `jauh` memakai model ringan untuk orang lewat; `baju` 0..1 menggeser warna bajunya. */
-  constructor(tipe: TipePembeli | 'warga', jauh = false, baju = 0) {
+  constructor(tipe: ModelOrang, jauh = false, baju = 0) {
     const r = clone(ambilModel('rangka')), nama = jauh ? `${tipe}_jauh` : tipe;
     // Orang yang memakai kain bertekstur terdiri dari dua mesh di dalam satu grup.
     for (const o of [...r.children]) if ((o instanceof THREE.SkinnedMesh || o.children[0] instanceof THREE.SkinnedMesh) && o.name !== nama) r.remove(o);
@@ -69,6 +91,7 @@ export class Karakter {
     this.pencampur.update(Math.random() * 2);
   }
 
+  cukur() { this.grup.traverse((o) => { if (o instanceof THREE.SkinnedMesh && o.geometry.attributes.color) o.geometry = cukurKumis(o); }); }
   tulangKepala() { return this.grup.getObjectByName('kepala')!; }
   gerak(g: Gerak, kecepatan = 0) {
     const a = this.aksi.get(g)!;

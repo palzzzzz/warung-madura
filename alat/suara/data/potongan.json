@@ -1,0 +1,2163 @@
+{
+ "file": {
+  "ElevenLabs_2026-12-31T19_41_01_Adit - Natural Indonesian Narrator_pvc_s50_v3.mp3": {
+   "detik": 19.565714285714286,
+   "tokoh": {
+    "montir_ucok": 5
+   },
+   "sisa": [
+    [
+     15.2,
+     "He"
+    ],
+    [
+     15.4,
+     "he,"
+    ]
+   ]
+  },
+  "ElevenLabs_2026-12-31T19_38_56_Beno - Warm, Calm Indonesian Narrator_pvc_s50_v3.mp3": {
+   "detik": 21.62938775510204,
+   "tokoh": {
+    "sopir_angkot": 6
+   },
+   "sisa": []
+  },
+  "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3": {
+   "detik": 25.077551020408162,
+   "tokoh": {
+    "tukang_curhat": 7
+   },
+   "sisa": [
+    [
+     0.0,
+     "Haa,"
+    ]
+   ]
+  },
+  "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3": {
+   "detik": 25.31265306122449,
+   "tokoh": {
+    "mas_qris_palsu": 7
+   },
+   "sisa": []
+  },
+  "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3": {
+   "detik": 25.547755102040817,
+   "tokoh": {
+    "maling": 8
+   },
+   "sisa": []
+  },
+  "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3": {
+   "detik": 25.73061224489796,
+   "tokoh": {
+    "bocah": 7
+   },
+   "sisa": []
+  },
+  "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3": {
+   "detik": 86.83102040816327,
+   "tokoh": {
+    "penjual": 21
+   },
+   "sisa": []
+  },
+  "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3": {
+   "detik": 125.57061224489796,
+   "tokoh": {
+    "bapak_buruburu": 18,
+    "ibu_penawar": 18
+   },
+   "sisa": [
+    [
+     57.2,
+     "Ibu"
+    ],
+    [
+     57.8,
+     "garis"
+    ],
+    [
+     58.0,
+     "bawa"
+    ],
+    [
+     58.2,
+     "penawar"
+    ],
+    [
+     58.8,
+     "suara"
+    ],
+    [
+     59.1,
+     "titik"
+    ],
+    [
+     59.4,
+     "2"
+    ],
+    [
+     59.5,
+     "perempuan"
+    ],
+    [
+     60.0,
+     "garis"
+    ],
+    [
+     60.3,
+     "bawa"
+    ],
+    [
+     60.5,
+     "dewasa"
+    ],
+    [
+     61.1,
+     "18"
+    ],
+    [
+     61.5,
+     "kalimat"
+    ],
+    [
+     62.2,
+     "simpan"
+    ],
+    [
+     62.8,
+     "sebagai"
+    ],
+    [
+     63.1,
+     "Ibu"
+    ],
+    [
+     63.8,
+     "garis"
+    ],
+    [
+     64.0,
+     "bawa"
+    ],
+    [
+     64.2,
+     "penawar"
+    ],
+    [
+     64.7,
+     "titik"
+    ],
+    [
+     65.0,
+     "MP3."
+    ],
+    [
+     115.6,
+     "Hah,"
+    ],
+    [
+     119.9,
+     "Ha"
+    ],
+    [
+     120.1,
+     "ha,"
+    ]
+   ]
+  },
+  "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3": {
+   "detik": 155.71591836734694,
+   "tokoh": {
+    "mbak_judes": 12,
+    "mas_keramas": 11,
+    "tukang_utang": 9
+   },
+   "sisa": [
+    [
+     47.3,
+     "Mas"
+    ],
+    [
+     48.5,
+     "garis"
+    ],
+    [
+     49.1,
+     "bawah"
+    ],
+    [
+     49.5,
+     "keramas"
+    ],
+    [
+     49.8,
+     "Suara"
+    ],
+    [
+     51.0,
+     "titik"
+    ],
+    [
+     51.6,
+     "dua"
+    ],
+    [
+     51.8,
+     "laki"
+    ],
+    [
+     52.3,
+     "garis"
+    ],
+    [
+     52.8,
+     "bawah"
+    ],
+    [
+     53.1,
+     "muda"
+    ],
+    [
+     53.6,
+     "Sebelas"
+    ],
+    [
+     54.5,
+     "kalimat"
+    ],
+    [
+     54.9,
+     "Simpan"
+    ],
+    [
+     56.1,
+     "sebagai"
+    ],
+    [
+     56.4,
+     "mas"
+    ],
+    [
+     56.9,
+     "garis"
+    ],
+    [
+     57.6,
+     "bawah"
+    ],
+    [
+     57.9,
+     "keramas"
+    ],
+    [
+     58.3,
+     "titik"
+    ],
+    [
+     59.0,
+     "mp3"
+    ],
+    [
+     82.8,
+     "kak,"
+    ],
+    [
+     106.8,
+     "tukang,"
+    ],
+    [
+     107.6,
+     "garis"
+    ],
+    [
+     107.8,
+     "bawah"
+    ],
+    [
+     108.1,
+     "utang,"
+    ],
+    [
+     108.9,
+     "suara"
+    ],
+    [
+     109.4,
+     "titik"
+    ],
+    [
+     109.7,
+     "dua"
+    ],
+    [
+     109.9,
+     "laki,"
+    ],
+    [
+     110.7,
+     "garis"
+    ],
+    [
+     110.9,
+     "bawah"
+    ],
+    [
+     111.2,
+     "dewasa"
+    ],
+    [
+     111.8,
+     "Sembilan"
+    ],
+    [
+     112.8,
+     "kalimat,"
+    ],
+    [
+     113.7,
+     "simpan"
+    ],
+    [
+     114.3,
+     "sebagai"
+    ],
+    [
+     114.5,
+     "tukang"
+    ],
+    [
+     115.3,
+     "garis"
+    ],
+    [
+     115.9,
+     "bawah"
+    ],
+    [
+     116.2,
+     "utang"
+    ],
+    [
+     116.6,
+     "titik"
+    ],
+    [
+     117.3,
+     "mp3"
+    ]
+   ]
+  }
+ },
+ "potongan": [
+  {
+   "id": "montir_ucok_01",
+   "tokoh": "montir_ucok",
+   "suara": "laki_dewasa",
+   "emosi": "happy",
+   "teks": "Teh dingin satu, wak! Haus kali aku!",
+   "file": "ElevenLabs_2026-12-31T19_41_01_Adit - Natural Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 0.05,
+   "b": 2.78,
+   "mirip": 0.926,
+   "dengar": "Eh, diingin satu wak, haus kali aku.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "montir_ucok_02",
+   "tokoh": "montir_ucok",
+   "suara": "laki_dewasa",
+   "emosi": "annoyed",
+   "teks": "Lama kali kau, wak! Udah kering olinya kutunggu!",
+   "file": "ElevenLabs_2026-12-31T19_41_01_Adit - Natural Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 3.41,
+   "b": 6.29,
+   "mirip": 0.974,
+   "dengar": "Lama kali kau wak, udah keringolinya aku tunggu.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "montir_ucok_03",
+   "tokoh": "montir_ucok",
+   "suara": "laki_dewasa",
+   "emosi": "shocked",
+   "teks": "Alamak, mahal kali! Kau jual es apa berlian, sontoloyo?",
+   "file": "ElevenLabs_2026-12-31T19_41_01_Adit - Natural Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 6.79,
+   "b": 10.43,
+   "mirip": 0.977,
+   "dengar": "Alamak, mahal kali kau jual S apa berlian, son Toloyo.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "montir_ucok_04",
+   "tokoh": "montir_ucok",
+   "suara": "laki_dewasa",
+   "emosi": "annoyed",
+   "teks": "Motor si geblek itu nggak pernah ganti oli, wak!",
+   "file": "ElevenLabs_2026-12-31T19_41_01_Adit - Natural Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 11.68,
+   "b": 14.48,
+   "mirip": 0.895,
+   "dengar": "Motor si Geblok itu, gak pernah ganti ol, liwak.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "montir_ucok_05",
+   "tokoh": "montir_ucok",
+   "suara": "laki_dewasa",
+   "emosi": "laughs",
+   "teks": "Mantap kali! Nanti motormu kuservis, bayar tapi!",
+   "file": "ElevenLabs_2026-12-31T19_41_01_Adit - Natural Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 15.21,
+   "b": 19.57,
+   "mirip": 0.923,
+   "dengar": "mantap kali. Nanti motor muka service, bayar tapi.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "sopir_angkot_01",
+   "tokoh": "sopir_angkot",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Kopi satu, Cak! Penumpang gue udah pada ngomel!",
+   "file": "ElevenLabs_2026-12-31T19_38_56_Beno - Warm, Calm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 0.05,
+   "b": 2.97,
+   "mirip": 0.838,
+   "dengar": "Hopi 1 Cak, penumpang gue depan dah ngomel,",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "sopir_angkot_02",
+   "tokoh": "sopir_angkot",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Buruan, kampret! Angkot gue parkir di tengah jalan!",
+   "file": "ElevenLabs_2026-12-31T19_38_56_Beno - Warm, Calm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 3.32,
+   "b": 6.52,
+   "mirip": 1.0,
+   "dengar": "buruan, kampret, angkot gue parkir di tengah jalan.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "sopir_angkot_03",
+   "tokoh": "sopir_angkot",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Woi, klakson siapa itu?! Berisik, brengsek!",
+   "file": "ElevenLabs_2026-12-31T19_38_56_Beno - Warm, Calm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 7.09,
+   "b": 9.69,
+   "mirip": 1.0,
+   "dengar": "Woi, klakson siapa itu? Berisik brengsek.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "sopir_angkot_04",
+   "tokoh": "sopir_angkot",
+   "suara": "laki_dewasa",
+   "emosi": "frustrated",
+   "teks": "Macet lagi, macet lagi. Jalan apa parkiran, bangke!",
+   "file": "ElevenLabs_2026-12-31T19_38_56_Beno - Warm, Calm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 10.42,
+   "b": 14.44,
+   "mirip": 1.0,
+   "dengar": "Macet lagi, macet lagi, jalan apa parkiran bangke.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "sopir_angkot_05",
+   "tokoh": "sopir_angkot",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Sabar, goblok! Emang jalan punya nenek lu?!",
+   "file": "ElevenLabs_2026-12-31T19_38_56_Beno - Warm, Calm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 15.34,
+   "b": 18.28,
+   "mirip": 1.0,
+   "dengar": "Sabar goblok, emang jalan punya nenek lu.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "sopir_angkot_06",
+   "tokoh": "sopir_angkot",
+   "suara": "laki_dewasa",
+   "emosi": "happy",
+   "teks": "Mantap kopinya! Melek sampai lebaran ini!",
+   "file": "ElevenLabs_2026-12-31T19_38_56_Beno - Warm, Calm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 18.94,
+   "b": 21.63,
+   "mirip": 1.0,
+   "dengar": "Mantap kopinya, melek sampai lebaran ini.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_curhat_01",
+   "tokoh": "tukang_curhat",
+   "suara": "bapak_tua",
+   "emosi": "sighs",
+   "teks": "Permen satu, Nak. Bapak mau cerita sebentar.",
+   "file": "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3",
+   "a": 0.08,
+   "b": 3.09,
+   "mirip": 0.971,
+   "dengar": "permen satu naa, Bapak mau cerita sebentar.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_curhat_02",
+   "tokoh": "tukang_curhat",
+   "suara": "bapak_tua",
+   "emosi": "sad",
+   "teks": "Dulu Bapak ganteng. Sekarang tinggal dulu-nya.",
+   "file": "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3",
+   "a": 3.49,
+   "b": 7.74,
+   "mirip": 1.0,
+   "dengar": "Dulu Bapak ganteng, sekarang tinggal dulunya.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_curhat_03",
+   "tokoh": "tukang_curhat",
+   "suara": "bapak_tua",
+   "emosi": "laughs",
+   "teks": "Istri Bapak bilang terserah. Itu jebakan, Nak.",
+   "file": "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3",
+   "a": 7.92,
+   "b": 11.2,
+   "mirip": 0.919,
+   "dengar": "Istri Bapak bilang keraserah, itu jebakan naa.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_curhat_04",
+   "tokoh": "tukang_curhat",
+   "suara": "bapak_tua",
+   "emosi": "sad",
+   "teks": "Anak zaman sekarang songong, ditanya jawabnya emoji.",
+   "file": "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3",
+   "a": 11.46,
+   "b": 14.8,
+   "mirip": 0.977,
+   "dengar": "Anak jaman sekarang songong, ditanya jawabnya emoji.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_curhat_05",
+   "tokoh": "tukang_curhat",
+   "suara": "bapak_tua",
+   "emosi": "annoyed",
+   "teks": "Belum selesai ceritanya, semprul! Baru tahun 1987!",
+   "file": "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3",
+   "a": 15.1,
+   "b": 19.57,
+   "mirip": 0.941,
+   "dengar": "Belum selesai ceritanya, sempurna, baru tahun 1987.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_curhat_06",
+   "tokoh": "tukang_curhat",
+   "suara": "bapak_tua",
+   "emosi": "sad",
+   "teks": "Ya sudah. Bapak curhat sama galon saja.",
+   "file": "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3",
+   "a": 19.67,
+   "b": 22.32,
+   "mirip": 0.968,
+   "dengar": "Ya sudah, Bapak curhat sama galun saja.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_curhat_07",
+   "tokoh": "tukang_curhat",
+   "suara": "bapak_tua",
+   "emosi": "happy",
+   "teks": "Terima kasih, Nak. Besok kita lanjut bab dua.",
+   "file": "ElevenLabs_2026-12-31T19_35_21_Dewa - Indonesian Male Narrator_pvc_s50_v3.mp3",
+   "a": 22.64,
+   "b": 24.9,
+   "mirip": 0.943,
+   "dengar": "Terima kasih naa, besok kita lanjut Bap2.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_qris_palsu_01",
+   "tokoh": "mas_qris_palsu",
+   "suara": "laki_muda",
+   "emosi": "nervous",
+   "teks": "Udah masuk ya, Bang. Nih, buktinya. Jangan di-zoom.",
+   "file": "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3",
+   "a": 0.07,
+   "b": 3.69,
+   "mirip": 1.0,
+   "dengar": "Udah masuk ya bang, nih buktinya jangan di zoom",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_qris_palsu_02",
+   "tokoh": "mas_qris_palsu",
+   "suara": "laki_muda",
+   "emosi": "nervous",
+   "teks": "Notifnya telat kali, Bang. Lagi hujan soalnya.",
+   "file": "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3",
+   "a": 3.69,
+   "b": 7.25,
+   "mirip": 0.973,
+   "dengar": "Notifnya telat kali bang, lagi ujan soalnya",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_qris_palsu_03",
+   "tokoh": "mas_qris_palsu",
+   "suara": "laki_muda",
+   "emosi": "panicked",
+   "teks": "Anjir, ketahuan! Eh, maksudnya, sinyalnya jelek!",
+   "file": "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3",
+   "a": 7.25,
+   "b": 11.66,
+   "mirip": 0.974,
+   "dengar": "Anjir ketauan, eh maksudnya sinyalnya jelek",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_qris_palsu_04",
+   "tokoh": "mas_qris_palsu",
+   "suara": "laki_muda",
+   "emosi": "nervous",
+   "teks": "Salah gambar, Bang. Sialan, ini bukti bulan lalu.",
+   "file": "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3",
+   "a": 11.98,
+   "b": 15.66,
+   "mirip": 1.0,
+   "dengar": "Salah gambar bang, sialan ini bukti bulan lalu",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_qris_palsu_05",
+   "tokoh": "mas_qris_palsu",
+   "suara": "laki_muda",
+   "emosi": "nervous",
+   "teks": "Hehe. Bercanda, Bang. Prank. Kameranya di sana.",
+   "file": "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3",
+   "a": 16.16,
+   "b": 20.24,
+   "mirip": 0.833,
+   "dengar": "lalu Bercanda bang, preng kameranya disana",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_qris_palsu_06",
+   "tokoh": "mas_qris_palsu",
+   "suara": "laki_muda",
+   "emosi": "angry",
+   "teks": "Lu nuduh gue?! Gue viralin lu, songong!",
+   "file": "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3",
+   "a": 20.24,
+   "b": 23.19,
+   "mirip": 0.966,
+   "dengar": "Lu nudu gue, gue viralin lu, songong",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_qris_palsu_07",
+   "tokoh": "mas_qris_palsu",
+   "suara": "laki_muda",
+   "emosi": "shouting",
+   "teks": "Kabur, anjir! Kabur!",
+   "file": "ElevenLabs_2026-12-31T19_33_10_Ziko - Upbeat Indonesian Ads_pvc_s50_v3.mp3",
+   "a": 23.32,
+   "b": 25.31,
+   "mirip": 1.0,
+   "dengar": "Kabur anjir, kabur",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_01",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "whispers",
+   "teks": "Sst. Tenang. Orang ganteng nggak dicurigai.",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 0.09,
+   "b": 3.51,
+   "mirip": 0.857,
+   "dengar": "Ssss tenang, orang ganteng udah dicurigai.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_02",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "panicked",
+   "teks": "Anjir, ketahuan! Cuma lihat-lihat, Bang!",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 3.6,
+   "b": 6.5,
+   "mirip": 0.903,
+   "dengar": "Anjir ketauan, cuma liat liat bang.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_03",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "nervous",
+   "teks": "Ini mi saya bawa dari rumah, Bang. Sumpah.",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 6.67,
+   "b": 8.98,
+   "mirip": 1.0,
+   "dengar": "Ini mi saya bawa dari rumah bang sumpah.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_04",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "shouting",
+   "teks": "Mampus! Kabur, bangke, kabur!",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 9.05,
+   "b": 11.34,
+   "mirip": 0.955,
+   "dengar": "Mampus kabur bang kek kabur.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_05",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "panicked",
+   "teks": "Ampun, Bang! Simpan itu celurit, sialan!",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 11.56,
+   "b": 14.43,
+   "mirip": 1.0,
+   "dengar": "Ampun bang, simpan itu celurit sialan.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_06",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "panicked",
+   "teks": "Sandalnya gede banget, anjrit! Ampun!",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 14.43,
+   "b": 17.4,
+   "mirip": 0.967,
+   "dengar": "Sandalnya gede banget anjirit. Ampun.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_07",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "frustrated",
+   "teks": "Aduh! Asem, kenapa jalannya licin begini!",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 17.81,
+   "b": 21.25,
+   "mirip": 0.97,
+   "dengar": "Haduh, asem kenapa jelannya licin begini.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "maling_08",
+   "tokoh": "maling",
+   "suara": "laki_muda",
+   "emosi": "crying",
+   "teks": "Ampun, Cak! Saya khilaf, lapar, dan bego!",
+   "file": "ElevenLabs_2026-12-31T19_42_48_Fihsar - Warm Indonesian Narrator_pvc_s50_v3.mp3",
+   "a": 21.32,
+   "b": 25.55,
+   "mirip": 0.933,
+   "dengar": "Ampun ca, saya hilaf, lapar dan begok.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bocah_01",
+   "tokoh": "bocah",
+   "suara": "anak",
+   "emosi": "curious",
+   "teks": "Om, disuruh Bapak beli. Tapi lupa beli apa.",
+   "file": "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3",
+   "a": 0.05,
+   "b": 3.48,
+   "mirip": 1.0,
+   "dengar": "Om disuruh Bapak beli, tapi lupa beli apa,",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bocah_02",
+   "tokoh": "bocah",
+   "suara": "anak",
+   "emosi": "excited",
+   "teks": "Pokoknya bungkusnya merah! Atau biru! Atau hijau!",
+   "file": "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3",
+   "a": 3.73,
+   "b": 7.47,
+   "mirip": 1.0,
+   "dengar": "pokoknya bungkusnya merah, atau biru, atau hijau.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bocah_03",
+   "tokoh": "bocah",
+   "suara": "anak",
+   "emosi": "nervous",
+   "teks": "Rokok satu, Om. Buat Bapak. Bapak saya... kucing.",
+   "file": "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3",
+   "a": 8.16,
+   "b": 12.14,
+   "mirip": 1.0,
+   "dengar": "Prokok 1 Om buat Bapak, Bapak saya kucing.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bocah_04",
+   "tokoh": "bocah",
+   "suara": "anak",
+   "emosi": "sad",
+   "teks": "Yah, Om. Ya sudah, beli ciki saja.",
+   "file": "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3",
+   "a": 12.96,
+   "b": 15.94,
+   "mirip": 0.958,
+   "dengar": "Ya Om, ya sudah beli ciki saja.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bocah_05",
+   "tokoh": "bocah",
+   "suara": "anak",
+   "emosi": "annoyed",
+   "teks": "Om, saya duluan! Jangan diserobot, dong!",
+   "file": "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3",
+   "a": 16.36,
+   "b": 18.92,
+   "mirip": 1.0,
+   "dengar": "Om, saya duluan jangan diserobot dong,",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bocah_06",
+   "tokoh": "bocah",
+   "suara": "anak",
+   "emosi": "excited",
+   "teks": "Kembaliannya buat saya saja, Om! Jangan bilang Bapak!",
+   "file": "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3",
+   "a": 19.26,
+   "b": 22.48,
+   "mirip": 1.0,
+   "dengar": "kembaliannya buat saya saja Om, jangan bilang Bapak,",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bocah_07",
+   "tokoh": "bocah",
+   "suara": "anak",
+   "emosi": "laughs",
+   "teks": "Makasih, Om! Om kumisnya miring!",
+   "file": "ElevenLabs_2026-12-31T19_37_54_Sunny - Bubbly, Children Narrator _pvc_s50_v3.mp3",
+   "a": 22.54,
+   "b": 25.73,
+   "mirip": 1.0,
+   "dengar": "makasih Om. Om, kumisnya miring.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_01",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "happy",
+   "teks": "Monggo, silakan! Cari apa, Bos?",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 0.0,
+   "b": 3.58,
+   "mirip": 0.957,
+   "dengar": "Monggo silahkan cari apa bos?",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_02",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "yawns",
+   "teks": "Buka 24 jam, Bos. Yang tutup cuma mata saya.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 3.62,
+   "b": 9.01,
+   "mirip": 1.0,
+   "dengar": "Buka 24 jam bos, yang tutup cuma mata saya.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_03",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "calm",
+   "teks": "Sabar ya, sebentar lagi. Lagi diambilkan.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 9.09,
+   "b": 12.72,
+   "mirip": 1.0,
+   "dengar": "Sabar ya sebentar lagi, lagi diambilkan.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_04",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "annoyed",
+   "teks": "Sabar, Bos. Tangan saya dua, bukan gurita.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 12.79,
+   "b": 16.37,
+   "mirip": 1.0,
+   "dengar": "Sabar bos, tangan saya dua, bukan gurita.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_05",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Sabar napa, kampret! Lu kira gue robot?!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 16.94,
+   "b": 20.26,
+   "mirip": 0.933,
+   "dengar": "Sabar nafak kampret, lu kira gue robot.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_06",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Mau cepet? Sini, lu aja yang jaga, songong!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 20.44,
+   "b": 23.58,
+   "mirip": 0.969,
+   "dengar": "Mau cepet, sini lu aja yang jaga, sonong.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_07",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Bacot lu! Beli korek satu, ngomelnya sejam!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 24.32,
+   "b": 27.71,
+   "mirip": 0.971,
+   "dengar": "Bahacot lu, beli korek satu, ngomelnya sejam.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_08",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Pergi sana, brengsek! Utang lu juga belum lunas!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 28.08,
+   "b": 30.9,
+   "mirip": 1.0,
+   "dengar": "pergi sana brengsek utang lu juga belum lunas",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_09",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Nawarnya hebat. Dulu kuliah jurusan pasar ya?",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 31.72,
+   "b": 34.8,
+   "mirip": 1.0,
+   "dengar": "nawarnya hebat dulu kuliah jurusan pasar ya",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_10",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Boleh kurang, Bu. Barangnya juga saya kurangi.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 35.48,
+   "b": 38.76,
+   "mirip": 1.0,
+   "dengar": "boleh kurang bu barangnya juga saya kurangi",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_11",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "laughs",
+   "teks": "Duitnya lecek amat, geblek. Habis lu kunyah?",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 39.48,
+   "b": 43.47,
+   "mirip": 0.743,
+   "dengar": "duitnya lecek amat kayak black abis lukunya",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_12",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "annoyed",
+   "teks": "Buku utang udah tebal, Bos. Bisa buat bantal.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 43.94,
+   "b": 47.32,
+   "mirip": 1.0,
+   "dengar": "buku utang udah tebal bos bisa buat bantal",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_13",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Besok, besok! Besok lu itu tahun berapa, semprul?!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 48.18,
+   "b": 52.71,
+   "mirip": 0.947,
+   "dengar": "besok besok besok lu itu tahun berapa sempurl",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_14",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "suspicious",
+   "teks": "Uangnya belum masuk, Bos. Jangan main sulap.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 53.46,
+   "b": 56.22,
+   "mirip": 1.0,
+   "dengar": "uangnya belum masuk bos jangan main sulap",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_15",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "calm",
+   "teks": "Rokok nggak boleh buat anak-anak, Dik. Ciki saja.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 57.26,
+   "b": 60.66,
+   "mirip": 0.921,
+   "dengar": "Proko nggak boleh buat anak-anak deh, ciki saja.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_16",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "MALING! Balikin mi gue, bangke!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 61.44,
+   "b": 64.09,
+   "mirip": 0.958,
+   "dengar": "Maling, balikin mik gue, bangke.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_17",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Woi, jangan lari lu, kutu kupret! MALING!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 64.68,
+   "b": 68.46,
+   "mirip": 0.968,
+   "dengar": "Woy, jangan lari lu, kutukupret. Maling.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_18",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "laughs",
+   "teks": "Lari yang jauh! Sandal ini bisa pulang sendiri!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 69.13,
+   "b": 72.6,
+   "mirip": 1.0,
+   "dengar": "Lari yang jauh, sandal ini bisa pulang sendiri.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_19",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "sighs",
+   "teks": "Sialan, habis lagi. Bolak-balik gudang terus.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 73.56,
+   "b": 77.51,
+   "mirip": 0.972,
+   "dengar": "Sialan habis lagi, bolak balik kudang terus.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_20",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "shocked",
+   "teks": "Buset, mati lampu! Yang pegang rokok, taruh lagi!",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 78.44,
+   "b": 82.06,
+   "mirip": 0.868,
+   "dengar": "Buset mati lampu, yang pegang Proko, tarong lagi.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "penjual_21",
+   "tokoh": "penjual",
+   "suara": "laki_dewasa",
+   "emosi": "yawns",
+   "teks": "Untung segini doang? Capeknya yang untung.",
+   "file": "ElevenLabs_2026-12-31T19_44_13_Angga - Authentic Indonesian_pvc_s50_v3.mp3",
+   "a": 83.35,
+   "b": 86.83,
+   "mirip": 1.0,
+   "dengar": "untung segini doang, capeknya yang untung",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_01",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "annoyed",
+   "teks": "Buset, beli korek doang antrenya kayak bikin SIM!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 0.07,
+   "b": 3.18,
+   "mirip": 0.975,
+   "dengar": "Buset, beli korek doang, antrenya kaya bikin sim.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_02",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Oi tolol, lama banget dah! Beli rokok doang ini!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 3.39,
+   "b": 6.32,
+   "mirip": 0.973,
+   "dengar": "Oi, Tolol, lama banget dah beli roko doang ini.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_03",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Woi! Gue udah lumutan nungguin di sini, kampret!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 6.5,
+   "b": 9.03,
+   "mirip": 0.974,
+   "dengar": "Oi, gue udah lumutan nungguin di sini, Kampret.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_04",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Lemot amat sih lu, geblek! Siput aja nyalip!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 9.24,
+   "b": 12.08,
+   "mirip": 0.912,
+   "dengar": "Lemot amat sih lu, G Black, siput aja nyalip.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_05",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Santai aja, Cak. Istri gue baru nelpon delapan kali.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 12.38,
+   "b": 15.58,
+   "mirip": 0.951,
+   "dengar": "Santai aja, ca. Istri gue, baru nelfon 8 kali.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_06",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "frustrated",
+   "teks": "Bangke, motor gue keburu diangkut Dishub!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 15.92,
+   "b": 18.67,
+   "mirip": 1.0,
+   "dengar": "Bangke, motor gue, keburu diangkut dishub.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_07",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Cepetan napa, sompret! Kopi gue udah dingin di rumah!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 18.92,
+   "b": 21.99,
+   "mirip": 0.881,
+   "dengar": "Cepetan apa, Som? Kopi gue, udah dingin di rumah.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_08",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Gue minta rokok, goblok! Bukan rok!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 22.26,
+   "b": 24.78,
+   "mirip": 0.963,
+   "dengar": "Gue minta roko, goblok bukan rok.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_09",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Pinter banget lu. Gue minta korek, dikasih kerupuk.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 25.12,
+   "b": 28.27,
+   "mirip": 1.0,
+   "dengar": "Pinter banget lu, gue minta korek, dikasih kerupuk.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_10",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Kampret, kembaliannya permen lagi, permen lagi!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 28.59,
+   "b": 31.5,
+   "mirip": 1.0,
+   "dengar": "Kampret, kembaliannya permen lagi, permen lagi.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_11",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Kurang seribu, woi! Jangan main-main lu, brengsek!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 31.87,
+   "b": 34.36,
+   "mirip": 0.974,
+   "dengar": "Kurang seribu, oi, jangan main-main lu brengsek.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_12",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Besok gue bayar pakai permen juga ya, biar adil.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 34.73,
+   "b": 37.74,
+   "mirip": 1.0,
+   "dengar": "Besok gue bayar pakai permen juga ya, biar adil.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_13",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "frustrated",
+   "teks": "Habis?! Anjrit, terus ngapain lu buka 24 jam?!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 38.17,
+   "b": 41.64,
+   "mirip": 0.975,
+   "dengar": "Habis, anjirit, terus ngapain lu buka 24 jam?",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_14",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "annoyed",
+   "teks": "Yaelah, warung apa museum? Isinya cuma buat dilihat.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 41.99,
+   "b": 45.35,
+   "mirip": 1.0,
+   "dengar": "Ya elah, warung apa museum, isinya cuma buat dilihat.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_15",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "shocked",
+   "teks": "Buset! Ini harga rokok apa cicilan motor?!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 45.69,
+   "b": 48.55,
+   "mirip": 0.909,
+   "dengar": "Bu sepp, ini harga roko, apa cicilan motor?",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_16",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "laughs",
+   "teks": "Nah, gitu dong! Cepet juga lu kalau dimaki.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 48.9,
+   "b": 51.96,
+   "mirip": 1.0,
+   "dengar": "Nah gitu dong, cepet juga lu kalau dimaki.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_17",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Ah, tai lah! Gue ke warung sebelah aja!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 52.32,
+   "b": 54.65,
+   "mirip": 0.931,
+   "dengar": "Ah, tayalah gue ke warung sebelah aja.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "bapak_buruburu_18",
+   "tokoh": "bapak_buruburu",
+   "suara": "laki_dewasa",
+   "emosi": "shouting",
+   "teks": "Bubar aja ini warung, dasar semprul!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 55.06,
+   "b": 57.42,
+   "mirip": 0.931,
+   "dengar": "Bu bar aja ini warung, dasar sempurl.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_01",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "angry",
+   "teks": "Heh, bacot! Kemarin harganya nggak segitu!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 66.45,
+   "b": 69.16,
+   "mirip": 0.882,
+   "dengar": "Eh, bacot kemarin harganya ga segitu.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_02",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "shocked",
+   "teks": "Anjir, telur naik lagi?! Ayamnya kuliah apa gimana?",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 69.46,
+   "b": 72.78,
+   "mirip": 1.0,
+   "dengar": "Anjir, telur naik lagi, ayamnya kuliah apa gimana?",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_03",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Segini mahalnya, berasnya bisa nyanyi, Cak?",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 73.15,
+   "b": 75.69,
+   "mirip": 0.971,
+   "dengar": "Segini mahalnya, berasnya bisanya nyica.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_04",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "annoyed",
+   "teks": "Sinting ini harga! Minyak apa parfum?!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 76.15,
+   "b": 78.66,
+   "mirip": 1.0,
+   "dengar": "Sinting ini harga, minyak apa parfum?",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_05",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "shocked",
+   "teks": "Astaga, sampo sachet aja harganya belagu!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 79.15,
+   "b": 82.18,
+   "mirip": 0.912,
+   "dengar": "Astaga, sampo sased aja harganya belagu.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_06",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "playful",
+   "teks": "Kurangin dua ribu, nanti tak doain laris.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 82.46,
+   "b": 84.99,
+   "mirip": 0.939,
+   "dengar": "Kurangin 2 ribu nanti taduain laris.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_07",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "annoyed",
+   "teks": "Pelit amat! Kuburan sempit lho, Cak!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 85.3,
+   "b": 87.46,
+   "mirip": 1.0,
+   "dengar": "Pelit amat, kuburan sempit lho, cak.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_08",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Halah, bacot aja lu gede, diskonnya nggak ada!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 87.82,
+   "b": 90.8,
+   "mirip": 0.917,
+   "dengar": "Halah bacot aja lu gede, diskonnya ga ada.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_09",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "playful",
+   "teks": "Ya udah, bonus kerupuk satu. Satu aja. Dua deh.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 91.26,
+   "b": 94.65,
+   "mirip": 0.971,
+   "dengar": "Yaudah, bonus krupuk satu, satu aja, dua deh.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_10",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "angry",
+   "teks": "Dasar sontoloyo! Langganan sepuluh tahun masih dihitung!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 95.02,
+   "b": 98.46,
+   "mirip": 1.0,
+   "dengar": "Dasar son Toloyo, langganan sepuluh tahun masih dihitung.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_11",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "shouting",
+   "teks": "Woi, yang di depan! Ngobrolnya di rumah, dodol!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 98.97,
+   "b": 101.66,
+   "mirip": 0.972,
+   "dengar": "Woy, yang di depan, ngobrolnya di rumah, dodol.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_12",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "annoyed",
+   "teks": "Gorengan saya gosong nih, tanggung jawab ya!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 102.09,
+   "b": 104.53,
+   "mirip": 0.972,
+   "dengar": "Gurengan saya gosong nih, tanggung jawab ya.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_13",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "angry",
+   "teks": "Eh, songong! Antre dong, emang ini warung bapakmu?!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 105.02,
+   "b": 108.06,
+   "mirip": 0.974,
+   "dengar": "Eh, songong, antredong, emang ini warung bapamu.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_14",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "shouting",
+   "teks": "Enak aja nyelonong! Punya otak dipakai, bego!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 108.56,
+   "b": 111.48,
+   "mirip": 0.944,
+   "dengar": "Enak aja nyelonong, punya otak dipake, bego.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_15",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "frustrated",
+   "teks": "Aduh, sialan! Pecah tiga! Ini telur apa kerupuk?",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 111.99,
+   "b": 115.34,
+   "mirip": 0.973,
+   "dengar": "Aduh sialan pecah tiga ini telur apa kerupu.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_16",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "sighs",
+   "teks": "Habis lagi, habis lagi. Yang ada cuma sabar.",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 115.68,
+   "b": 119.5,
+   "mirip": 1.0,
+   "dengar": "habis lagi, habis lagi yang ada cuma sabar.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_17",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "laughs",
+   "teks": "Nah, gitu kan ganteng. Besok saya nawar lagi!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 119.86,
+   "b": 123.22,
+   "mirip": 1.0,
+   "dengar": "nah gitu kan ganteng besok saya nawar lagi.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "ibu_penawar_18",
+   "tokoh": "ibu_penawar",
+   "suara": "perempuan_dewasa",
+   "emosi": "angry",
+   "teks": "Nggak jadi! Dasar warung ngehe!",
+   "file": "ElevenLabs_2026-12-31T19_29_08_Pak Jarot - Commanding Indonesian_pvc_s50_v3.mp3",
+   "a": 123.64,
+   "b": 125.57,
+   "mirip": 0.8,
+   "dengar": "lagi. Ga jadi dasar warungehe.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_01",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "sarcastic",
+   "teks": "Mas, masih hidup kan? Dari tadi bengong.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 0.06,
+   "b": 3.64,
+   "mirip": 1.0,
+   "dengar": "Mas masih hidup kan dari tadi bengong",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_02",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "annoyed",
+   "teks": "Anjir, lama banget. Kuota gue keburu hangus!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 3.9,
+   "b": 7.84,
+   "mirip": 0.971,
+   "dengar": "Anjir lama banget kota gue keburu hangus",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_03",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "angry",
+   "teks": "Bego banget dah antreannya, nggak ada ujungnya!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 7.84,
+   "b": 11.15,
+   "mirip": 0.897,
+   "dengar": "Bego banget dan treannya gak ada ujungnya",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_04",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "annoyed",
+   "teks": "Ini pembalut, Mas. Gue minta tisu, tolol!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 11.92,
+   "b": 15.52,
+   "mirip": 0.968,
+   "dengar": "Ini pembalut mas, gue minta tisu tolo",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_05",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "angry",
+   "teks": "Apa lu lihat-lihat? Mau gue tampol, brengsek?!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 16.01,
+   "b": 19.16,
+   "mirip": 0.886,
+   "dengar": "Apa lo liat-liat, mau gue tampil brengsek",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_06",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "sarcastic",
+   "teks": "Gombal lu basi, kayak roti di pojok itu.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 19.78,
+   "b": 23.14,
+   "mirip": 0.935,
+   "dengar": "Gombalubasi kaya roti di pojok itu",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_07",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "shocked",
+   "teks": "Pulsa sepuluh ribu bayar tiga belas? Dih, ngadi-ngadi!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 23.99,
+   "b": 28.38,
+   "mirip": 1.0,
+   "dengar": "Pulsa 10 ribu bayar 13 Dih ngadi ngadi",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_08",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "frustrated",
+   "teks": "Sinyal setan! Dari tadi muter terus!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 28.88,
+   "b": 31.85,
+   "mirip": 1.0,
+   "dengar": "Sinyal setan dari tadi muter terus",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_09",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "annoyed",
+   "teks": "Udah kebayar, Mas. HP-nya dilihat, jangan saya.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 32.48,
+   "b": 36.22,
+   "mirip": 1.0,
+   "dengar": "Udah kebayar mas HPnya dilihat jangan saya",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_10",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "sighs",
+   "teks": "Yah, kopinya habis. Bangke, gue belum tidur ini.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 37.22,
+   "b": 42.0,
+   "mirip": 0.892,
+   "dengar": "Yah kopinya apis Bankek gue belum tidur ini",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_11",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "playful",
+   "teks": "Tumben cepet. Kesambet apa, Mas?",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 42.74,
+   "b": 45.29,
+   "mirip": 0.96,
+   "dengar": "Tumben cepet kesambat apa mas",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mbak_judes_12",
+   "tokoh": "mbak_judes",
+   "suara": "perempuan_muda",
+   "emosi": "annoyed",
+   "teks": "Bodo amat, gue cabut!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 45.7,
+   "b": 47.41,
+   "mirip": 0.938,
+   "dengar": "Bodoh amat gue cabut",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_01",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "panicked",
+   "teks": "Bang, sampo satu! Busanya udah masuk mata!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 60.32,
+   "b": 64.12,
+   "mirip": 1.0,
+   "dengar": "Bang, sampo satu, busanya udah masuk mata",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_02",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "panicked",
+   "teks": "Cepetan, Bang! Perih banget mata gue, sialan!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 64.12,
+   "b": 67.83,
+   "mirip": 0.943,
+   "dengar": "Cepetan bang, pri banget mata gue, sialan",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_03",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "shouting",
+   "teks": "Gue cuma pakai handuk, kampret! Dingin!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 68.52,
+   "b": 71.85,
+   "mirip": 0.935,
+   "dengar": "Gue cuma pake handuk kampret dingin",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_04",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "panicked",
+   "teks": "Anjir, handuk gue mau copot! Buruan!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 72.39,
+   "b": 75.61,
+   "mirip": 1.0,
+   "dengar": "Anjir handuk gue mau copot buruan",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_05",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "shouting",
+   "teks": "Itu kecap, bego! Gue minta sampo!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 75.81,
+   "b": 79.27,
+   "mirip": 0.96,
+   "dengar": "Itu kecap begok gue minta sampo",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_06",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "shocked",
+   "teks": "Lho, ini deterjen! Rambut gue mau disetrika?!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 79.7,
+   "b": 83.26,
+   "mirip": 0.857,
+   "dengar": "Loh ini dia terjen, rambut gue mau di strika",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_07",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "crying",
+   "teks": "Habis?! Sialan, masa gue bilas pakai teh botol?!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 83.84,
+   "b": 88.79,
+   "mirip": 0.833,
+   "dengar": "abis, sialan, masa gue bilas paketnya botol",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_08",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "laughs",
+   "teks": "Wah, hujan! Nggak jadi beli, gue bilas di sini aja!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 89.38,
+   "b": 93.71,
+   "mirip": 0.868,
+   "dengar": "wah ujan, udah jadi beli gue bilas di sini aja",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_09",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "angry",
+   "teks": "Ketawa lagi lu, kutu kupret! Gue lempar busa nih!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 94.48,
+   "b": 98.48,
+   "mirip": 0.947,
+   "dengar": "ketawa lagi loh kutukupret, gue lempar busa nih",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_10",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "relieved",
+   "teks": "Makasih, Bang. Mata gue balik ke pabrikan.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 99.28,
+   "b": 102.37,
+   "mirip": 1.0,
+   "dengar": "makasih bang, mata gue balik ke pabrikan",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "mas_keramas_11",
+   "tokoh": "mas_keramas",
+   "suara": "laki_muda",
+   "emosi": "frustrated",
+   "teks": "Ah, asem! Gue ke sungai aja sekalian!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 102.9,
+   "b": 106.3,
+   "mirip": 1.0,
+   "dengar": "ah asem, gue kesungai aja sekalian",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_01",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "playful",
+   "teks": "Catat dulu ya, Cak. Besok gajian. Insyaallah.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 118.88,
+   "b": 122.44,
+   "mirip": 0.914,
+   "dengar": "Catat dulu ya ca, besok kejian, insya Allah",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_02",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "whispers",
+   "teks": "Cak, sini. Yang kemarin jangan bilang istri gue.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 123.16,
+   "b": 127.13,
+   "mirip": 0.974,
+   "dengar": "Ca sini, yang kemarin jangan bilang istri gue",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_03",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "shocked",
+   "teks": "Utang gue segitu? Bangke, kok beranak?!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 127.82,
+   "b": 131.74,
+   "mirip": 0.867,
+   "dengar": "Utang gue segitu, bang, kaya kok beranat?",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_04",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "annoyed",
+   "teks": "Berisik lu! Utang dua puluh ribu aja kayak bank!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 132.44,
+   "b": 136.07,
+   "mirip": 0.947,
+   "dengar": "Berisik lu, utang 20 ribu aja kaya bang!",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_05",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "sarcastic",
+   "teks": "Tenang, gue nggak lari. Motor gue mogok.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 136.76,
+   "b": 139.94,
+   "mirip": 1.0,
+   "dengar": "Tenang gue nggak lari, motor gue mogok",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_06",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Jangan teriak-teriak, geblek! Tetangga dengar!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 140.42,
+   "b": 143.45,
+   "mirip": 0.947,
+   "dengar": "Jangan teriak-teriak, geblak, tetangga denger!",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_07",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "angry",
+   "teks": "Pelit! Pantesan warung lu sepi, dodol!",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 144.14,
+   "b": 147.18,
+   "mirip": 0.933,
+   "dengar": "Pelit, pantasan, warung lu sepi, dodoh!",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_08",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "sad",
+   "teks": "Tega lu, Cak. Padahal gue datang pas lu nikahan.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 148.04,
+   "b": 151.68,
+   "mirip": 0.919,
+   "dengar": "Teh, gak lucak, padahal gue dateng pas lu nikahan.",
+   "rapat": [],
+   "dobel": false
+  },
+  {
+   "id": "tukang_utang_09",
+   "tokoh": "tukang_utang",
+   "suara": "laki_dewasa",
+   "emosi": "proud",
+   "teks": "Nih, lunas! Tapi sekalian ngutang rokok lagi ya.",
+   "file": "ElevenLabs_2026-12-31T19_31_01_Alya - Soft & Expressive Indonesian_pvc_s50_v3.mp3",
+   "a": 152.22,
+   "b": 155.72,
+   "mirip": 0.921,
+   "dengar": "Nih, lunas, tapi sekalian mutang roko lagi ya.",
+   "rapat": [],
+   "dobel": false
+  }
+ ],
+ "hilang": []
+}

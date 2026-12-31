@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ambilModel, basah, permukaan, salinModel, tekstur } from '../aset';
 import { Karakter, type Gerak } from '../customers/karakter';
 import type { Suara } from '../audio/suara';
-import { CONFIG, type TipePembeli } from '../config';
+import { CONFIG, type TipePembeli, type ModelOrang } from '../config';
 
 /** Jalan di depan warung: x sejajar jalan. Lajur dekat ke kanan (+x), lajur jauh ke kiri, sesuai lalu lintas kiri. */
 const UJUNG = 34, LAJUR = [{ z: 9.65, arah: 1 }, { z: 11.8, arah: -1 }] as const;
@@ -10,7 +10,7 @@ const JARAK_AMAN = 3, SEBERANG = 14.8;
 /** Tempat motor pembeli diparkir, di trotoar sebelah teras. */
 const PARKIR = { x: 2.8, z: 7.6 };
 type JenisMobil = 'mobil' | 'angkot' | 'pikap' | 'truk' | 'motor' | 'matic' | 'bentor';
-type Orangan = TipePembeli | 'warga';
+type Orangan = ModelOrang;
 interface Rupa { roda: [number, number][]; jari: number; panjang: number; laju: [number, number]; mesin: [number, number]; klakson: number; lampu: [number, number, number]; sadel?: [number, number] }
 /** roda: [x, setengah lebar]; mesin: [volume, nada]; sadel: [x, tinggi] pengendara. */
 const RUPA: Record<JenisMobil, Rupa> = {
@@ -58,7 +58,7 @@ interface Bersama { bayang: THREE.Mesh; sorot: THREE.Mesh; pendar: THREE.Points;
 /** Kunjungan ke warung. `parkir`: motor ditinggal pengendaranya sampai belanjanya selesai. */
 interface Mampir { x: number; parkir: boolean; tiba: (p: THREE.Vector3) => void; tahap: 'datang' | 'diam' | 'pergi'; lama: number }
 
-class Kendaraan {
+export class Kendaraan {
   grup = new THREE.Group();
   aktif = false;
   lajur = 0;
@@ -134,7 +134,10 @@ class Kendaraan {
   }
   berhenti() { this.aktif = this.grup.visible = false; this.mampir = null; this.senyap(); }
   senyap() { if (this.mesin.isPlaying) this.mesin.stop(); if (this.tuter.isPlaying) this.tuter.stop(); }
+  /** Jumlah klakson sejak game dibuka; sopir angkot di warung ikut kesal mendengarnya. */
+  static klakson = 0;
   private klakson(redam: number) {
+    Kendaraan.klakson++;
     if (this.tuter.context.state !== 'running' || this.tuter.isPlaying) return;
     this.tuter.setVolume(CONFIG.jalan.volumeKlakson * redam);
     this.tuter.play();

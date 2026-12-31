@@ -1,7 +1,9 @@
 // Semua angka permainan ada di sini.
 export type IdBarang = 'rokok' | 'sampo' | 'mi' | 'minuman' | 'beras' | 'minyak' | 'kopi' | 'telur' | 'botolsampo' | 'deterjen' | 'gas' | 'galon';
-export type TipePembeli = 'buru' | 'keramas' | 'ibu';
-export type JenisSuara = 'laki_dewasa' | 'perempuan_dewasa' | 'anak' | 'bapak_tua' | 'pemain';
+export type TipePembeli = 'buru' | 'keramas' | 'ibu' | 'judes' | 'sopir' | 'ucok' | 'utang' | 'qris' | 'curhat' | 'bocah';
+/** Tubuh yang tersedia di tokoh.glb. */
+export type ModelOrang = 'buru' | 'keramas' | 'ibu' | 'warga';
+export type JenisSuara = 'laki_dewasa' | 'laki_muda' | 'perempuan_dewasa' | 'perempuan_muda' | 'anak' | 'bapak_tua' | 'pemain';
 
 export interface DataBarang {
   nama: string;
@@ -17,6 +19,11 @@ export interface DataBarang {
   isiDus: number;
   /** Sachet per renceng; isi dus lalu dihitung dalam renceng, bukan sachet. */
   renceng?: number;
+}
+
+export interface DataPembeli {
+  nama: string; kesabaran: number; suara: JenisSuara; jumlah: [number, number]; barang: IdBarang[];
+  tiga?: boolean; suka?: IdBarang; model: ModelOrang; baju?: number; skala?: number;
 }
 
 export const CONFIG = {
@@ -84,14 +91,36 @@ export const CONFIG = {
     /** Kesabaran turun lebih lambat saat belum di depan kasir. */
     pengaliAntre: 0.3,
     /** Batas sisa kesabaran untuk mulai mengomel. */
-    batasOmelan: [0.55, 0.25],
-    peluang: { buru: 0.35, keramas: 0.3, ibu: 0.35 } as Record<TipePembeli, number>,
+    batasOmelan: [0.68, 0.45, 0.22],
+    /** Sisa kesabaran saat menggerutu di antrean dan saat bergumam sendiri di depan kasir, dan lama dipandangi sebelum menegur (detik). */
+    batasAntre: 0.9,
+    batasCeloteh: 0.88,
+    dipandangDetik: 7,
+    peluang: { buru: 0.2, keramas: 0.15, ibu: 0.17, judes: 0.1, sopir: 0.08, ucok: 0.07, utang: 0.07, qris: 0.06, curhat: 0.05, bocah: 0.05 } as Record<TipePembeli, number>,
+    /** Barang kesukaan tipe tertentu dipesan sekian kali lebih sering. */
+    bobotSuka: 5,
+    /** `model` adalah tubuh yang dipakai, `baju` 0..1 menggeser warnanya, `skala` tinggi badannya. */
     tipe: {
-      buru: { nama: 'Bapak buru-buru', kesabaran: 42, suara: 'bapak_tua', jumlah: [1, 1], barang: ['rokok', 'mi', 'minuman', 'sampo', 'kopi', 'deterjen', 'telur', 'minyak', 'gas', 'galon', 'beras'] },
-      keramas: { nama: 'Mas keramas', kesabaran: 55, suara: 'laki_dewasa', jumlah: [1, 2], barang: ['mi', 'minuman', 'rokok', 'kopi', 'deterjen', 'botolsampo'] },
-      ibu: { nama: 'Ibu penawar', kesabaran: 85, suara: 'perempuan_dewasa', jumlah: [2, 3], barang: ['beras', 'rokok', 'minuman', 'mi', 'sampo', 'minyak', 'telur', 'kopi', 'deterjen', 'botolsampo', 'gas', 'galon'] },
-    } as Record<TipePembeli, { nama: string; kesabaran: number; suara: JenisSuara; jumlah: [number, number]; barang: IdBarang[] }>,
+      buru: { nama: 'Bapak buru-buru', kesabaran: 42, suara: 'laki_dewasa', jumlah: [1, 1], tiga: true, suka: 'rokok', model: 'buru', barang: ['rokok', 'mi', 'minuman', 'sampo', 'kopi', 'deterjen', 'telur', 'minyak', 'gas', 'galon', 'beras'] },
+      keramas: { nama: 'Mas keramas', kesabaran: 55, suara: 'laki_muda', jumlah: [1, 2], tiga: true, model: 'keramas', barang: ['mi', 'minuman', 'rokok', 'kopi', 'deterjen', 'botolsampo'] },
+      ibu: { nama: 'Ibu penawar', kesabaran: 85, suara: 'perempuan_dewasa', jumlah: [2, 3], tiga: true, model: 'ibu', barang: ['beras', 'rokok', 'minuman', 'mi', 'sampo', 'minyak', 'telur', 'kopi', 'deterjen', 'botolsampo', 'gas', 'galon'] },
+      judes: { nama: 'Mbak judes', kesabaran: 55, suara: 'perempuan_muda', jumlah: [1, 2], suka: 'kopi', model: 'ibu', baju: 0.62, barang: ['kopi', 'minuman', 'mi', 'deterjen'] },
+      sopir: { nama: 'Sopir angkot', kesabaran: 45, suara: 'laki_dewasa', jumlah: [1, 1], model: 'warga', baju: 0.12, barang: ['kopi'] },
+      ucok: { nama: 'Montir Ucok', kesabaran: 60, suara: 'laki_dewasa', jumlah: [1, 1], model: 'warga', baju: 0.55, barang: ['minuman'] },
+      utang: { nama: 'Tukang utang', kesabaran: 80, suara: 'laki_dewasa', jumlah: [1, 2], model: 'buru', baju: 0.4, barang: ['rokok', 'kopi', 'mi'] },
+      qris: { nama: 'Mas QRIS', kesabaran: 60, suara: 'laki_muda', jumlah: [1, 2], model: 'warga', baju: 0.8, barang: ['rokok', 'minuman', 'kopi', 'mi'] },
+      curhat: { nama: 'Tukang curhat', kesabaran: 90, suara: 'bapak_tua', jumlah: [0, 0], model: 'buru', baju: 0.75, barang: [] },
+      bocah: { nama: 'Bocah', kesabaran: 75, suara: 'anak', jumlah: [0, 0], model: 'warga', baju: 0.3, skala: 0.7, barang: [] },
+    } as Record<TipePembeli, DataPembeli>,
   },
+
+  /** Alur singkat pembeli khusus. */
+  khusus: {
+    hargaPermen: 500, modalPermen: 300, reputasiCurhat: 3, hargaCiki: 2_000, modalCiki: 1_500, reputasiBocah: 3,
+    reputasiUtang: 2, reputasiTolakUtang: -1, peluangLunas: 0.55, qrisDituduh: -0.25, reputasiQrisKetahuan: 2,
+  },
+  /** Maling mampir sekali semalam: berdiri mengintai, mengambil mi, lalu pergi kalau tidak diteriaki. */
+  maling: { datang: [110, 250] as [number, number], intaiDetik: 11, jumlahMi: 2, reputasiTangkap: 4, x: -1.9, z: 3.5 },
 
   /** Perubahan sisa kesabaran (0..1) saat menenangkan bapak buru-buru. */
   tenangkan: { baik: 0.4, biasa: 0.15, buruk: -0.15 },
@@ -99,6 +128,11 @@ export const CONFIG = {
   /** Akibat ucapan pemain (suara atau tombol 1 sampai 4). */
   jawaban: {
     sabar: 0.25,
+    /** Menyindir dan ngegas berisiko: pembeli bisa ciut, bisa juga makin panas. */
+    sindirCiut: 0.6, sindirNaik: 0.15, sindirTurun: -0.1, sindirReputasi: -1,
+    gasCiut: 0.5, gasNaik: 0.35, gasTurun: -0.25, gasReputasi: -4,
+    /** Peluang penjual menyapa duluan, dan peluang mengomentari uang lecek. */
+    peluangSapa: 0.4, peluangUang: 0.35,
     ada: 0.08,
     habis: -0.1,
     makasihReputasi: 1,
@@ -147,7 +181,7 @@ export const CONFIG = {
     kembalianKurang: -6,
   },
 
-  suara: { volumeAwal: 0.8, volumeSaatBicara: 0.2, pitch: [0.95, 1.05] },
+  suara: { volumeAwal: 0.8, volumeSaatBicara: 0.2, untungTipis: 25_000, omonganAwal: 'pedas' as 'sopan' | 'pedas' | 'kasar', pitch: [0.95, 1.05] },
 };
 
 export const SEMUA_BARANG = Object.keys(CONFIG.barang) as IdBarang[];
