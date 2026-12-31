@@ -77,6 +77,43 @@ if (mode === 'paketA') {
   await arah(1.2, 0.5, -3.2, 0.1, -3.1); await tahan(1350); await h.mouse.down(); await h.mouse.up(); await h.waitForTimeout(80); s = await S(); cek('dus sampo memberi serenceng', s.t?.jenis === 'renceng'); await foto('4-renceng-di-tangan');
   await arah(-1.8, 1.85, 1.5, -1.8, 0.6); await h.mouse.down({ button: 'right' }); await h.mouse.up({ button: 'right' }); await h.waitForTimeout(80); s = await S(); cek('renceng digantung di kait', s.sampo === 10 && s.n === 0);
   await h.mouse.down(); await h.mouse.up(); await h.waitForTimeout(80); s = await S(); cek('sachet disobek satu per satu', s.sampo === 9 && s.t?.jenis === 'barang');
+} else if (mode === 'paketC') {
+  const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; };
+  await h.getByRole('button', { name: 'Mulai', exact: true }).click(); await h.waitForTimeout(300);
+  // Arah dan jarak: satu mobil diam di tiap sisi, diukur per telinga.
+  const ukur = (x, z) => h.evaluate(async ([x, z]) => {
+    const g = __warung.game, l = g.suara.pendengar, c = l.context; __warung.manual(true); g.jalan.kendaraan.forEach((k) => k.berhenti());
+    const p = g.pemain; p.x = 0; p.z = 0.9; p.yaw = Math.PI; p.pitch = 0; g.langkah(1 / 60); g.jalan.kendaraan.forEach((k) => k.berhenti());
+    const k = g.jalan.kendaraan[0]; k.berangkat(0); k.grup.position.set(x, 0, z); if (c.state !== 'running') await c.resume(); if (!k.mesin.isPlaying) k.mesin.play(); k.mesin.setVolume(0.36); for (let i = 0; i < 12; i++) { p.kamera.updateMatrixWorld(true); g.adegan.updateMatrixWorld(true); await new Promise((r) => setTimeout(r, 30)); }
+    const s = c.createChannelSplitter(2), an = [0, 1].map((i) => { const a = c.createAnalyser(); a.fftSize = 8192; s.connect(a, i); return a; }); l.gain.connect(s); await new Promise((r) => setTimeout(r, 900));
+    const r = [0, 0]; for (let n = 0; n < 8; n++) { an.forEach((a, i) => { const b = new Float32Array(8192); a.getFloatTimeDomainData(b); r[i] += Math.sqrt(b.reduce((q, v) => q + v * v, 0) / 8192) / 8; }); await new Promise((r) => setTimeout(r, 120)); }
+    l.gain.disconnect(s); k.berhenti(); return r; }, [x, z]);
+  const kiri = await ukur(8, 9.65), kanan = await ukur(-8, 9.65), dekat = await ukur(0.1, 9.65), jauh = await ukur(0.1, 30), t = (a) => a.map((v) => v.toFixed(4)).join('/');
+  cek('mesin di kiri lebih keras di telinga kiri', kiri[0] > kiri[1] * 1.3, t(kiri)); cek('mesin di kanan lebih keras di telinga kanan', kanan[1] > kanan[0] * 1.3, t(kanan)); cek('makin jauh makin pelan', dekat[0] > jauh[0] * 2, `${t(dekat)} lalu ${t(jauh)}`);
+  // Suara pembeli melawan jalan yang penuh.
+  const lawan = await h.evaluate(async () => {
+    const g = __warung.game, l = g.suara.pendengar, c = l.context, a = c.createAnalyser(); a.fftSize = 8192; l.gain.connect(a); const b = new Float32Array(8192), rms = async (n) => { let m = 0; for (let i = 0; i < n; i++) { a.getFloatTimeDomainData(b); m += b.reduce((q, v) => q + v * v, 0) / 8192; await new Promise((r) => setTimeout(r, 100)); } return Math.sqrt(m / n); };
+    __warung.manual(true); g.jalan.kendaraan.forEach((k) => k.berhenti()); const pakai = g.jalan.kendaraan.slice(0, 7); pakai.forEach((k, i) => { k.berangkat(i % 2); k.grup.position.x = (i - 3) * 5; }); g.adegan.updateMatrixWorld(true);
+    const bicara = async (d) => { for (let i = 0; i < 60; i++) g.jalan.perbarui(0.0001, g.pemain.kamera, d, []), g.jalan.redam = d ? g.jalan.redam + (0.22 - g.jalan.redam) * 0.1 : 1; pakai.forEach((k) => k.mesin.setVolume(k.mesin.getVolume())); await new Promise((r) => setTimeout(r, 400)); };
+    await bicara(false); const penuh = await rms(12); await bicara(true); const redam = await rms(12); g.jalan.senyap(); g.jalan.kendaraan.forEach((k) => k.berhenti());
+    __warung.manual(false); for (let i = 0; i < 100 && !g.antrean.some((p) => p.sedangBicara); i++) { g.jalan.senyap(); await new Promise((r) => setTimeout(r, 200)); } g.jalan.kendaraan.forEach((k) => k.berhenti()); g.jalan.tunda = [99, 99]; const suara = await rms(12); return { penuh, redam, suara }; });
+  cek('pembeli minimal 2x lebih keras dari jalan yang penuh', lawan.suara > lawan.redam * 2, JSON.stringify(lawan));
+  // 15 menit simulasi: kendaraan tidak bertabrakan, pembeli yang diantar selalu sampai, motor selalu dijemput.
+  const r = await h.evaluate(async () => {
+    const W = __warung, g = W.game, J = g.jalan; W.manual(true); J.tunda = [0, 0]; const antar = {}, asli = J.antar.bind(J), P = { mobil: 4, angkot: 3.8, pikap: 4.1, truk: 5.6, motor: 1.9, matic: 1.9, bentor: 2.8 }; let minta = 0, turun = 0, cadangan = 0, tabrak = 0, lamaParkir = 0, gerobak = 9, tembus = 0; const muncul = new Set();
+    J.antar = (t, f) => { const h = asli(t, (p) => { turun++; f(p); }); if (h) { minta++; const j = J.pesanan.k.jenis; antar[j] = (antar[j] ?? 0) + 1; } return h; };
+    for (let i = 0; i < 27000; i++) {
+      g.waktu = 60; g.langkah(1 / 30); if (g.fase !== 'main') { g.reputasi = 60; g.fase = 'main'; } g.reputasi = 60;
+      if (i % 240 === 0 && g.depan?.sudahPesan) g.lepas(g.depan, 'puas'); if (i % 600 === 0) { g.datangLagi = 0; await new Promise((r) => setTimeout(r)); }
+      cadangan += g.diJalan.filter((d) => d.t > 25).length; const a = J.kendaraan.filter((k) => k.aktif); a.forEach((k) => muncul.add(k.jenis));
+      for (const k of a) for (const o of a) if (k !== o && k.lajur === o.lajur && !k.mampir?.parkir && !o.mampir?.parkir && k.grup.position.x > o.grup.position.x && k.grup.position.x - o.grup.position.x < (P[k.jenis] + P[o.jenis]) / 2) tabrak++;
+      for (const o of J.orang) if (o.cara === 'lewat' && o.posisi.z < 8) for (const p of [...g.antrean, ...g.pulang]) if (Math.hypot(o.posisi.x - p.posisi.x, o.posisi.z - p.posisi.z) < 0.3) tembus++;
+      const m = a.find((k) => k.mampir?.parkir); if (m) { const b = J.bakso.posisi; gerobak = Math.min(gerobak, Math.hypot(m.grup.position.x - b.x - 1.2, m.grup.position.z - b.z)); }
+      lamaParkir = m && m.parkir ? lamaParkir + 1 / 30 : 0; if (lamaParkir > 150) throw Error('motor tidak dijemput');
+    }
+    return { minta, turun, antar, cadangan, tabrak, tembusFrame: tembus, gerobak: +gerobak.toFixed(2), jenis: [...muncul], antrean: g.antrean.length };
+  });
+  cek('pembeli datang naik kendaraan', r.turun >= 10 && r.minta - r.turun <= 1, JSON.stringify(r)); cek('ketujuh jenis kendaraan lewat', r.jenis.length === 7); cek('tidak ada kendaraan bertumpuk', r.tabrak === 0); cek('motor tidak menembus gerobak bakso', r.gerobak > 0.9);
 } else if (mode === 'ramai') {
   // FPS terberat: antrean penuh, dua warga berlari, menghadap teras.
   await h.evaluate(() => { const W = __warung, g = W.game; g.kunciMouse = () => {}; g.mulai(); W.manual(true); for (let i = 0; i < 9000 && g.antrean.length < 4; i++) { g.antrean.forEach((p) => (p.kesabaran = 1)); g.waktu = Math.min(g.waktu, 78); g.langkah(1 / 30); } g.jawab('maling'); W.manual(false); g.pemain.x = -0.4; g.pemain.z = 0.2; });
@@ -109,7 +146,7 @@ if (mode === 'paketA') {
       const v = g.dunia.pusatDus[id], zd = Math.max(v.z, -3.95); await ke('g', 0, zd); await bidik({ x: v.x, y: 0.3, z: v.z }, 'dus');
       if (!g.stok.dus[id].at(-1).buka) { g.tekanE(); await langkah(1.3); g.lepasE(); if (main() && !g.stok.dus[id].at(-1)?.buka) catatan.push('dus gagal dibuka ' + id); }
       g.aksi(); await ke(...berdiri[id]); await bidik(g.dunia.pusat[id], 'rak'); g.klik('kiri'); await langkah(0.4 + 0.17 * 12); g.lepasKlik(); hitung.isiUlang++;
-      if (g.tangan.dus?.isi === 0) await lipat(); else if (g.tangan.dus) { g.kembalikan(); if (g.tangan.dus) catatan.push('dus gagal dikembalikan'); }
+      if (g.tangan.dus?.isi === 0) await lipat(); else if (g.tangan.dus) { g.kembalikan(); if (main() && g.tangan.dus) catatan.push('dus gagal dikembalikan ' + JSON.stringify([g.tangan.isi, g.ui.terbuka, g.waktu])); }
     };
     const jualKardus = async () => {
       for (const l of g.dunia.lepas.filter((l) => l.isi.jenis === 'kardus')) { const q = l.model.position, k = q.z < -2.05 ? 'g' : q.z > 2.1 ? 't' : 'w'; await ke(k, Math.max(-1.6, Math.min(1.6, q.x)), k === 'w' ? Math.max(-0.7, Math.min(0.7, q.z + 0.6)) : q.z); await bidik(q, 'lepas'); g.aksi(true); }

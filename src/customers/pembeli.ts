@@ -15,6 +15,9 @@ export class Pembeli extends Tokoh {
   dilayani = false;
   sejakSelesai = 0;
   omelan = 0;
+  /** Motor yang menunggunya di tepi jalan. */
+  motor: { x: number; z: number } | null = null;
+  jemput: (() => void) | null = null;
   tawar: Tawar | null = null;
   /** Harga akhir dan uang yang disodorkan; terisi saat siap membayar. */
   harga: number | null = null;
@@ -43,6 +46,7 @@ export class Pembeli extends Tokoh {
   pergi(r: Acak) {
     this.pulang = true;
     const sisi = r() < 0.5 ? -1 : 1;
+    if (this.motor) { this.tujuan = [new THREE.Vector3(1.3, 0, this.posisi.z + 0.5), new THREE.Vector3(1.5, 0, UJUNG_TERAS + 0.6), new THREE.Vector3(this.motor.x - 0.2, 0, this.motor.z - 0.6)]; return; }
     this.tujuan = [new THREE.Vector3(sisi * 1.3, 0, this.posisi.z + 0.5), new THREE.Vector3(sisi * 1.5, 0, UJUNG_TERAS + 1), new THREE.Vector3(sisi * (LEBAR_TERAS + 6), 0, 6.85)];
   }
   override perbarui(dt: number) {

@@ -111,6 +111,18 @@ export const CONFIG = {
     jarakDengar: 7,
   },
 
+  jalan: {
+    /** Peluang pembeli datang naik kendaraan, dan batas menunggunya sebelum ia muncul berjalan kaki (detik). */
+    peluangMampir: 0.45,
+    batasTunggu: 25,
+    maksKendaraan: 7,
+    jedaKendaraan: [1.4, 5] as [number, number],
+    /** Suara jalan dikalikan ini selama ada yang bicara, supaya pesanan tetap terdengar. */
+    redamSaatBicara: 0.22,
+    volumeKlakson: 0.5,
+    seringKlakson: 0.35,
+  },
+
   tawar: {
     maksPutaran: 3,
     tawaranAwal: [0.8, 0.88],

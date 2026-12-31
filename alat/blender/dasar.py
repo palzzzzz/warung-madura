@@ -69,7 +69,7 @@ class Bentuk:
             n = np.array(q.normal); k = int(np.argmax(abs(n))); nm = 'xyz'[k] + ('+' if n[k] > 0 else '-'); r = (sisi or {}).get(nm, reg); w = []
             for l in q.loops:
                 x, y, z = l.vert.co; X = [x, y, z]
-                if mat not in ('atlas', 'dus', 'sachet'):
+                if mat not in ('atlas', 'dus', 'sachet', 'nyala', 'lampu', 'lampu_merah'):
                     st = ((z, y), (x, z), (x, y))[k]; i, j = ((2, 1), (0, 2), (0, 1))[k]
                     w.append((st[1] / skala, st[0] / skala) if L[j] > L[i] else (st[0] / skala, st[1] / skala)); continue   # serat mengikuti sisi panjang
                 g = [(X[i] - e[2 * i]) / (e[2 * i + 1] - e[2 * i]) for i in range(3)]
@@ -77,14 +77,52 @@ class Bentuk:
                 w.append(petakan(r, min(1, max(0, U)), min(1, max(0, V))))
             f.append([l.vert.index for l in q.loops]); uv.append(w)
         b.free(); return s.tambah(v, f, uv, mat, False)
-    def jadi(s, nama):
+    def jadi(s, nama, cahaya=None):
+        """cahaya(titik, normal) -> terang 0..1 per kanal; disimpan sebagai warna titik supaya game tidak menghitung lampu."""
         me = bpy.data.meshes.new(nama); me.from_pydata(ke_blender(np.array(s.v)).tolist(), [], s.f)
         daftar = sorted(set(s.m)); [me.materials.append(bahan(m)) for m in daftar]
         me.polygons.foreach_set('material_index', [daftar.index(m) for m in s.m]); me.polygons.foreach_set('use_smooth', s.h)
         l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', [c for w in s.uv for p in w for c in p])
+        if cahaya:
+            P = np.array(s.v); w = []
+            for q in s.f: n = np.cross(P[q[1]] - P[q[0]], P[q[2]] - P[q[1]]); n = n / (np.linalg.norm(n) + 1e-9); w += [(*np.clip(cahaya(P[i], n), 0, 1), 1) for i in q]
+            c = me.color_attributes.new('Color', 'BYTE_COLOR', 'CORNER'); c.data.foreach_set('color_srgb', np.array(w).ravel()); me.color_attributes.active_color = c
         b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_degenerate(b, dist=1e-6, edges=b.edges[:]); b.to_mesh(me); b.free()
         o = bpy.data.objects.new(nama, me); bpy.context.scene.collection.objects.link(o); return o
-def ekspor(nama, **k):
+def padatkan(f):
+    """Menyimpan posisi dan UV 16-bit, normal dan warna 8-bit (KHR_mesh_quantization, didukung langsung oleh three.js)."""
+    import struct
+    d = f.read_bytes(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); biner = d[28 + n:]; T = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}; K = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
+    def ambil(i):
+        a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; assert 'byteStride' not in v
+        return np.frombuffer(biner, T[a['componentType']], a['count'] * K[a['type']], v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(a['count'], -1)
+    keluar, acc, view = bytearray(), [], []
+    def simpan(x, ct, tipe, tujuan, langkah=None, **e):
+        while len(keluar) % 4: keluar.append(0)
+        b = x.tobytes(); v = {'buffer': 0, 'byteOffset': len(keluar), 'byteLength': len(b), 'target': tujuan}
+        if langkah: v['byteStride'] = langkah
+        view.append(v); keluar.extend(b); acc.append({'bufferView': len(view) - 1, 'componentType': ct, 'count': len(x), 'type': tipe, **e}); return len(acc) - 1
+    def empat(x, dt): return np.concatenate([x, np.zeros((len(x), 4 - x.shape[1]))], 1).round().astype(dt)
+    for node in J['nodes']:
+        if 'mesh' not in node: continue
+        P = J['meshes'][node['mesh']]['primitives']; besar = max(float(abs(ambil(p['attributes']['POSITION'])).max()) for p in P); node['scale'] = [c * besar for c in node.get('scale', [1, 1, 1])]
+        for p in P:
+            A = p['attributes']; q = empat(ambil(A['POSITION']) / besar * 32767, '<i2'); baru = {'POSITION': simpan(q, 5122, 'VEC3', 34962, 8, normalized=True, min=q[:, :3].min(0).tolist(), max=q[:, :3].max(0).tolist())}
+            if 'NORMAL' in A: baru['NORMAL'] = simpan(empat(ambil(A['NORMAL']) * 127, 'i1'), 5120, 'VEC3', 34962, 4, normalized=True)
+            if 'TEXCOORD_0' in A:
+                u = ambil(A['TEXCOORD_0'])
+                baru['TEXCOORD_0'] = simpan((u * 65535).round().astype('<u2'), 5123, 'VEC2', 34962, 4, normalized=True) if u.min() >= 0 and u.max() <= 1 else simpan(u, 5126, 'VEC2', 34962)
+            if 'COLOR_0' in A:
+                a = J['accessors'][A['COLOR_0']]; w = ambil(A['COLOR_0']).astype(float) / {5121: 255, 5123: 65535, 5126: 1}[a['componentType']]; w = np.concatenate([w[:, :3], np.ones((len(w), 1))], 1)
+                baru['COLOR_0'] = simpan((w * 255).round().astype('u1'), 5121, 'VEC4', 34962, 4, normalized=True)
+            i = ambil(p['indices']); p['indices'] = simpan(i.astype('<u2') if i.max() < 65535 else i, 5123 if i.max() < 65535 else 5125, 'SCALAR', 34963); p['attributes'] = baru
+    while len(keluar) % 4: keluar.append(0)
+    J['accessors'], J['bufferViews'], J['buffers'] = acc, view, [{'byteLength': len(keluar)}]
+    for k in ('extensionsUsed', 'extensionsRequired'): J[k] = sorted({*J.get(k, []), 'KHR_mesh_quantization'})
+    j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
+    f.write_bytes(struct.pack('<4sIIII', b'glTF', 2, 28 + len(j) + len(keluar), len(j), 0x4E4F534A) + j + struct.pack('<II', len(keluar), 0x004E4942) + bytes(keluar))
+def ekspor(nama, padat=False, **k):
     f = AKAR / 'public' / 'aset' / nama
     bpy.ops.export_scene.gltf(filepath=str(f), export_format='GLB', export_yup=True, export_image_format='NONE', **k)
+    if padat: padatkan(f)
     print(nama, f.stat().st_size // 1024, 'kB')

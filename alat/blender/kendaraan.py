@@ -51,7 +51,7 @@ prisma(b, [(.05, .4), (.12, .46), (.42, .98), (.52, .94), (.34, .5), (.2, .36)],
 b.tabung((.4, 1.06, -.32), (.4, 1.06, .32), .016, 'w_hitam', 8); [b.tabung((.4, 1.06, s * .22), (.4, 1.06, s * .34), .024, 'w_hitam', 8) for s in (-1, 1)]; [b.tabung((.42, 1.08, s * .24), (.36, 1.24, s * .3), .006, 'w_krom', 6) for s in (-1, 1)]; [b.bola((.35, 1.27, s * .31), (.015, .04, .055), 'w_hitam', 8, 6) for s in (-1, 1)]
 for s in (-1, 1): b.tabung((.48, .9, s * .075), (.66, .28, s * .075), .018, 'w_krom', 8); b.tabung((-.2, .4, s * .1), (-.6, .28, s * .1), .02, 'w_hitam', 8); b.tabung((-.6, .3, s * .12), (-.5, .7, s * .12), .018, 'w_krom', 8); b.tabung((.02, .3, s * .1), (.02, .3, s * .26), .015, 'w_hitam', 6)
 b.kotak(-.25, .1, .26, .44, -.1, .1, 'w_logam', .03); b.tabung((-.1, .26, .16), (-.82, .34, .17), .035, 'w_krom', 10); prisma(b, [(.42, .56), (.6, .63), (.86, .5), (.84, .47), (.6, .59), (.44, .53)], -.06, .06, bulat=.01, **C); prisma(b, [(-.62, .56), (-.9, .55), (-1.0, .4), (-.97, .4), (-.88, .52)], -.06, .06, 'w_hitam', .01)
-b.bola((.615, .96, 0), (.04, .06, .08), 'w_kuning', 10, 6, mat='lampu'); b.bola((-.81, .73, 0), (.025, .035, .07), 'w_merah', 10, 6, mat='lampu_merah'); b.jadi('motor')
+b.bola((.615, .96, 0), (.04, .06, .08), 'w_kuning', 10, 6, mat='lampu'); b.bola((-.81, .73, 0), (.025, .035, .07), 'w_merah', 10, 6, mat='lampu_merah'); b.kotak(-.99, -.982, .42, .49, -.09, .09, 'plat4', 0, sisi={'x-': 'plat4'}); b.jadi('motor')
 
 def roda(r, t, nama, jari):
     b = Bentuk(); n = 20                                         # sumbu roda = z
@@ -82,12 +82,38 @@ b = Bentuk(); b.putar([(.11, 0), (.11, .08), (.06, .2), (.045, 4.4), (0, 4.4)], 
 b = Bentuk(); b.kotak(-.8, .8, .4, .45, -.17, .17, bulat=.012, **K); [b.kotak(x - .03, x + .03, 0, .4, z - .03, z + .03, bulat=.005, **K) for x in (-.7, .7) for z in (-.12, .12)]; b.jadi('bangku')
 b = Bentuk(); b.kotak(-.5, .5, .68, .72, -.3, .3, bulat=.01, **K); [b.kotak(x - .025, x + .025, 0, .68, z - .025, z + .025, bulat=.005, **K) for x in (-.42, .42) for z in (-.24, .24)]; [b.putar([(0, 0), (.035, 0), (.04, .1), (0, .09)], 'w_putih', 10, (x, .72, z)) for x, z in ((-.25, .1), (.2, -.08))]; b.jadi('meja_warkop')
 b = Bentuk(); b.putar([(0, 0), (.16, 0), (.21, .3), (.225, .32), (0, .3)], 'w_oranye', 14); r = np.random.default_rng(9); [b.bola((r.uniform(-.2, .2), r.uniform(.45, .85), r.uniform(-.2, .2)), r.uniform(.12, .19), 'w_hijau', 9, 6) for _ in range(9)]; b.jadi('pot')
-b = Bentuk()                                                     # kanopi lima ruko, lebar 21 m
-for i, w in enumerate(('w_oranye', 'w_hijau', 'w_merah', 'w_biru_tua', None)):
-    if not w: continue
-    x = -10.5 + i * 4.2
-    for bal in (False, True): b.kisi(14, 1, lambda u, v: (x + .12 + u * 3.96, 2.62 + v * .42 + .02 * math.sin(u * 44), -1.15 + v * 1.12), w, balik=bal)
-    for u in (.2, 4.0): b.tabung((x + u, 0, -1.1), (x + u, 2.64, -1.1), .03, 'w_logam', 8)
-b.jadi('kanopi')
+def plat(b, xd, xb, y, reg, l=.14, t=.045):
+    b.kotak(xd - .004, xd + .004, y - t, y + t, -l, l, reg, 0, sisi={'x+': reg}); b.kotak(xb - .004, xb + .004, y - t, y + t, -l, l, reg, 0, sisi={'x-': reg})
+b = Bentuk()                                                     # truk barang, bak terbuka berterpal
+prisma(b, [(1.0, .5), (1.0, 2.05), (1.15, 2.2), (2.15, 2.2), (2.4, 2.05), (2.62, 1.3), (2.7, 1.1), (2.7, .5)], -.92, .92, bulat=.06, atas=.94, **C)
+kaca_samping(b, [[(1.35, 1.32), (1.35, 1.95), (2.2, 1.95), (2.46, 1.32)]], .905); prisma(b, [(2.36, 1.98), (2.61, 1.32), (2.64, 1.34), (2.39, 2.0)], -.76, .76, 'w_es', 0)
+b.kotak(-2.75, .95, .62, .78, -.9, .9, 'w_hitam', .015); b.kotak(-2.6, .9, .45, .62, -.35, .35, 'w_logam', .015)
+for s in (-1, 1):
+    b.kotak(-2.75, .9, .78, 1.3, s * .9 - .025, s * .9 + .025, 'w_coklat', .01); [b.kotak(x, x + .07, .72, 1.34, s * .92 - .03, s * .92 + .03, 'w_kuning', .008) for x in (-2.72, -1.55, -.35, .8)]; b.kotak(-.7, .75, .42, .5, s * .86 - .015, s * .86 + .015, 'w_logam', .005)
+b.kotak(-2.78, -2.73, .78, 1.3, -.92, .92, 'w_coklat', .01); b.kotak(.88, .93, .78, 1.5, -.92, .92, 'w_coklat', .01)
+for bal in (False, True): b.kisi(16, 8, lambda u, v: (-2.7 + 3.55 * u, 1.24 + .72 * math.sin(math.pi * v) ** .45 + .025 * math.sin(u * 28) * math.sin(math.pi * v), .89 * math.cos(math.pi * v)), 'w_biru', balik=bal)
+for x, bal in ((-2.7, True), (.85, False)): b.kisi(8, 1, lambda u, v: (x, 1.24 + v * .72 * math.sin(math.pi * u) ** .45, .89 * math.cos(math.pi * u)), 'w_biru_tua', balik=bal); b.kisi(8, 1, lambda u, v: (x, 1.24 + v * .72 * math.sin(math.pi * u) ** .45, .89 * math.cos(math.pi * u)), 'w_biru_tua', balik=not bal)
+prisma(b, [(2.64, .45), (2.64, .66), (2.82, .64), (2.82, .45)], -.92, .92, 'w_hitam', .03); b.kotak(2.69, 2.72, .82, 1.02, -.5, .5, 'w_hitam', .01); plat(b, 2.83, -2.79, .55, 'plat2', .2, .06); lampu(b, 2.68, -2.77, .9, .72, .08)
+for s in (-1, 1): b.kotak(2.45, 2.55, 1.45, 1.8, s * 1.02 - .05, s * 1.02 + .05, 'w_hitam', .02)
+lubang_roda(b, (-1.7, 1.85), .38, .9); b.jadi('truk')
+
+b = Bentuk()                                                     # matic: dek rata, bodi gemuk
+prisma(b, [(-.78, .62), (-.86, .8), (-.6, .9), (-.05, .78), (.0, .42), (-.25, .3), (-.6, .42)], -.15, .15, bulat=.05, **C); prisma(b, [(-.76, .86), (-.7, .95), (-.35, .93), (.02, .86), (.0, .78)], -.14, .14, 'w_hitam', .035)
+b.kotak(-.08, .36, .28, .35, -.17, .17, 'w_hitam', .02); prisma(b, [(.3, .28), (.36, .34), (.42, .98), (.54, .98), (.58, .7), (.46, .28)], -.2, .2, bulat=.045, **C); prisma(b, [(.36, .95), (.34, 1.1), (.46, 1.14), (.6, 1.0), (.56, .92)], -.13, .13, bulat=.035, **C)
+b.tabung((.4, 1.1, -.31), (.4, 1.1, .31), .016, 'w_hitam', 8); [b.tabung((.4, 1.1, s * .21), (.4, 1.1, s * .33), .024, 'w_hitam', 8) for s in (-1, 1)]; [b.tabung((.42, 1.12, s * .23), (.36, 1.28, s * .29), .006, 'w_krom', 6) for s in (-1, 1)]; [b.bola((.35, 1.3, s * .3), (.015, .04, .055), 'w_hitam', 8, 6) for s in (-1, 1)]
+for s in (-1, 1): b.tabung((.52, .8, s * .07), (.66, .28, s * .07), .018, 'w_krom', 8)
+b.kotak(-.62, -.2, .2, .4, -.13, -.05, 'w_logam', .03); b.tabung((-.25, .27, .14), (-.82, .36, .15), .04, 'w_hitam', 10); prisma(b, [(.42, .54), (.6, .62), (.86, .5), (.84, .47), (.6, .58), (.44, .51)], -.07, .07, bulat=.01, **C); prisma(b, [(-.62, .56), (-.9, .55), (-1.0, .4), (-.97, .4), (-.88, .52)], -.07, .07, 'w_hitam', .01)
+b.bola((.59, .98, 0), (.035, .045, .11), 'w_kuning', 10, 6, mat='lampu'); b.bola((-.85, .78, 0), (.025, .035, .09), 'w_merah', 10, 6, mat='lampu_merah'); plat(b, .645, -.99, .47, 'plat3', .1, .035); b.jadi('matic')
+
+b = Bentuk()                                                     # becak motor: kabin penumpang di depan, pengendara di belakang
+prisma(b, [(.05, .42), (.05, .78), (1.0, .72), (1.25, .5), (1.2, .4)], -.52, .52, bulat=.04, **C); prisma(b, [(.02, .7), (-.08, 1.32), (.02, 1.34), (.14, .74)], -.5, .5, bulat=.03, **C); b.kotak(.12, .55, .72, .84, -.46, .46, 'w_merah', .035); prisma(b, [(.0, .84), (-.06, 1.28), (.02, 1.29), (.12, .84)], -.45, .45, 'w_merah', .02)
+for s in (-1, 1):
+    prisma(b, [(.02, .74), (.02, .98), (.6, .9), (.9, .72)], s * .5 - .02, s * .5 + .02, bulat=.012, **C); b.tabung((-.05, 1.3, s * .48), (.0, 1.86, s * .48), .018, 'w_krom', 8); b.tabung((.82, .74, s * .48), (.86, 1.8, s * .48), .018, 'w_krom', 8); prisma(b, [(.42, .62), (.6, .72), (.95, .72), (1.1, .56), (1.02, .56), (.9, .66), (.62, .66), (.5, .58)], s * .6 - .07, s * .6 + .07, bulat=.012, **C)
+for bal in (False, True): b.kisi(8, 6, lambda u, v: (-.12 + 1.12 * u, 1.84 - .06 * u + .1 * math.sin(math.pi * v), -.55 + 1.1 * v), 'w_kuning', balik=bal)
+for i in range(7): b.bola((1.0, 1.76, -.48 + i * .16), (.012, .035, .035), 'w_hijau' if i % 2 else 'w_merah', 6, 4)
+b.tabung((.1, .42, 0), (-1.2, .42, 0), .035, 'w_hitam', 8); prisma(b, [(-1.25, .56), (-1.4, .76), (-1.2, .84), (-.62, .78), (-.55, .6), (-.7, .42), (-1.0, .42)], -.12, .12, bulat=.03, **C); prisma(b, [(-1.32, .8), (-1.28, .88), (-.6, .84), (-.56, .77)], -.13, .13, 'w_hitam', .03)
+b.tabung((-.08, 1.12, -.34), (-.08, 1.12, .34), .018, 'w_hitam', 8); [b.tabung((-.08, 1.12, s * .22), (-.02, .9, s * .22), .014, 'w_krom', 6) for s in (-1, 1)]; b.kotak(-.95, -.6, .28, .46, -.1, .1, 'w_logam', .03); b.tabung((-.7, .3, .14), (-1.45, .36, .15), .035, 'w_krom', 10)
+for s in (-1, 1): b.tabung((-1.2, .3, s * .1), (-.7, .44, s * .1), .02, 'w_hitam', 8); b.bola((1.2, .6, s * .36), (.03, .05, .055), 'w_kuning', 10, 6, mat='lampu')
+b.bola((-1.42, .74, 0), (.025, .035, .08), 'w_merah', 10, 6, mat='lampu_merah'); plat(b, 1.24, -1.42, .5, 'plat4', .13, .042); b.jadi('bentor')
 for o in bpy.data.objects: print(f"{o.name}: {sum(len(p.vertices) - 2 for p in o.data.polygons)}", end='  ')
-print(); ekspor('jalan.glb')
+print(); ekspor('jalan.glb', padat=True)

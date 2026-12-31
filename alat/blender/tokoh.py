@@ -220,8 +220,12 @@ def garuk(t): k = .09 * sn(t * 3); rakit(SANTAI, ((.9, .34, .2), (-.42 + k * .5,
 def bayar(t): k = .5 - .5 * math.cos(2 * math.pi * t); k = min(1, k * 1.7); rakit(SANTAI, ((.3, -.95 + .5 * k, .02 + .78 * k), (.12 - .05 * k, -.96 + 1.0 * k, .25 + .7 * k), None, -95 * k), gr=22, badan=(5 * k, 0, 0), kepala=(4 * k, 0, 0))
 def duduk(t): L = ((.22, -.72, .62), (-.02, -.12 + .02 * sn(t), 1)); rakit(L, L, (80, 78), (80, 78), 45, 45, (6 + sn(t), 0, 0), (-4, 5 * sn(t, .2), 0))
 def dorong(t): s = sn(t); L = ((.12, -.72, .6), (.0, -.05, 1)); rakit(L, L, (24 * s, 8 + 32 * max(0, sn(t, .28))), (-24 * s, 8 + 32 * max(0, sn(t, .78))), 60, 60, (10, 0, 0), (-7, 0, 0), (0, -.02 + .014 * abs(sn(t, .25)), 0))
+def jongkok(t):
+    """Montir: jongkok sambil memutar kunci di depannya."""
+    k = .16 * sn(t * 2); rakit(((.2, -.75, .62), (-.12, -.42 + .3 * k, .9)), ((.16, -.7, .7), (-.2 + k, -.3 - k, .93)), (98, 138), (92, 136), 50, 64, (24 + 2 * sn(t), 0, 0), (-10, 6 * sn(t), 0), (0, -.36, -.06))
+def melayani(t): k = .5 - .5 * math.cos(2 * math.pi * t); rakit(((.25, -.85, .45), (-.15, -.1 + .2 * k, 1)), ((.25, -.85, .45), (-.3 + .5 * k, -.05, 1)), gl=40, gr=40, badan=(4, 8 * sn(t), 0), kepala=(6, 4 * sn(t), 0))
 rig.animation_data_create(); LEWAT = {'mulut', 'mata', 'alis_L', 'alis_R'}
-for nama, fn, dtk, n in (('berdiri', berdiri, 2.6, 8), ('jalan', jalan, .82, 12), ('lari', lari, .52, 12), ('menunjuk', menunjuk, 1.4, 12), ('marah', marah, .9, 16), ('garuk', garuk, 1.5, 24), ('bayar', bayar, 1.8, 16), ('duduk', duduk, 3.0, 8), ('dorong', dorong, .9, 12)):
+for nama, fn, dtk, n in (('berdiri', berdiri, 2.6, 8), ('jalan', jalan, .82, 12), ('lari', lari, .52, 12), ('menunjuk', menunjuk, 1.4, 12), ('marah', marah, .9, 16), ('garuk', garuk, 1.5, 24), ('bayar', bayar, 1.8, 16), ('duduk', duduk, 3.0, 8), ('dorong', dorong, .9, 12), ('jongkok', jongkok, 2.2, 16), ('melayani', melayani, 2.8, 10)):
     act = bpy.data.actions.new(nama); act.use_fake_user = True; rig.animation_data.action = act
     for i in range(n + 1):
         fn(i / n); f = i / n * dtk * 24

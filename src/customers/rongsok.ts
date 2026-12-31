@@ -30,11 +30,11 @@ export class Rongsok extends Tokoh {
 
   override perbarui(dt: number) {
     super.perbarui(dt);
-    if (this.mendorong) this.gerobak.position.set(this.posisi.x + 1.28, -0.05, JALUR);
+    if (this.mendorong) this.gerobak.position.set(this.posisi.x + (this.pulang ? -1.28 : 1.28), -0.05, JALUR);
     if (this.tahap === 'tunggu' && (this.sisa -= dt) < 0) { this.tahap = 'keGerobak'; this.ucap(['warga_rongsok_3']); this.tujuan = [new THREE.Vector3(BERHENTI, 0, JALUR)]; }
     if (this.berjalan) return;
     if (this.tahap === 'datang') { this.tahap = 'keTeras'; this.mendorong = false; this.tujuan = [new THREE.Vector3(-2.9, 0, 5.2)]; }
     else if (this.tahap === 'keTeras') { this.tahap = 'tunggu'; this.ucap(['warga_rongsok_1']); }
-    else if (this.tahap === 'keGerobak') { this.tahap = 'pergi'; this.mendorong = true; this.pulang = true; this.tujuan = [new THREE.Vector3(26, 0, JALUR)]; }
+    else if (this.tahap === 'keGerobak') { this.tahap = 'pergi'; this.mendorong = true; this.pulang = true; this.tujuan = [new THREE.Vector3(-26, 0, JALUR)]; this.gerobak.rotation.y = Math.PI; }
   }
 }

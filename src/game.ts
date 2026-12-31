@@ -39,6 +39,8 @@ export class Game {
   get meja(): IdBarang[] { return this.dunia.diMeja.flatMap((l) => (l.isi.jenis === 'barang' ? [l.isi.id] : [])); }
   private jedaWarga = 0;
   laris: IdBarang[] = [];
+  /** Pembeli yang masih di kendaraan. */
+  diJalan: { p: Pembeli; t: number }[] = [];
   rongsok: Rongsok | null = null;
   private rongsokKe = 0;
   /** Dus yang sedang disayat atau dilipat dengan menahan E. */
@@ -81,6 +83,8 @@ export class Game {
 
   private siapkan() {
     for (const p of [...this.antrean, ...this.pulang, ...this.warga]) this.buang(p);
+    for (const d of this.diJalan) d.p.buang();
+    this.diJalan = []; this.jalan.reset();
     this.buangRongsok(); this.rongsokKe = 0; this.kerja = null; this.tombolKlik = null;
     this.laris = pilihLaris(SEMUA_BARANG, this.acak);
     this.antrean = []; this.pulang = []; this.warga = []; this.jedaWarga = 0;
@@ -130,7 +134,8 @@ export class Game {
     this.perbaruiPembeli(dt);
     this.perbaruiWarga(dt);
     this.perbaruiRongsok(dt);
-    this.jalan.perbarui(dt);
+    const orang = [...this.antrean, ...this.pulang, ...this.warga, ...(this.rongsok ? [this.rongsok] : [])];
+    this.jalan.perbarui(dt, this.pemain.kamera, orang.some((p) => p.sedangBicara), [...orang.map((p) => p.posisi), ...(this.rongsok ? [this.rongsok.gerobak.position] : [])]);
     this.dunia.ayun(dt);
     this.bidik();
     this.tahanTombol(dt);
@@ -142,15 +147,31 @@ export class Game {
 
   private datang(dt: number) {
     const m = CONFIG.malam;
+    for (const d of [...this.diJalan]) if ((d.t += dt) > CONFIG.jalan.batasTunggu) this.turun(d.p);
     if (this.waktu > m.durasiDetik - m.stopDatangDetik) return;
     this.datangLagi -= dt;
     if (this.datangLagi > 0) return;
-    if (this.antrean.length >= CONFIG.pembeli.maksAntre) { this.datangLagi = 3; return; }
+    if (this.antrean.length + this.diJalan.length >= CONFIG.pembeli.maksAntre) { this.datangLagi = 3; return; }
     this.datangLagi = jedaDatang(this.waktu / m.durasiDetik, this.acak);
     const tipe = pilihTipe(this.acak, SEMUA_TIPE.filter((t) => t !== 'keramas' || this.sisa('sampo') > 0));
     const pesanan = buatPesanan(tipe, this.sisa, this.acak, (id) => (this.laris.includes(id) ? CONFIG.pembeli.bobotLaris : 1));
     if (!pesanan) return;
     const p = new Pembeli(tipe, pesanan, this.suara, this.acak);
+    if (tipe !== 'keramas' && this.acak() < CONFIG.jalan.peluangMampir) {
+      const k = this.jalan.antar(tipe, (posisi) => this.turun(p, posisi));
+      if (k) { this.diJalan.push({ p, t: 0 }); p.motor = k.parkir; p.jemput = k.jemput; return; }
+    }
+    this.masuk(p);
+  }
+  /** Turun dari kendaraan. Tanpa `posisi` berarti kendaraannya tertahan, jadi ia muncul berjalan kaki. */
+  private turun(p: Pembeli, posisi?: THREE.Vector3) {
+    const i = this.diJalan.findIndex((d) => d.p === p);
+    if (i < 0) { p.jemput?.(); return; }
+    this.diJalan.splice(i, 1);
+    if (posisi) p.posisi.copy(posisi); else p.motor = null;
+    this.masuk(p);
+  }
+  private masuk(p: Pembeli) {
     this.antrean.push(p);
     this.adegan.add(p.karakter.grup);
     p.tujuan = [new THREE.Vector3(Math.sign(p.posisi.x) * 0.9, 0, 6.6)];
@@ -160,7 +181,7 @@ export class Game {
   /** Stok di mana pun dikurangi pesanan orang yang sedang antre. */
   sisa = (id: IdBarang) => this.stok.tersedia(id)
     + [...this.tangan.isi, ...this.dunia.lepas.map((l) => l.isi)].reduce((n, p) => n + (p.id === id ? satuan(p) : 0), 0)
-    - this.antrean.reduce((n, p) => n + p.pesanan.filter((x) => x === id).length, 0);
+    - [...this.antrean, ...this.diJalan.map((d) => d.p)].reduce((n, p) => n + p.pesanan.filter((x) => x === id).length, 0);
   private aturAntrean() {
     this.antrean.forEach((p, i) => {
       const t = titikAntre(i);
@@ -192,7 +213,7 @@ export class Game {
       this.lepas(p, 'kecewa');
     }
     for (const p of this.pulang) p.perbarui(dt);
-    this.pulang = this.pulang.filter((p) => { if (p.selesai) this.buang(p); return !p.selesai; });
+    this.pulang = this.pulang.filter((p) => { if (p.selesai) { p.jemput?.(); this.buang(p); } return !p.selesai; });
   }
   private kalimat(p: Pembeli, jenis: string) { return pilih(this.acak, variasi(`${p.tipe}_${jenis}_`)); }
   private lepas(p: Pembeli, jenis: string) {

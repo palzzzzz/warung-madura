@@ -104,6 +104,7 @@ export class Suara {
     const w = 2 * Math.PI;
     return this.racik('#mesin', 1, (t) => [1, 2, 3, 4, 6].reduce((a, k) => a + Math.sin(w * 46 * k * t + k) / k, 0) * 0.2 * (1 + 0.35 * Math.sin(w * 23 * t)) + Math.sin(w * 311 * t + 3 * Math.sin(w * 97 * t)) * 0.05);
   }
+  klakson() { return this.racik('#klakson', 0.5, (t) => (t < 0.12 || (t > 0.18 && t < 0.42) ? [392, 494].reduce((a, f) => a + [1, 3, 5].reduce((x, k) => x + Math.sin(2 * Math.PI * f * k * t) / k, 0), 0) * 0.3 : 0)); }
   ting() { return this.racik('#ting', 1, (t) => [0, 0.18, 0.36].reduce((a, m) => (t < m ? a : a + Math.sin(2 * Math.PI * 1870 * (t - m)) * Math.exp(-(t - m) * 14)), 0) * 0.4); }
   /** Bunyi dus: sayat = pisau di lakban, buka = tutup terbuka, lipat = kardus dilipat, sobek = sachet disobek. */
   kertas(jenis: 'sayat' | 'buka' | 'lipat' | 'sobek') {
@@ -123,14 +124,13 @@ export class Suara {
   }
 
   /** Bunyi pendek untuk pemain (ambil, uang, salah). */
-  bunyi(jenis: 'ambil' | 'taruh' | 'uang' | 'salah' | 'lonceng' | 'langkah' | 'kentongan' | 'klakson' | 'susun') {
+  bunyi(jenis: 'ambil' | 'taruh' | 'uang' | 'salah' | 'lonceng' | 'langkah' | 'kentongan' | 'susun') {
     const pola: Record<typeof jenis, [number, number, OscillatorType, number][]> = {
       ambil: [[520, 0, 'sine', 0.08], [780, 0.05, 'sine', 0.08]],
       taruh: [[300, 0, 'triangle', 0.09]],
       uang: [[1050, 0, 'triangle', 0.1], [1400, 0.08, 'triangle', 0.25]],
       salah: [[190, 0, 'square', 0.14], [150, 0.14, 'square', 0.2]],
       lonceng: [[1320, 0, 'sine', 0.35], [990, 0.16, 'sine', 0.45]],
-      klakson: [[392, 0, 'square', 0.12], [494, 0, 'square', 0.12], [392, 0.18, 'square', 0.22], [494, 0.18, 'square', 0.22]],
       susun: [[340, 0, 'triangle', 0.05], [510, 0.03, 'sine', 0.04]],
       langkah: [[85, 0, 'sine', 0.06]],
       kentongan: [0, 0.16, 0.32, 0.6, 0.76, 0.92].map((t) => [410, t, 'triangle', 0.12]),

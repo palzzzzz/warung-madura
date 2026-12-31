@@ -4,14 +4,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /** Model dari Blender (alat/blender) dan teksturnya. Dimuat sekali sebelum game dibuat. */
 const model = new Map<string, THREE.Object3D>();
 export const animasi: THREE.AnimationClip[] = [];
-const TEKSTUR = ['atlas', 'sachet', 'dus', 'kain_ibu', 'kain_warga', 'kayu', 'tembok', 'lantai', 'beton', 'aspal', 'papan', 'ruko'] as const;
+const TEKSTUR = ['atlas', 'sachet', 'dus', 'kain_ibu', 'kain_warga', 'kayu', 'tembok', 'lantai', 'beton', 'aspal', 'papan'] as const;
 export const tekstur = {} as Record<(typeof TEKSTUR)[number], THREE.Texture>;
 const bahan: Record<string, THREE.Material> = {};
 
 export async function muatAset() {
   const dasar = `${import.meta.env.BASE_URL}aset/`, gltf = new GLTFLoader(), tex = new THREE.TextureLoader();
-  const [barang, tokoh, jalan] = await Promise.all([
-    gltf.loadAsync(`${dasar}barang.glb`), gltf.loadAsync(`${dasar}tokoh.glb`), gltf.loadAsync(`${dasar}jalan.glb`),
+  const [barang, tokoh, jalan, bangunan] = await Promise.all([
+    gltf.loadAsync(`${dasar}barang.glb`), gltf.loadAsync(`${dasar}tokoh.glb`), gltf.loadAsync(`${dasar}jalan.glb`), gltf.loadAsync(`${dasar}bangunan.glb`),
     ...TEKSTUR.map(async (n) => {
       const t = await tex.loadAsync(`${dasar}${n}.jpg`);
       t.colorSpace = THREE.SRGBColorSpace;
@@ -37,11 +37,14 @@ export async function muatAset() {
   bahan.kain_warga = new THREE.MeshLambertMaterial({ map: tekstur.kain_warga });
   bahan.cat = new THREE.MeshPhongMaterial({ shininess: 70, specular: 0x666666 });
   bahan.lampu_merah = new THREE.MeshBasicMaterial({ color: 0xff2a18 });
+  // Bangunan: cahayanya sudah dihitung di Blender. `nyala` untuk papan nama dan layar.
+  bahan.bakar = new THREE.MeshBasicMaterial({ map: tekstur.atlas, vertexColors: true, side: THREE.DoubleSide });
+  bahan.nyala = new THREE.MeshBasicMaterial({ map: tekstur.atlas });
   for (const [n, b] of Object.entries(bahan)) b.name = n;
-  for (const g of [barang, tokoh, jalan]) {
+  for (const g of [barang, tokoh, jalan, bangunan]) {
     g.scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
-      const n = (o.material as THREE.Material).name;
+      const asal = (o.material as THREE.Material).name, n = g === bangunan && asal === 'atlas' ? 'bakar' : asal;
       o.material = bahan[n] ?? bahan.atlas;
     });
     for (const o of g.scene.children) model.set(o.name, o);

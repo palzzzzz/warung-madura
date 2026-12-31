@@ -47,4 +47,13 @@ await foto('24-jalan-dari-teras', () => { lihat(-2, 1.3, 12, 1.5, 5.4); maju(3);
 await foto('25-jalan-kiri', () => { lihat(9, 1.2, 10, 0, 5.6); maju(4); });
 await foto('26-seberang', () => { lihat(-4, 1.3, 13.6, -3, 6); maju(2); });
 await foto('27-rongsok', () => { const g = __warung.game; g.waktu = 81; for (let i = 0; i < 1500 && !g.rongsok?.menunggu; i++) { g.waktu = 81; g.antrean.forEach((p) => (p.kesabaran = 1)); g.langkah(1 / 30); } g.tangan.isi = [{ jenis: 'kardus', id: 'mi', n: 3 }]; g.segarkan(); lihat(-2.9, 1.3, 5.2, -1.6, 3.4); maju(0.8); });
+// Paket C: kasir, teras, tepi jalan, dan lima bangunan dari dekat.
+const jalan = (n, x, y, z, px, pz, t) => foto(n, ([x, y, z, px, pz, t]) => { const g = __warung.game; pegang(); g.waktu = 30; lihat(x, y, z, px, pz); maju(t); }, [x, y, z, px, pz, t]);
+await jalan('30-kasir', 0, 1.35, 6, 0, 0.9, 12);
+await jalan('31-teras', 0, 1.5, 12, 0, 4.6, 5);
+await jalan('32-tepi-kiri', 14, 1.4, 11.5, -1, 6.05, 5);
+await jalan('33-tepi-kanan', -14, 1.4, 11.5, 1, 6.05, 5);
+for (const [i, n, x] of [[34, 'bengkel', -8.4], [35, 'warkop', -4.2], [36, 'pulsa', 0], [37, 'tambal', 4.2], [38, 'ronda', 8.4]]) await jalan(`${i}-${n}`, x, 1.5, 15, x + 0.6, 10.6, 1);
+await foto('39-pembeli-turun', () => { const g = __warung.game; g.antrean.forEach((p) => g.buang(p)); g.antrean = []; g.datangLagi = 0; for (let i = 0; i < 4000 && !g.jalan.kendaraan.some((k) => k.parkir); i++) { if (!g.diJalan.length) { g.antrean.forEach((p) => g.buang(p)); g.antrean = []; g.datangLagi = 0; } g.waktu = 30; g.langkah(1 / 30); } maju(2.2); lihat(2.7, 0.7, 7.6, 0.7, 5.3); maju(0.1); });
+for (const [i, j] of [[40, 'truk'], [41, 'bentor'], [42, 'matic']]) await foto(`${i}-${j}`, (j) => { const g = __warung.game, k = g.jalan.kendaraan.find((k) => k.jenis === j); for (const o of g.jalan.kendaraan) if (o.aktif) o.berhenti(); k.berangkat(0); k.grup.position.x = -7; g.jalan.tunda = [99, 99]; lihat(-1.2, 0.9, 9.6, 0.6, 6.05); maju(5.6 / k.laju); }, j);
 await b.close();

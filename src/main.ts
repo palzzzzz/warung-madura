@@ -10,6 +10,7 @@ const kanvas = document.getElementById('layar') as HTMLCanvasElement;
 const param = new URLSearchParams(location.search);
 const game = new Game(param.has('benih') ? acakBenih(Number(param.get('benih'))) : Math.random);
 const perender = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: 'high-performance' });
+const BATAS_RASIO = Math.min(devicePixelRatio, 0.85); // tidak pernah di bawah 85%
 let rasio = Math.min(devicePixelRatio, 1.5);
 perender.setPixelRatio(rasio);
 
@@ -65,7 +66,7 @@ const jagaKelancaran = (ms: number) => {
   if (ms > 200 || game.fase !== 'main') { lamaFrame = jumlahFrame = 0; return; } // tab baru dibuka lagi atau sedang di menu
   lamaFrame += ms;
   if (++jumlahFrame < 120) return;
-  if (lamaFrame / jumlahFrame > 19 && rasio > 0.8) { rasio = Math.max(0.8, rasio * 0.88); perender.setPixelRatio(rasio); ukur(); }
+  if (lamaFrame / jumlahFrame > 19 && rasio > BATAS_RASIO) { rasio = Math.max(BATAS_RASIO, rasio * 0.94); perender.setPixelRatio(rasio); ukur(); }
   lamaFrame = jumlahFrame = 0;
 };
 let lalu = performance.now();

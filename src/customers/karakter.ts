@@ -3,20 +3,21 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import type { TipePembeli } from '../config';
 import { ambilModel, animasi, salinModel } from '../aset';
 
-export type Gerak = 'berdiri' | 'jalan' | 'lari' | 'menunjuk' | 'marah' | 'garuk' | 'bayar' | 'duduk' | 'dorong';
+export type Gerak = 'berdiri' | 'jalan' | 'lari' | 'menunjuk' | 'marah' | 'garuk' | 'bayar' | 'duduk' | 'dorong' | 'jongkok' | 'melayani';
 const NORMAL = new THREE.Color(1, 1, 1), PANAS = new THREE.Color(1, 0.74, 0.68);
 /** Kecepatan jalan (m/detik) yang cocok dengan langkah animasinya. */
 const LANGKAH: Partial<Record<Gerak, number>> = { jalan: 1.3, lari: 3.6, dorong: 1.3 };
 
 /** Mengganti warna baju tanpa menyentuh kulit, rambut, dan mata. Hasilnya disimpan supaya memori tidak bertambah. */
 const lemari = new Map<string, THREE.BufferGeometry>();
-function gantiBaju(asal: THREE.BufferGeometry, kunci: string, geser: number) {
+function gantiBaju(asal: THREE.BufferGeometry, kunci: string, geser: number, bibir: number) {
   const ada = lemari.get(kunci);
   if (ada) return ada;
   const g = new THREE.BufferGeometry(), w = asal.attributes.color.clone(), c = new THREE.Color(), h = { h: 0, s: 0, l: 0 };
   for (const [n, a] of Object.entries(asal.attributes)) g.setAttribute(n, a);
   g.setIndex(asal.index);
   for (let i = 0; i < w.count; i++) {
+    if (asal.attributes.skinIndex.getX(i) === bibir) continue;
     c.fromBufferAttribute(w, i).getHSL(h);
     if (h.s < 0.2 || h.l < 0.03 || (h.h > 0.02 && h.h < 0.12)) continue;
     c.setHSL((h.h + geser) % 1, h.s, h.l);
@@ -50,7 +51,7 @@ export class Karakter {
       if (!(o instanceof THREE.SkinnedMesh)) return;
       o.frustumCulled = false; // kotak batas pose dasar tidak mengikuti animasi
       const b = o.material as THREE.MeshLambertMaterial;
-      if (b.name === 'kulit') { this.bahan = b.clone(); o.material = this.bahan; if (baju) o.geometry = gantiBaju(o.geometry, `${nama}|${baju}`, baju); }
+      if (b.name === 'kulit') { this.bahan = b.clone(); o.material = this.bahan; if (baju) o.geometry = gantiBaju(o.geometry, `${nama}|${baju}`, baju, o.skeleton.bones.findIndex((t) => t.name === 'mulut')); }
       else if (baju) { const k = b.clone(); k.color.setHSL(baju, 0.45, 0.72); o.material = k; this.kain = k; }
     });
     this.grup.add(r);

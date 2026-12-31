@@ -230,6 +230,18 @@ im, d = kanvas(200, 64, '#16181c'); kotak(d, 4, 4, 196, 60, None, 6, 'white', 3)
 im, d = kanvas(300, 70, '#fff3c4'); tulis(d, 150, 36, 'KP. DURIAN - PASAR', IMPACT, 34, '#b5281c'); jadi('trayek', im)
 im, d = kanvas(300, 90, '#ffffff', '#ffe9c0'); tulis(d, 150, 46, 'BAKSO CAK MIN', IMPACT, 44, '#c81e14'); jadi('bakso', im)
 im, d = kanvas(300, 90, '#f2efe2'); tulis(d, 150, 46, 'RONGSOK', IMPACT, 56, '#1f5c36'); jadi('rongsok', im)
+# --- Seberang jalan: papan nama, tarif, dan pelat nomor (kode daerah WR tidak ada)
+for n, t in (('plat2', 'WR 1207 UN'), ('plat3', 'WR 88 OK'), ('plat4', 'WR 6 PAS')): im, d = kanvas(200, 64, '#16181c'); kotak(d, 4, 4, 196, 60, None, 6, 'white', 3); tulis(d, 100, 33, t, IMPACT, 40, 'white', muat=180); jadi(n, im)
+for n, t, sub, w, h in (('papan_bengkel', 'BENGKEL BANG UCOK', 'SERVIS - GANTI OLI - DENGAR CURHAT', '#f0a818', '#22180a'), ('papan_warkop', 'WARKOP MELEK', 'KOPI - MI REBUS - GOSIP HANGAT', '#1c7a44', '#ffffff'), ('papan_pulsa', 'PULSA & KUOTA', 'ISI ULANG SECEPAT DOA IBU', '#cf2430', '#ffffff'), ('papan_tambal', 'TAMBAL BAN 24 JAM', 'BOCOR HALUS SAMPAI BOCOR BATIN', '#2a3f86', '#ffe14a'), ('papan_ronda', 'POS RONDA RT 05', 'TIDUR DILARANG, NGOPI DIANJURKAN', '#8a3324', '#fff0c8')):
+    im, d = kanvas(400, 88, w); kotak(d, 5, 5, 395, 83, None, 8, h, 3); tulis(d, 200, 36, t, IMPACT, 50, h, muat=360); tulis(d, 200, 70, sub, TEBAL, 15, h, muat=360); jadi(n, im)
+im, d = kanvas(160, 200, '#2b2016'); tulis(d, 80, 22, 'MENU', IMPACT, 26, '#ffd34d'); [(tulis(d, 58, 54 + i * 28, t, TEBAL, 14, 'white', muat=96), tulis(d, 132, 54 + i * 28, u, TEBAL, 14, '#ffd34d')) for i, (t, u) in enumerate((('Kopi hitam', '4rb'), ('Kopi susu', '6rb'), ('Mi rebus', '9rb'), ('Mi + telur', '12rb'), ('Utang', 'besok')))]; jadi('menu', im)
+im, d = kanvas(160, 200, '#ffe14a', '#ff9d2e'); tulis(d, 80, 30, 'KUOTA', IMPACT, 40, '#c4142a'); tulis(d, 80, 92, '10 GB', IMPACT, 52, '#1c2a66', muat=140); tulis(d, 80, 142, 'Rp25.000', IMPACT, 30, '#c4142a'); tulis(d, 80, 176, 'HABIS SEBELUM SADAR', TEBAL, 11, '#1c2a66', muat=146); jadi('poster', im)
+im, d = kanvas(60, 100, '#14161c'); kotak(d, 4, 6, 56, 94, '#3aa0ff', 5); [kotak(d, 9 + i % 3 * 15, 22 + i // 3 * 16, 20 + i % 3 * 15, 34 + i // 3 * 16, c, 3) for i, c in enumerate(['#ffffff', '#ffd34d', '#ff6a5a', '#7be07b', '#ffffff', '#c79bff', '#ff9d2e', '#ffffff', '#5ce0d0'])]; jadi('hp', im)
+im, d = kanvas(120, 60, '#f4efe0'); tulis(d, 60, 31, 'BAN', IMPACT, 48, '#c4142a'); jadi('ban', im)
+im, d = kanvas(120, 120, '#f6f2e6'); oval(d, 60, 60, 54, 54, '#ffffff', '#26231f', 6); [oval(d, 60 + 42 * math.sin(math.pi * i / 6), 60 - 42 * math.cos(math.pi * i / 6), 3, 3, '#26231f') for i in range(12)]; kurva(d, [(60, 60), (40, 34)], '#26231f', 6); kurva(d, [(60, 60), (74, 22)], '#26231f', 4); jadi('jam', im)
+im, d = kanvas(128, 128, '#a94a30')
+for j in range(4): [(kotak(d, i * 32 + (16 if j % 2 else 0) - 16, j * 32, i * 32 + (16 if j % 2 else 0) + 14, j * 32 + 30, random.choice(['#b4553a', '#a3452c', '#bd6044']), 8)) for i in range(5)]
+jadi('genteng', im)
 im, d = kanvas(256, 200, (216, 196, 160), (196, 172, 134)); [oval(d, random.randint(0, 256), random.randint(0, 200), 2, 1, (180, 154, 116)) for _ in range(300)]; jadi('karton_telur', im)
 im, d = kanvas(128, 128, (226, 164, 112), (208, 140, 90)); [oval(d, random.randint(0, 128), random.randint(0, 128), 1.4, 1.2, (170, 104, 62)) for _ in range(70)]; jadi('cangkang', im)
 for n, c in dict(putih='#f4f4f0', hitam='#22242a', krom='#b9c2cb', merah='#d8372a', biru='#1f86cf', kuning='#f2b51e', coklat='#7c4a26', hijau='#2c8a4b', logam='#8b9199', oranye='#d8751e', biru_tua='#0f4fa8', emas='#c9962e', krem='#efe2c2', es='#cfe9f3', tali='#e8dcc0').items(): simpan('w_' + n, Image.new('RGB', (24, 24), c))
@@ -280,26 +292,5 @@ def kain_warga(im, d, u):
     for a, b in ((.5, .56), (.62, .65)):
         for a2, b2 in ((.5, .56), (.62, .65)): q.rectangle([a * u, (1 - b2) * u, b * u, (1 - a2) * u], fill=(255, 246, 220))
 for f in (kain_ibu, kain_warga): im = Image.new('RGB', (512, 512)); f(im, ImageDraw.Draw(im), 512); im.save(KELUAR / f'{f.__name__}.jpg', quality=88)
-# Deretan bangunan seberang jalan
-ruko = Image.new('RGB', (2048, 512))
-for k, (t, w, c, isi) in enumerate((('BENGKEL BANG UCOK', '#e8a21c', '#7d8790', 'pintu'), ('WARKOP MELEK', '#1f7a46', '#c9a06a', 'warkop'), ('PULSA & KUOTA', '#c4242e', '#8fb7c9', 'kaca'), ('TAMBAL BAN', '#26345e', '#a08a78', 'pintu'), ('', '#000000', '#b7c39a', 'rumah'))):
-    im, d = kanvas(400, 500, c); [d.line([(0, y * S), (800, y * S)], fill=tuple(int(q * .93) for q in ImageColor.getrgb(c)), width=3) for y in range(0, 500, 26)]
-    for x in (48, 246): kotak(d, x, 36, x + 106, 128, '#3b2c20', 4); kotak(d, x + 7, 43, x + 99, 121, random.choice(['#ffd98a', '#ffe6ae', '#34405c'])); d.line([((x + 53) * S, 40 * S), ((x + 53) * S, 124 * S)], fill='#3b2c20', width=10)
-    if t: kotak(d, 12, 150, 388, 226, w, 8, '#ffffff', 5); tulis(d, 200, 188, t, IMPACT, 56, 'white', muat=348)
-    if isi == 'pintu':
-        kotak(d, 24, 246, 376, 500, '#ffcf7a'); [d.line([(24 * S, y * S), (376 * S, y * S)], fill='#5e6670', width=12) for y in range(248, 306, 9)]
-        for x in (80, 140, 330): oval(d, x, 350, 26, 26, '#1b1b1e'); oval(d, x, 350, 12, 12, '#c79b52')
-        kotak(d, 60, 420, 200, 432, '#5b3b22'); kotak(d, 230, 400, 340, 500, '#8a3324', 4); [kotak(d, 238, y, 332, y + 24, '#b5523c', 3) for y in (408, 438, 468)]
-    elif isi == 'warkop':
-        kotak(d, 24, 246, 376, 500, '#ffd98a'); kotak(d, 24, 400, 376, 418, '#6b4022'); [kotak(d, x, 418, x + 12, 500, '#6b4022') for x in (40, 190, 344)]
-        for x in (90, 160, 250, 310): kotak(d, x, 372, x + 24, 400, '#ffffff', 4); oval(d, x + 12, 374, 10, 4, '#3a1a0a')
-        for i in range(9): poli(d, [(24 + i * 39, 244), (63 + i * 39, 244), (57 + i * 39, 290), (30 + i * 39, 290)], '#1f7a46' if i % 2 else '#f4f0dc')
-    elif isi == 'kaca':
-        kotak(d, 24, 246, 376, 500, '#5c6b78'); kotak(d, 34, 256, 250, 440, '#d7f2ff'); kotak(d, 262, 256, 366, 500, '#e9f8ff')
-        for x in range(50, 240, 48): kotak(d, x, 330, x + 28, 384, '#22262e', 5); kotak(d, x + 4, 336, x + 24, 374, random.choice(['#48b8ff', '#ff7a5a', '#7be07b']))
-        tulis(d, 142, 292, 'BUKA', IMPACT, 38, '#c4242e')
-    else: kotak(d, 150, 300, 250, 500, '#6b4022', 4); kotak(d, 30, 290, 126, 410, '#3b2c20'); kotak(d, 38, 298, 118, 402, '#ffdf9a'); kotak(d, 274, 290, 370, 410, '#3b2c20'); kotak(d, 282, 298, 362, 402, '#ffdf9a'); kotak(d, 120, 236, 280, 262, '#8a3324')
-    ruko.paste(im.resize((400, 512), Image.LANCZOS), (k * 408, 0))
-ruko.save(KELUAR / 'ruko.jpg', quality=88)
 for f in (kayu, tembok, lantai, beton, aspal): ubin(f.__name__, f)
 print('atlas terpakai sampai baris', kursor[1] + kursor[2], '| kB:', {p.name: p.stat().st_size // 1024 for p in KELUAR.glob('*.jpg')})

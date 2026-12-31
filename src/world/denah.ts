@@ -122,6 +122,7 @@ export class Dunia {
   constructor() {
     this.bangunan();
     this.cahaya();
+    this.panggang('seng');
     for (const id of SEMUA_BARANG) this.rak(id);
   }
 
@@ -217,6 +218,33 @@ export class Dunia {
     lampu(0, 2.25, 0.2, 0xffd29a, 11, 9);
     lampu(0.6, 2.25, 3.4, 0xffc98f, 11, 9);
     lampu(0, 2.1, -3.6, 0xffdcb0, 6, 6);
+  }
+
+  /**
+   * Atap terpal memenuhi seperempat layar dan tidak pernah bergerak. Cahayanya dihitung sekali per titik
+   * dengan rumus lampu three.js, jadi piksel atap tidak perlu menghitung tiga lampu setiap frame.
+   */
+  private panggang(nama: string) {
+    const lampu = this.grup.children.filter((c): c is THREE.PointLight => c instanceof THREE.PointLight), langit = this.grup.children.find((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight)!;
+    const P = new THREE.Vector3(), N = new THREE.Vector3(), D = new THREE.Vector3(), w = new THREE.Color(), t = new THREE.Color();
+    ambilModel(nama).traverse((m) => {
+      if (!(m instanceof THREE.Mesh) || (m.material as THREE.Material).name !== 'atlas') return;
+      m.updateWorldMatrix(true, false);
+      const g = (m.geometry = m.geometry.clone()) as THREE.BufferGeometry, p = g.attributes.position, n = g.attributes.normal, c = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) {
+        P.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+        N.fromBufferAttribute(n, i).transformDirection(m.matrixWorld);
+        if (N.y > 0) N.negate(); // pemain hanya melihatnya dari bawah
+        w.copy(langit.groundColor).lerp(langit.color, 0.5 * N.y + 0.5).multiplyScalar(langit.intensity);
+        for (const l of lampu) {
+          const j = D.copy(l.position).sub(P).length(), k = Math.max(0, N.dot(D) / j) * l.intensity * Math.pow(j, -l.decay) * Math.max(0, 1 - (j / l.distance) ** 4) ** 2;
+          w.add(t.copy(l.color).multiplyScalar(k));
+        }
+        w.multiplyScalar(1 / Math.PI).toArray(c, i * 3);
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+      m.material = new THREE.MeshBasicMaterial({ map: tekstur.atlas, vertexColors: true, side: THREE.DoubleSide });
+    });
   }
 
   private areaSasaran(a: Area, s: Sasaran) {
