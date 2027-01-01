@@ -1,6 +1,6 @@
 import { ULTRA } from '../ultra/mode';
 import * as THREE from 'three';
-import { CONFIG, SEMUA_BARANG, type IdBarang } from '../config';
+import { CONFIG, LAMPU, SEMUA_BARANG, type IdBarang } from '../config';
 import { permukaan, ambilModel, salinModel, tekstur } from '../aset';
 import { perIsi, type Dus, type Pegangan, type Stok } from '../economy/stok';
 import { ModelDus } from './dus';
@@ -182,8 +182,10 @@ export class Dunia {
     this.kotak(2.6, 4.2, 0, 2.6, 2, 2.1, LUAR, T);
     this.kotak(-4.2, -2.6, 0, 2.6, 2, 2.1, LUAR, T);
     for (const x of [-4.11, 3.99]) this.kotak(x, x + 0.1, 0, 2.62, 4.07, 4.18, null, T);
-    // batas teras tak terlihat
-    this.tabrak.push({ x0: -5, x1: -LEBAR_TERAS, z0: 2, z1: 7 }, { x0: LEBAR_TERAS, x1: 5, z0: 2, z1: 7 }, { x0: -5, x1: 5, z0: 6.1, z1: 7 });
+    // Di luar: rumah tetangga, pot, tiang lampu, dan batas jalan kaki.
+    const J = CONFIG.jelajah, titik = (x: number, z: number, r: number) => ({ x0: x - r, x1: x + r, z0: z - r, z1: z + r });
+    this.tabrak.push({ x0: -40, x1: -4.2, z0: -6, z1: 2.3 }, { x0: 4.2, x1: 40, z0: -6, z1: 2.3 }, { x0: -40, x1: -J.x, z0: -6, z1: 20 }, { x0: J.x, x1: 40, z0: -6, z1: 20 }, { x0: -40, x1: 40, z0: J.z, z1: 20 });
+    this.tabrak.push(titik(-5.2, 2.6, 0.2), titik(5.4, 2.6, 0.2), ...LAMPU.map((l) => titik(l.x, l.z, 0.07)));
     // meja kasir
     const meja = this.kotak(-1.1, 1.2, 0, 0.95, 1.5, 2.1, null, T);
     this.alasMeja = meja.userData.alas;
@@ -265,7 +267,7 @@ export class Dunia {
     const inst = new THREE.InstancedMesh(contoh.geometry, (contoh.material as THREE.Material).clone(), pos.length);
     const m = new THREE.Matrix4(), putar = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), HADAP[id] ?? 0), satu = new THREE.Vector3(1, 1, 1);
     pos.forEach((p, i) => inst.setMatrixAt(i, m.compose(p, putar, satu)));
-    inst.frustumCulled = false; // jumlah instansi berubah-ubah
+    inst.computeBoundingSphere(); inst.boundingSphere!.radius += 0.12; // dihitung saat rak penuh, jadi tetap benar saat isinya berkurang; sachet berayun
     this.isi[id] = inst;
     this.grup.add(inst);
     this.pusat[id] = this.areaSasaran(AREA[id], { jenis: 'rak', id });

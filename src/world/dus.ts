@@ -55,7 +55,7 @@ export class ModelDus {
       // Baris belakang diisi dulu, jadi yang paling depan diambil lebih dulu.
       this.isi.setMatrixAt(i, m.makeTranslation((k - (kol - 1) / 2) * jx, alas + t * (l + 0.5), (b - (baris - 1) / 2) * jz));
     }
-    this.isi.frustumCulled = false;
+    this.isi.computeBoundingSphere(); // dihitung saat dus penuh, jadi tetap benar saat isinya berkurang
     this.grup.add(this.isi);
   }
   /** Menyamakan tampilan dengan datanya; murah kalau tidak ada yang berubah. */

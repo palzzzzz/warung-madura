@@ -10,3 +10,9 @@
 8. **Aturan teknis:** Ringan 60 FPS di laptop, resolusi minimal 85%, unduhan awal maksimal 15 MB (sekarang 10,8), tidak ada file di atas 20 MB, situs statis, semua angka di `src/config.ts`.
 9. **Aturan isi:** tidak ada kotak polos, barang dikenali dari 2 m, semua merek fiktif. Jangan menghina logat, suku, agama, ras, fisik, disabilitas; anak tidak berkata kasar dan tidak dimaki; celurit hanya diacungkan, tanpa luka atau darah.
 10. **Aturan suara:** satu karakter satu suara. Yang belum ada atau salah kelamin memakai gumaman dan balon teks. File baru `public/suara/<id>.mp3` langsung terpakai setelah halaman dimuat ulang.
+
+## Permintaan baru (1 Januari 2027)
+
+- **Jadi, disetujui untuk dikirim:** gambar sesuai pandangan, Ultra lebih ringan, hujan hanya di area jalan, sensitivitas mouse, tombol keluar ke menu, jaga otomatis (B), dan jalan kaki keluar warung.
+- **Diminta, belum dikerjakan:** (1) tata letak bebas: rak, kulkas, meja kasir, tempat duduk, gudang, yang memengaruhi alur pembeli; (2) reputasi dari ketepatan harga, kelengkapan, kecepatan, kebersihan, dan kepuasan; (3) ekonomi hidup: harga distributor harian, tren, selera dan anggaran pembeli, pesaing. Semuanya butuh simpan progres antar malam.
+- Situs: https://warung-madura-snowy.vercel.app/ ikut berubah setiap ada kiriman ke `main` di GitHub.

@@ -125,6 +125,11 @@ export const CONFIG = {
   /** Maling mampir sekali semalam: berdiri mengintai, mengambil mi, lalu pergi kalau tidak diteriaki. */
   maling: { datang: [110, 250] as [number, number], intaiDetik: 11, jumlahMi: 2, reputasiTangkap: 4, x: -1.9, z: 3.5 },
 
+  /** Penjaga pengganti: jeda antar barang, saat membuka dus, dan sebelum menerima uang (detik). Lebih lambat daripada pemain yang cekatan. */
+  otomatis: { jedaBarang: 2.2, jedaDus: 4, jedaBayar: 2.5, x: -0.95, z: 1.12 },
+  /** Batas jalan kaki pemain di luar warung. */
+  jelajah: { x: 17, z: 13.6 },
+
   /** Perubahan sisa kesabaran (0..1) saat menenangkan bapak buru-buru. */
   tenangkan: { baik: 0.4, biasa: 0.15, buruk: -0.15 },
 
@@ -189,3 +194,5 @@ export const CONFIG = {
 
 export const SEMUA_BARANG = Object.keys(CONFIG.barang) as IdBarang[];
 export const SEMUA_TIPE = Object.keys(CONFIG.pembeli.tipe) as TipePembeli[];
+/** Tiang lampu jalan: dipakai untuk gambar, cahaya, dan tabrakan. */
+export const LAMPU = [...[-24, -15, -6.4, 7.2, 16, 25].map((x) => ({ x, z: 7.8, putar: 0 })), ...[-19, -10.5, 2.1, 10.5, 19].map((x) => ({ x, z: 13.15, putar: Math.PI }))];

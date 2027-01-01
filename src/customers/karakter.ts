@@ -50,6 +50,14 @@ function cukurKumis(m: THREE.SkinnedMesh) {
   return g;
 }
 
+/** Bola batas pose dasar, dilebihkan supaya tangan dan langkah terjauh tetap di dalamnya. Dihitung sekali per model. */
+const bola = new Map<string, THREE.Sphere>();
+function batasOrang(m: THREE.SkinnedMesh, kunci: string) {
+  let b = bola.get(kunci);
+  if (!b) { let akar: THREE.Object3D = m; while (akar.parent) akar = akar.parent; akar.updateMatrixWorld(true); m.computeBoundingSphere(); b = m.boundingSphere!.clone(); b.radius *= 1.5; bola.set(kunci, b); }
+  return b;
+}
+
 /** Karakter bertulang dari Blender; wajah menghadap +Z lokal. */
 export class Karakter {
   grup = new THREE.Group();
@@ -71,7 +79,7 @@ export class Karakter {
     this.bahan = null!;
     r.traverse((o) => {
       if (!(o instanceof THREE.SkinnedMesh)) return;
-      o.frustumCulled = false; // kotak batas pose dasar tidak mengikuti animasi
+      o.boundingSphere = batasOrang(o, `${nama}|${o.name}|${o.material.name}`); // di luar pandangan tidak digambar
       const b = o.material as THREE.MeshLambertMaterial;
       if (b.name === 'kulit') { this.bahan = b.clone(); o.material = this.bahan; if (baju) o.geometry = gantiBaju(o.geometry, `${nama}|${baju}`, baju, o.skeleton.bones.findIndex((t) => t.name === 'mulut')); }
       else if (baju) { const k = b.clone(); k.color.setHSL(baju, 0.45, 0.72); o.material = k; this.kain = k; }

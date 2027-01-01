@@ -10,8 +10,12 @@ const kanvas = document.getElementById('layar') as HTMLCanvasElement;
 const param = new URLSearchParams(location.search);
 const game = new Game(param.has('benih') ? acakBenih(Number(param.get('benih'))) : Math.random);
 const perender = new THREE.WebGLRenderer({ canvas: kanvas, antialias: !ULTRA, powerPreference: 'high-performance' });
-const BATAS_RASIO = Math.min(devicePixelRatio, 0.85); // tidak pernah di bawah 85%
-let rasio = Math.min(devicePixelRatio, 1.5);
+// Laptop berkartu grafis ganda sering memakai yang hemat daya; pemain bisa melihatnya di Settings.
+const info = perender.getContext().getExtension('WEBGL_debug_renderer_info'), kartu = info ? String(perender.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+game.ui.kartu = (/ANGLE \([^,]*, (.*?)(?: \(0x| Direct3D|, |\)$)/.exec(kartu)?.[1] ?? kartu).replace(/[<>&]/g, '');
+const BATAS_RASIO = Math.min(devicePixelRatio, ULTRA ? 0.6 : 0.85); // mode Ringan tidak pernah di bawah 85%
+// Ultra dibatasi sekitar 2,3 juta titik: layar 2K dan 4K tidak perlu digambar penuh supaya tetap tajam.
+let rasio = ULTRA ? Math.min(devicePixelRatio, 1.5, Math.sqrt(2.3e6 / (innerWidth * innerHeight))) : Math.min(devicePixelRatio, 1.5);
 perender.setPixelRatio(rasio);
 
 /** Mode Ultra punya jalur gambar sendiri; kodenya hanya dimuat kalau dipilih. */
@@ -64,6 +68,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (e.code === 'KeyE') game.tekanE();
   if (e.code === 'KeyQ') game.kembalikan();
+  if (e.code === 'KeyB') game.gantiOtomatis();
   if (e.code === 'KeyV') game.mulaiBicara();
 });
 addEventListener('keyup', (e) => { if (e.code === 'KeyV') game.selesaiBicara(); if (e.code === 'KeyE') game.lepasE(); tekan.delete(e.code); terapkan(); });
@@ -71,12 +76,14 @@ addEventListener('blur', () => { tekan.clear(); terapkan(); game.lepasE(); game.
 
 // ---------- Putaran utama ----------
 /** Laptop yang tersendat menurunkan resolusi sedikit demi sedikit, supaya geraknya tetap mulus. */
-let lamaFrame = 0, jumlahFrame = 0;
+let lamaFrame = 0, jumlahFrame = 0, sudahSaran = false;
 const jagaKelancaran = (ms: number) => {
-  if (ms > 200 || game.fase !== 'main') { lamaFrame = jumlahFrame = 0; return; } // tab baru dibuka lagi atau sedang di menu
+  if (ms > (ULTRA ? 1000 : 200) || game.fase !== 'main') { lamaFrame = jumlahFrame = 0; return; } // tab baru dibuka lagi atau sedang di menu
   lamaFrame += ms;
-  if (++jumlahFrame < 120) return;
-  if (lamaFrame / jumlahFrame > 19 && rasio > BATAS_RASIO) { rasio = Math.max(BATAS_RASIO, rasio * 0.94); perender.setPixelRatio(rasio); ukur(); }
+  if (++jumlahFrame < 120 && !(ULTRA && lamaFrame > 2000)) return;
+  const rata = lamaFrame / jumlahFrame;
+  if (rata > 19 && rasio > BATAS_RASIO) { rasio = Math.max(BATAS_RASIO, rasio * (ULTRA ? Math.max(0.75, Math.min(0.94, Math.sqrt(17 / rata))) : 0.94)); perender.setPixelRatio(rasio); ukur(); }
+  else if (ULTRA && rata > 33 && !sudahSaran) { sudahSaran = true; game.ui.pesan('Ultra masih berat di laptop ini. Tekan Esc, lalu ganti gambar ke Ringan.', 'buruk'); }
   lamaFrame = jumlahFrame = 0;
 };
 const gambar = (detik: number) => (ultra ? ultra.gambar(detik) : perender.render(game.adegan, game.pemain.kamera));

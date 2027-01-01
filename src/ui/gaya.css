@@ -64,6 +64,7 @@ label{display:flex;gap:12px;align-items:center;margin-top:14px}input[type=range]
 #menu.masuk .orang img{transform:translateX(70vw) scale(1.5);transition:transform 1.1s cubic-bezier(.6,0,.8,.5)}
 @keyframes hilang{to{opacity:0}}
 #panel{z-index:5}
+.oto{margin-left:8px;color:#ffd23f}.kartuGrafis{font-size:13px;opacity:.75;margin:6px 0 0}#angkaPeka{display:inline-block;min-width:2em;text-align:right}
 @media(max-width:760px){#menu .orang img{right:-16vw;height:70%}#menu .gelap{background:linear-gradient(0deg,#080a12e8 0,#080a1266 70%)}}
 @media(max-height:560px){#menu h1{font-size:32px;margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){#menu .lapis{animation:none}#menu.masuk{animation:hilang .3s forwards}#menu.masuk .lapis img{transition:none;transform:none}}

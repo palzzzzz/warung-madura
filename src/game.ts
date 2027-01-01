@@ -14,6 +14,7 @@ import { kurangDari, perIsi, satuan, Stok, Tangan, type Dus } from './economy/st
 import { hargaPas, mulaiTawar, pilihanHarga, tawarBalik, terima, type HasilTawar } from './economy/tawar';
 import { nilaiKembalian, rupiah, totalHarga, totalModal, uangDibayar } from './economy/uang';
 import { Pemain } from './player/pemain';
+import { Karakter } from './customers/karakter';
 import { Ui, type Pilihan } from './ui/ui';
 import { Dunia, titikAntre, type Calon, type Lepas, type Sasaran } from './world/denah';
 import { Jalan, Kendaraan } from './world/jalan';
@@ -89,8 +90,25 @@ export class Game {
     this.ui.omongan = () => ({ tingkat: this.suara.tingkatOmongan, sensor: this.suara.sensor });
     this.ui.saatOmongan = (t) => this.suara.aturOmongan(t);
     this.ui.saatSensor = (ya) => this.suara.aturSensor(ya);
+    this.ui.peka = this.pemain.peka;
+    this.ui.saatPeka = (n) => this.pemain.aturPeka(n);
+    this.ui.saatKeluar = () => this.keluar();
+    this.ui.otomatis = () => this.otomatis;
     this.siapkan();
-    this.ui.awal(() => this.mulai(), (ya) => this.suara.bunyiHujan(ya));
+    this.bukaMenu();
+  }
+  private bukaMenu() { this.ui.awal(() => this.mulai(), (ya) => this.suara.bunyiHujan(ya)); }
+  /** Kembali ke menu pembuka; malam yang sedang berjalan dibuang. */
+  keluar() {
+    this.fase = 'awal';
+    this.jalan.senyap();
+    this.mik.lepas();
+    this.ui.ucapan(null);
+    this.ui.tutup();
+    this.ui.tampilHud(false);
+    this.kunciMouse(false);
+    this.siapkan();
+    this.bukaMenu();
   }
 
   private siapkan() {
@@ -108,6 +126,7 @@ export class Game {
     if (this.maling) { this.buang(this.maling); this.maling = null; }
     this.malingDatang = CONFIG.maling.datang[0] + this.acak() * (CONFIG.maling.datang[1] - CONFIG.maling.datang[0]);
     this.datangLagi = CONFIG.pembeli.datangPertama;
+    if (this.otomatis) this.gantiOtomatis(false);
     this.pemain.reset();
     this.pemain.pasangKamera();
     this.segarkan();
@@ -143,17 +162,18 @@ export class Game {
     this.waktu += dt;
     if (!this.ui.terbuka) {
       const orang = [...this.antrean, ...this.pulang].filter((p) => p.posisi.z < 6.5).map((p) => ({ x0: p.posisi.x - 0.08, x1: p.posisi.x + 0.08, z0: p.posisi.z - 0.08, z1: p.posisi.z + 0.08 }));
-      if (this.pemain.gerak(dt, [...orang, ...this.dunia.tabrak])) this.suara.bunyi('langkah');
+      if (this.pemain.gerak(dt, [...orang, ...this.dunia.tabrak, ...(this.pemain.z > 6 ? this.jalan.halang : []), ...(this.penjaga ? [{ x0: CONFIG.otomatis.x - 0.12, x1: CONFIG.otomatis.x + 0.12, z0: CONFIG.otomatis.z - 0.1, z1: CONFIG.otomatis.z + 0.1 }] : [])])) this.suara.bunyi('langkah');
     }
     for (const x of [...this.tunda]) if ((x.t -= dt) <= 0) { this.tunda.splice(this.tunda.indexOf(x), 1); x.f(); }
     this.gumamRak -= dt;
     this.datang(dt);
+    this.jagaOtomatis(dt);
     this.perbaruiPembeli(dt);
     this.perbaruiMaling(dt);
     this.perbaruiWarga(dt);
     this.perbaruiRongsok(dt);
     const orang = [...this.antrean, ...this.pulang, ...this.warga, ...(this.maling ? [this.maling] : []), ...(this.rongsok ? [this.rongsok] : [])];
-    this.jalan.perbarui(dt, this.pemain.kamera, orang.some((p) => p.sedangBicara), [...orang.map((p) => p.posisi), ...(this.rongsok ? [this.rongsok.gerobak.position] : [])]);
+    this.jalan.perbarui(dt, this.pemain.kamera, orang.some((p) => p.sedangBicara), [...orang.map((p) => p.posisi), ...(this.rongsok ? [this.rongsok.gerobak.position] : [])], this.pemain.kamera.position);
     this.dunia.ayun(dt);
     this.bidik();
     this.tahanTombol(dt);
@@ -219,7 +239,7 @@ export class Game {
         p.sudahPesan = true;
         p.mengobrol = true;
         const mulai = () => { p.mengobrol = false; p.ucap([this.kalimat(p, 'sapa'), ...this.kalimatPesan(p)]); };
-        if (this.acak() < CONFIG.jawaban.peluangSapa) this.bilang('sapa', [], mulai); else mulai();
+        if (!this.otomatis && this.acak() < CONFIG.jawaban.peluangSapa) this.bilang('sapa', [], mulai); else mulai();
       }
       if (p.mengobrol) continue;
       if (!p.sedangBicara && this.antrean.every((q) => !q.sedangBicara)) this.celetuk(p, diDepan, dt);
@@ -763,6 +783,82 @@ export class Game {
         this.lepas(p, 'kabur'); this.segarkan();
       } },
     ], this.tutupPanel);
+  }
+
+  // ---------- Jaga otomatis ----------
+  otomatis = false;
+  private penjaga: Karakter | null = null;
+  private jedaJaga = 0;
+  /** Penjaga pengganti melayani sendiri, jadi pemain bebas jalan keluar warung. */
+  gantiOtomatis(pesan = true) {
+    if (pesan && (this.fase !== 'main' || this.ui.terbuka)) return;
+    this.otomatis = !this.otomatis;
+    if (this.otomatis) {
+      this.penjaga = new Karakter('warga', false, 0.9);
+      this.penjaga.grup.position.set(CONFIG.otomatis.x, 0, CONFIG.otomatis.z);
+      this.adegan.add(this.penjaga.grup);
+      this.jedaJaga = CONFIG.otomatis.jedaBarang;
+    } else if (this.penjaga) { this.adegan.remove(this.penjaga.grup); this.penjaga.buang(); this.penjaga = null; }
+    if (pesan) this.ui.pesan(this.otomatis ? 'Jaga otomatis nyala. Kamu bebas jalan-jalan keluar.' : 'Jaga otomatis mati. Sekarang kamu yang melayani.', 'baik');
+  }
+  private jagaOtomatis(dt: number) {
+    if (!this.otomatis || !this.penjaga) return;
+    const p = this.depan, O = CONFIG.otomatis;
+    this.penjaga.gerak(p?.sudahPesan ? 'melayani' : 'berdiri');
+    this.penjaga.perbarui(dt, 0, 0);
+    if (!p?.sudahPesan || p.mengobrol || p.sedangBicara || this.ui.terbuka || (this.jedaJaga -= dt) > 0) return;
+    this.jedaJaga = O.jedaBarang;
+    if (p.tanpaBarang) return this.obrolanOtomatis(p);
+    const kurang = kurangDari(p.pesanan, this.meja), id = kurang[0];
+    if (!id) { this.bayarOtomatis(p); this.segarkan(); return; }
+    const lantai = this.dunia.lepas.find((l) => !l.diMeja && l.isi.jenis === 'barang' && l.isi.id === id), dus = [...this.stok.dus[id]].reverse().find((d) => d.isi > 0);
+    if (!this.stok.rak[id] && !lantai) {
+      if (!dus) return this.barangHabis(p, kurang, '');
+      dus.buka = true; dus.sayat = 1;
+      while (dus.isi > 0 && this.stok.muat(id, perIsi(id))) { dus.isi--; this.stok.rak[id] += perIsi(id); }
+      if (!dus.isi) { this.stok.dus[id].splice(this.stok.dus[id].indexOf(dus), 1); this.dunia.taruhDiLantai({ jenis: 'kardus', id, n: 1 }, 0, -3); }
+      this.jedaJaga = O.jedaDus;
+      this.suara.kertas('lipat');
+    } else {
+      if (!this.dunia.taruhDiMeja({ jenis: 'barang', id })) { this.rapikanMeja(p); if (!this.dunia.taruhDiMeja({ jenis: 'barang', id })) return; }
+      if (lantai) this.dunia.hapusLepas(lantai); else this.stok.rak[id]--;
+      this.suara.bunyi('taruh');
+      if (kurang.length === 1) this.jedaJaga = O.jedaBayar;
+    }
+    this.segarkan();
+  }
+  /** Barang di meja yang tidak dipesan kembali ke raknya selama muat. */
+  private rapikanMeja(p: Pembeli) {
+    const perlu = [...p.pesanan];
+    for (const l of this.dunia.diMeja) {
+      if (l.isi.jenis !== 'barang') continue;
+      const { id } = l.isi, i = perlu.indexOf(id);
+      if (i >= 0) { perlu.splice(i, 1); continue; }
+      if (this.stok.muat(id)) { this.dunia.hapusLepas(l); this.stok.rak[id]++; }
+    }
+  }
+  private bayarOtomatis(p: Pembeli) {
+    const K = CONFIG.khusus, total = totalHarga(p.pesanan);
+    if (p.tipe === 'utang') { this.ubahReputasi(K.reputasiTolakUtang); this.ui.pesan('Penjaga menolak utang'); this.lepas(p, 'ditolak'); return this.rapikanMeja({ pesanan: [] as IdBarang[] } as Pembeli); }
+    if (p.tipe === 'qris') { this.ubahReputasi(K.reputasiQrisKetahuan); this.ui.pesan('Penjaga menolak bukti QRIS palsu', 'baik'); this.lepas(p, 'kabur'); return this.rapikanMeja({ pesanan: [] as IdBarang[] } as Pembeli); }
+    if (p.harga === null) {
+      p.harga = total;
+      if (p.tipe === 'ibu') { const t = (p.tawar ??= mulaiTawar(total, this.acak)); if (t.tawaran >= totalModal(p.pesanan)) p.harga = t.tawaran; }
+    }
+    p.uang ||= p.tipe === 'judes' ? p.harga : uangDibayar(p.harga, this.acak);
+    this.bayar(p, p.harga, p.uang - p.harga);
+  }
+  private obrolanOtomatis(p: Pembeli) {
+    const K = CONFIG.khusus, curhat = p.tipe === 'curhat';
+    p.mengobrol = true;
+    p.ucap(curhat ? [this.kalimat(p, 'curhat')] : [this.kalimat(p, 'ditolak'), this.kalimat(p, 'bayar')]);
+    p.setelahBicara(() => {
+      p.mengobrol = false;
+      if (!this.antrean.includes(p)) return;
+      if (curhat) this.terimaReceh(K.hargaPermen, K.modalPermen); else this.terimaReceh(K.hargaCiki, K.modalCiki);
+      this.ubahReputasi(curhat ? K.reputasiCurhat : K.reputasiBocah);
+      this.lepas(p, 'puas');
+    });
   }
 
   // ---------- Maling ----------

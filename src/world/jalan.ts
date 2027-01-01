@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ambilModel, basah, permukaan, salinModel, tekstur } from '../aset';
 import { Karakter, type Gerak } from '../customers/karakter';
 import type { Suara } from '../audio/suara';
-import { CONFIG, type TipePembeli, type ModelOrang } from '../config';
+import { CONFIG, LAMPU, type TipePembeli, type ModelOrang } from '../config';
 
 /** Jalan di depan warung: x sejajar jalan. Lajur dekat ke kanan (+x), lajur jauh ke kiri, sesuai lalu lintas kiri. */
 const UJUNG = 34, LAJUR = [{ z: 9.65, arah: 1 }, { z: 11.8, arah: -1 }] as const;
@@ -25,7 +25,7 @@ const RUPA: Record<JenisMobil, Rupa> = {
 const acak = (a: number, b: number) => a + Math.random() * (b - a);
 const salahSatu = <T>(d: readonly T[]) => d[Math.floor(Math.random() * d.length)];
 
-export const LAMPU = [...[-24, -15, -6.4, 7.2, 16, 25].map((x) => ({ x, z: 7.8, putar: 0 })), ...[-19, -10.5, 2.1, 10.5, 19].map((x) => ({ x, z: 13.15, putar: Math.PI }))];
+export { LAMPU };
 /** Terang jalan di satu titik: dihitung sekali saat mulai, bukan tiap frame. */
 function terang(x: number, z: number) {
   const n = LAMPU.reduce((a, l) => a + Math.exp(-((x - l.x) ** 2 + (z - l.z - (l.putar ? -1 : 1)) ** 2) / 15), 0.8 * Math.exp(-(x * x) / 30 - (z - 5) ** 2 / 9) + (Math.abs(x) < 11 ? 0.55 * Math.exp(-((z - 15) ** 2) / 4) : 0));
@@ -116,6 +116,7 @@ export class Kendaraan {
   }
   /** Jarak dari pusat ke lampu depan. */
   get moncong() { return RUPA[this.jenis].lampu[0]; }
+  get kotak() { const p = this.grup.position, l = RUPA[this.jenis].panjang / 2, d = RUPA[this.jenis].sadel && this.jenis !== 'bentor' ? 0.35 : 0.85; return { x0: p.x - l, x1: p.x + l, z0: p.z - d, z1: p.z + d }; }
   get parkir() { return !!this.mampir?.parkir && this.mampir.tahap === 'diam'; }
   berangkat(lajur: number, mampir: Mampir | null = null) {
     const l = LAJUR[lajur], r = RUPA[this.jenis];
@@ -143,7 +144,7 @@ export class Kendaraan {
     this.tuter.play();
   }
   /** `depan`: kendaraan terdekat di depannya pada lajur yang sama. `redam` 0..1 mengecilkan suara saat pembeli bicara. */
-  perbarui(dt: number, depan: Kendaraan | null, redam: number, lajurKosong: () => boolean, tampak: boolean) {
+  perbarui(dt: number, depan: Kendaraan | null, redam: number, lajurKosong: () => boolean, tampak: boolean, penyeberang: THREE.Vector3) {
     const arah = LAJUR[this.lajur].arah, p = this.grup.position, m = this.mampir, r = RUPA[this.jenis];
     let mau = this.penuh;
     if (depan) {
@@ -151,6 +152,9 @@ export class Kendaraan {
       if (celah < JARAK_AMAN * 2.5) mau = Math.min(mau, depan.laju * Math.max(0, (celah - 1) / JARAK_AMAN));
       if (celah < JARAK_AMAN && depan.laju < 0.3 && Math.random() < dt * CONFIG.jalan.seringKlakson) this.klakson(redam);
     }
+    // Mengerem untuk pemain yang menyeberang.
+    const keOrang = (penyeberang.x - p.x) * arah - r.panjang / 2;
+    if (Math.abs(penyeberang.z - p.z) < 1.5 && keOrang > -0.3 && keOrang < 9) { mau = Math.min(mau, Math.max(0, (keOrang - 1.2) * 1.4)); if (this.laju < 0.3 && Math.random() < dt * CONFIG.jalan.seringKlakson) this.klakson(redam); }
     const kePintu = 4.6 - p.x;
     if (this.ngetem > 0 && kePintu < 7) { mau = Math.min(mau, Math.max(0, kePintu * 1.3)); if (this.laju < 0.4) { mau = 0; this.ngetem -= dt; } }
     let z = this.lajurZ;
@@ -368,6 +372,8 @@ export class Jalan {
   }
 
   senyap() { for (const k of this.kendaraan) k.senyap(); }
+  /** Kendaraan dan gerobak tidak bisa ditembus pemain. */
+  get halang() { const b = this.bakso.posisi; return [...this.kendaraan.filter((k) => k.aktif).map((k) => k.kotak), { x0: b.x - 0.3, x1: b.x + 2.1, z0: b.z - 0.5, z1: b.z + 0.5 }]; }
   reset() { this.pesanan = null; for (const k of this.kendaraan) if (k.mampir) k.berhenti(); }
 
   /**
@@ -387,7 +393,7 @@ export class Jalan {
     return { jemput: () => { mampir.lama = 0; }, parkir: parkir ? PARKIR : null };
   }
 
-  perbarui(dt: number, kamera: THREE.Camera, adaBicara: boolean, orang: THREE.Vector3[]) {
+  perbarui(dt: number, kamera: THREE.Camera, adaBicara: boolean, orang: THREE.Vector3[], pemain: THREE.Vector3) {
     this.pandangan.siapkan(kamera);
     this.redam += ((adaBicara ? CONFIG.jalan.redamSaatBicara : 1) - this.redam) * Math.min(1, dt * 7);
     this.bakso.tahan = !!this.pesanan?.mampir.parkir || this.kendaraan.some((k) => k.mampir?.parkir && k.mampir.tahap !== 'pergi');
@@ -396,7 +402,7 @@ export class Jalan {
       const isi = this.kendaraan.filter((k) => k.aktif && k.lajur === i).sort((a, b) => (b.grup.position.x - a.grup.position.x) * l.arah), diLajur = isi.filter((k) => !k.parkir);
       for (const k of isi) {
         const n = diLajur.indexOf(k), kosong = () => (bx < 0 || bx > 10) && !diLajur.some((o) => o.grup.position.x > k.grup.position.x - 14 && o.grup.position.x < k.grup.position.x + 5);
-        k.perbarui(dt, n > 0 ? diLajur[n - 1] : null, this.redam, kosong, this.pandangan.lihat(k.grup.position, 3.2));
+        k.perbarui(dt, n > 0 ? diLajur[n - 1] : null, this.redam, kosong, this.pandangan.lihat(k.grup.position, 3.2), pemain);
       }
       this.tunda[i] -= dt;
       const akhir = diLajur[diLajur.length - 1], pesan = i === 0 ? this.pesanan : null;
@@ -406,7 +412,7 @@ export class Jalan {
       const siap = this.kendaraan.filter((k) => !k.aktif && k !== this.pesanan?.k);
       if (siap.length && this.kendaraan.filter((k) => k.aktif).length < CONFIG.jalan.maksKendaraan) salahSatu(siap).berangkat(i);
     });
-    const halangan = [...orang, ...this.kendaraan.filter((k) => k.mampir?.parkir && k.grup.position.z < 8.6).map((k) => k.grup.position)];
+    const halangan = [...orang, pemain, ...this.kendaraan.filter((k) => k.mampir?.parkir && k.grup.position.z < 8.6).map((k) => k.grup.position)];
     for (const o of this.orang) o.perbarui(dt, this.pandangan.lihat(o.posisi, 1.4), halangan, () => { if (this.denting.context.state !== 'running') return; if (this.denting.isPlaying) this.denting.stop(); this.denting.setVolume(0.7 * this.redam); this.denting.play(); });
   }
 }

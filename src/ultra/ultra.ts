@@ -16,7 +16,8 @@ const LENSA = {
   fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform vec2 uGeser; uniform float uWaktu; varying vec2 vUv;
     float a1(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     void main(){ vec2 d=vUv-.5; float r=dot(d,d); vec3 c=vec3(0.); float j=a1(gl_FragCoord.xy+uWaktu)-.5;
-      for(int i=0;i<8;i++){ float t=(float(i)+j)/7.-.5; vec2 u=vUv+uGeser*t; vec2 k=d*r*.006; c+=vec3(texture2D(tDiffuse,u+k).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-k).b); }
+      if(dot(uGeser,uGeser)<1e-7){ vec2 k=d*r*.006; c=8.*vec3(texture2D(tDiffuse,vUv+k).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-k).b); }
+      else for(int i=0;i<8;i++){ float t=(float(i)+j)/7.-.5; vec2 u=vUv+uGeser*t; vec2 k=d*r*.006; c+=vec3(textureLod(tDiffuse,u+k,0.).r,textureLod(tDiffuse,u,0.).g,textureLod(tDiffuse,u-k,0.).b); }
       c/=8.; float l=dot(c,vec3(.2126,.7152,.0722));
       c=mix(c, c*vec3(.93,1.,1.09), (1.-smoothstep(0.,.35,l))*.8); c=mix(c,c*vec3(1.05,1.,.94),smoothstep(.4,.9,l));
       c*=1.-.75*smoothstep(.12,.62,r); c+=(a1(gl_FragCoord.xy*.7+fract(uWaktu)*91.)-.5)*.022; gl_FragColor=vec4(c,1.); }`,
@@ -94,7 +95,8 @@ export function pasangUltra(R: THREE.WebGLRenderer, game: Game) {
   for (const p of tiang) { const m = new THREE.Mesh(kerucut, kabut); m.position.copy(p); A.add(m); }
 
   // ---------- Hujan ----------
-  const N = 7000, g = new THREE.InstancedBufferGeometry(), acak = new Float32Array(N * 4).map(() => Math.random());
+  // Hanya di atas jalan dan trotoar (z 6,1 sampai 13,6), karena di luar itu teduh. Kerapatannya sama dengan dulu.
+  const N = 2600, g = new THREE.InstancedBufferGeometry(), acak = new Float32Array(N * 4).map(() => Math.random());
   g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute('acak', new THREE.InstancedBufferAttribute(acak, 4));
@@ -103,9 +105,9 @@ export function pasangUltra(R: THREE.WebGLRenderer, game: Game) {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { uWaktu: BASAH.uWaktu, uLampu: { value: tiang }, uSorot: { value: depan.map(() => new THREE.Vector4()) } },
     vertexShader: /* glsl */ `attribute vec4 acak; uniform float uWaktu; uniform vec3 uLampu[${tiang.length}]; uniform vec4 uSorot[2]; varying float vA; varying vec2 vQ; varying vec3 vW;
-      void main(){ vec3 kotak=vec3(26.,8.,20.); float laju=8.+3.*acak.w; vec3 p=vec3(acak.x,fract(acak.y-uWaktu*laju/8.),acak.z)*kotak;
-        p.xz=mod(p.xz-cameraPosition.xz,kotak.xz)-kotak.xz*.5+cameraPosition.xz; p.x+=p.y*.06;
-        float teduh=step(abs(p.x),4.35)*step(p.z,6.5)*step(p.y,3.2)+step(13.6,p.z)+step(p.z,6.1);
+      void main(){ vec3 kotak=vec3(26.,8.,7.5); float laju=8.+3.*acak.w; vec3 p=vec3(acak.x,fract(acak.y-uWaktu*laju/8.),acak.z)*kotak;
+        p.x=mod(p.x-cameraPosition.x,kotak.x)-kotak.x*.5+cameraPosition.x; p.z+=6.1; p.x+=p.y*.06;
+        float teduh=step(abs(p.x),4.35)*step(p.z,6.5)*step(p.y,3.2);
         vec3 k=normalize(cross(vec3(.06,1.,0.),cameraPosition-p)); float d=length(cameraPosition-p);
         vec3 w=p+k*position.x*min(.0011+.0007*d,.006)+vec3(.06,1.,0.)*position.y*(.16+.05*d)*(.6+.5*acak.w);
         float t=.05; vec3 warna=vec3(.35,.45,.7)*.05; for(int i=0;i<${tiang.length};i++){ vec3 q=p-uLampu[i]; float h=length(q.xz), c=(1.-smoothstep(.2,1.35,h/max(.3,-q.y))); warna+=vec3(1.,.72,.42)*c*2.6/(1.+dot(q,q)*.35); }
@@ -152,11 +154,12 @@ export function pasangUltra(R: THREE.WebGLRenderer, game: Game) {
     kc.projectionMatrixInverse.copy(kc.projectionMatrix).invert();
     const auto = R.shadowMap.autoUpdate, sasaran = R.getRenderTarget();
     R.shadowMap.autoUpdate = false; BASAH.uCerminNyala.value = 0;
+    const tampak = tanpaCermin.map((m) => m.visible);
     tanpaCermin.forEach((m) => (m.visible = false));
     J.basah.forEach((m) => (m.visible = false));
     R.setRenderTarget(cermin); R.clear(); R.render(A, kc); R.setRenderTarget(sasaran);
     J.basah.forEach((m) => (m.visible = true));
-    tanpaCermin.forEach((m) => (m.visible = true));
+    tanpaCermin.forEach((m, i) => (m.visible = tampak[i]));
     R.shadowMap.autoUpdate = auto; BASAH.uCerminNyala.value = 1;
   }
 
@@ -177,6 +180,22 @@ export function pasangUltra(R: THREE.WebGLRenderer, game: Game) {
     [...tanpaCermin].forEach((m) => (m.visible = true));
     R.toneMapping = tm;
     pm.dispose();
+  };
+  // ---------- Yang tidak kelihatan tidak dihitung ulang ----------
+  const pandang = new THREE.Frustum(), mp = new THREE.Matrix4(), jangkau = new THREE.Sphere();
+  const jalanBasah = new THREE.Box3(new THREE.Vector3(-38, -0.1, 2), new THREE.Vector3(38, 0, 15)), ruangHujan = new THREE.Box3(new THREE.Vector3(-60, -0.1, 6), new THREE.Vector3(60, 8, 13.7));
+  const berbayangan: (THREE.PointLight | THREE.SpotLight)[] = [];
+  A.traverse((o) => { if ((o instanceof THREE.PointLight || o instanceof THREE.SpotLight) && o.castShadow) { o.shadow.autoUpdate = false; o.shadow.needsUpdate = true; berbayangan.push(o); } });
+  let hitung = 0;
+  /** Bayangan satu lampu diperbarui per frame, bergiliran; lampu yang cahayanya di luar layar dilewati. */
+  const hemat = () => {
+    K.updateMatrixWorld();
+    pandang.setFromProjectionMatrix(mp.multiplyMatrices(K.projectionMatrix, K.matrixWorldInverse));
+    hitung++;
+    const tampak = berbayangan.filter((l) => pandang.intersectsSphere(jangkau.set(l.position, l.distance * 0.8)));
+    if (tampak.length) tampak[hitung % tampak.length].shadow.needsUpdate = true;
+    hujan.visible = tetes.visible = pandang.intersectsBox(ruangHujan);
+    return pandang.intersectsBox(jalanBasah) && hitung % 2 === 0;
   };
   let yaw = K.rotation.y, pitch = K.rotation.x, lalu = 0;
   const arah = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -221,7 +240,7 @@ export function pasangUltra(R: THREE.WebGLRenderer, game: Game) {
       (lensa.uniforms.uGeser.value as THREE.Vector2).set(THREE.MathUtils.clamp((gy * f * k) / K.aspect, -0.05, 0.05), THREE.MathUtils.clamp(-gp * f * k, -0.05, 0.05));
       lensa.uniforms.uWaktu.value = waktu % 10;
       yaw = e.y; pitch = e.x; lalu = waktu;
-      pantulkan();
+      if (hemat()) pantulkan();
       komposer.render();
     },
   };

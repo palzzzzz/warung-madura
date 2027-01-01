@@ -11,6 +11,8 @@ export class Pemain {
   x = 0; z = 0.9;
   yaw = Math.PI; pitch = -0.08;
   masukan = { maju: 0, kanan: 0, lari: false };
+  /** Pengali kecepatan menoleh, diatur pemain di Settings. */
+  peka = Math.max(0.2, Math.min(3, Number(localStorage.getItem('warung.mouse')) || 1));
   private ayun = 0;
   private tangan = new THREE.Group();
 
@@ -21,10 +23,12 @@ export class Pemain {
   reset() { this.x = 0; this.z = 0.9; this.yaw = Math.PI; this.pitch = -0.08; }
 
   lihat(dx: number, dy: number) {
-    const s = CONFIG.pemain.sensitivitas;
+    const s = CONFIG.pemain.sensitivitas * this.peka;
     this.yaw -= dx * s;
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch - dy * s));
   }
+
+  aturPeka(n: number) { this.peka = n; localStorage.setItem('warung.mouse', String(n)); }
 
   /** Mengembalikan true tiap kali kaki menapak, untuk bunyi langkah. */
   gerak(dt: number, kotak: readonly Kotak[]): boolean {
