@@ -11,6 +11,8 @@ export interface Baris {
   situasi: string; tingkat: Tingkat;
   /** Hanya cocok pada keadaan tertentu, misalnya saat memesan rokok. Kosong = selalu cocok. */
   syarat: string;
+  /** Cocok juga diucapkan saat baru datang, sebagai pengganti sapaan yang belum direkam. */
+  pembuka: boolean;
   /** Naskah rekaman didahulukan daripada naskah yang belum direkam. */
   utama: boolean;
   /** Lama rekaman (detik) saat waktu sensornya ditandai, dan waktu setiap kata kasar di dalamnya. */
@@ -51,12 +53,12 @@ const suaraTokoh = (t: Pembicara): JenisSuara => (t === 'pemain' ? 'pemain' : t 
 /** Naskah adalah satu-satunya sumber teks dialog, jadi balon dan rekaman selalu sama. */
 export const NASKAH = new Map<string, Baris>([
   ...tabel(csvSuara).map((b): Baris => ({
-    id: b.id, tipe: TOKOH[b.tokoh], suara: suaraTokoh(TOKOH[b.tokoh]), teks: b.teks, situasi: b.situasi, tingkat: b.tingkat as Tingkat, syarat: b.syarat, utama: true,
+    id: b.id, tipe: TOKOH[b.tokoh], suara: suaraTokoh(TOKOH[b.tokoh]), teks: b.teks, situasi: b.situasi, tingkat: b.tingkat as Tingkat, syarat: b.syarat, pembuka: b.pembuka === 'ya', utama: true,
     detik: Number(b.detik), sensor: b.sensor.split(' ').filter(Boolean).map((x) => x.split('-').map(Number) as [number, number]),
   })),
   ...tabel(csv).map((b): Baris => ({
     id: b.id, tipe: b.tipe_pembeli as Pembicara, suara: suaraTokoh(b.tipe_pembeli as Pembicara), teks: b.teks, situasi: b.id.slice(b.tipe_pembeli.length + 1).replace(/_\d+$/, ''),
-    tingkat: b.tingkat as Tingkat, syarat: '', utama: false, detik: 0, sensor: [],
+    tingkat: b.tingkat as Tingkat, syarat: '', pembuka: false, utama: false, detik: 0, sensor: [],
   })),
 ].map((b) => [b.id, b]));
 

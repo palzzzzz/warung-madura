@@ -5,7 +5,7 @@ const h = await b.newPage({ viewport: { width: 1366, height: 768 } });
 h.on('pageerror', (e) => console.log('GALAT', e.message)); h.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(m.type(), m.text().slice(0, 300)));
 await h.goto(`${process.env.ALAMAT ?? 'http://localhost:5173'}/?benih=5`); await h.waitForFunction(() => window.__warung, null, { timeout: 20000 });
 await h.evaluate(() => {
-  const W = __warung, g = W.game; W.manual(true); g.kunciMouse = () => {}; g.mulai();
+  const W = __warung, g = W.game; W.manual(true); g.kunciMouse = () => {}; document.querySelector('#menu .play').click(); document.querySelector('#menu').remove();
   window.lihat = (x, y, z, px, pz) => { const p = g.pemain; p.x = px; p.z = pz; const dx = x - px, dz = z - pz; p.yaw = Math.atan2(-dx, -dz); p.pitch = Math.atan2(y - 1.6, Math.hypot(dx, dz)); };
   window.maju = (n) => { for (let i = 0; i < n * 30; i++) g.langkah(1 / 30); W.perender.render(g.adegan, g.pemain.kamera); };
   window.pegang = (...ids) => { g.tangan.isi = ids.map((id) => (id.startsWith('dus:') ? { jenis: 'dus', id: id.slice(4), isi: 6, buka: false, sudut: 0, sayat: 0 } : { jenis: 'barang', id })); g.segarkan(); };

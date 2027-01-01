@@ -96,7 +96,10 @@ export const CONFIG = {
     batasAntre: 0.9,
     batasCeloteh: 0.88,
     dipandangDetik: 7,
-    peluang: { buru: 0.2, keramas: 0.15, ibu: 0.17, judes: 0.1, sopir: 0.08, ucok: 0.07, utang: 0.07, qris: 0.06, curhat: 0.05, bocah: 0.05 } as Record<TipePembeli, number>,
+    // Yang rekamannya belum cocok (keramas, ibu, utang) dijarangkan dulu. Porsi semula: keramas 0.15, ibu 0.17, utang 0.07.
+    peluang: { buru: 0.24, keramas: 0.06, ibu: 0.07, judes: 0.19, sopir: 0.13, ucok: 0.12, utang: 0.03, qris: 0.07, curhat: 0.05, bocah: 0.04 } as Record<TipePembeli, number>,
+    /** Pembeli pertama malam itu dipilih dari sini, supaya yang pertama terdengar adalah rekaman. */
+    pembukaMalam: { jumlah: 2, tipe: ['buru', 'judes', 'sopir', 'ucok'] as TipePembeli[] },
     /** Barang kesukaan tipe tertentu dipesan sekian kali lebih sering. */
     bobotSuka: 5,
     /** `model` adalah tubuh yang dipakai, `baju` 0..1 menggeser warnanya, `skala` tinggi badannya. */
@@ -132,7 +135,7 @@ export const CONFIG = {
     sindirCiut: 0.6, sindirNaik: 0.15, sindirTurun: -0.1, sindirReputasi: -1,
     gasCiut: 0.5, gasNaik: 0.35, gasTurun: -0.25, gasReputasi: -4,
     /** Peluang penjual menyapa duluan, dan peluang mengomentari uang lecek. */
-    peluangSapa: 0.4, peluangUang: 0.35,
+    peluangSapa: 0.6, peluangUang: 0.35,
     ada: 0.08,
     habis: -0.1,
     makasihReputasi: 1,

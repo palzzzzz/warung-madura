@@ -81,12 +81,14 @@ const jagaKelancaran = (ms: number) => {
 };
 const gambar = (detik: number) => (ultra ? ultra.gambar(detik) : perender.render(game.adegan, game.pemain.kamera));
 let lalu = performance.now();
-let manual = false;
+let manual = false, gambarAwal = 0;
 perender.setAnimationLoop((t) => {
   const dt = Math.min(0.05, Math.max(0, (t - lalu) / 1000));
-  if (!manual) jagaKelancaran(t - lalu);
+  if (!manual && game.fase !== 'awal') jagaKelancaran(t - lalu);
   lalu = t;
   if (manual) return; // uji otomatis menjalankan waktunya sendiri
+  // Di belakang menu pembuka warungnya cukup digambar sesekali, supaya siap tanpa membebani laptop.
+  if (game.fase === 'awal' && ++gambarAwal % 20) return;
   game.langkah(dt);
   gambar(t / 1000);
 });

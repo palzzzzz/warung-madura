@@ -189,6 +189,10 @@ describe('naskah', () => {
     expect(n).toBeGreaterThanOrEqual(8); expect(new Set(s).size).toBe(n); expect(NASKAH.get(s[0])!.tingkat).toBe('kasar');
     for (let i = 0; i < 40; i++) expect(NASKAH.get(d.ambil('buru', 'tunggu', 'sopan', r)!)!.tingkat).toBe('sopan');
   });
+  it('kalimat yang sudah direkam didahulukan, juga sebagai sapaan', () => {
+    for (const [t, j] of [['sopir', 'tunggu'], ['judes', 'tunggu'], ['buru', 'sapa'], ['judes', 'sapa'], ['pemain', 'sabar']] as [Pembicara, string][])
+      for (const g of TINGKAT) { const d = new Dek(), ada = d.boleh(t, j, g).some((b) => b.utama); expect(NASKAH.get(d.ambil(t, j, g, acakBenih(3))!)!.utama, `${t} ${j} ${g}`).toBe(ada); }
+  });
   it('semua rekaman yang lolos cek terpasang, dan namanya ada di naskah', () => {
     const pasang = Object.keys(REKAMAN).map((f) => f.split('/').pop()!.slice(0, -4));
     for (const id of pasang) expect(NASKAH.has(id), id).toBe(true);

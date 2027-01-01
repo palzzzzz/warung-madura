@@ -90,7 +90,7 @@ export class Game {
     this.ui.saatOmongan = (t) => this.suara.aturOmongan(t);
     this.ui.saatSensor = (ya) => this.suara.aturSensor(ya);
     this.siapkan();
-    this.ui.awal(() => this.mulai());
+    this.ui.awal(() => this.mulai(), (ya) => this.suara.bunyiHujan(ya));
   }
 
   private siapkan() {
@@ -171,7 +171,8 @@ export class Game {
     if (this.datangLagi > 0) return;
     if (this.antrean.length + this.diJalan.length >= CONFIG.pembeli.maksAntre) { this.datangLagi = 3; return; }
     this.datangLagi = jedaDatang(this.waktu / m.durasiDetik, this.acak);
-    const tipe = pilihTipe(this.acak, SEMUA_TIPE.filter((t) => (t !== 'keramas' || this.sisa('sampo') > 0) && (SEMUA_TIPE.indexOf(t) < 3 || !this.antrean.some((p) => p.tipe === t))));
+    const M = CONFIG.pembeli.pembukaMalam, awal = this.stat.dilayani + this.stat.pergi + this.antrean.length + this.diJalan.length < M.jumlah;
+    const tipe = pilihTipe(this.acak, SEMUA_TIPE.filter((t) => (!awal || M.tipe.includes(t)) && (t !== 'keramas' || this.sisa('sampo') > 0) && (SEMUA_TIPE.indexOf(t) < 3 || !this.antrean.some((p) => p.tipe === t))));
     const D = CONFIG.pembeli.tipe[tipe];
     const pesanan = D.barang.length ? buatPesanan(tipe, this.sisa, this.acak, (id) => (this.laris.includes(id) ? CONFIG.pembeli.bobotLaris : 1) * (D.suka === id ? CONFIG.pembeli.bobotSuka : 1)) : [];
     if (!pesanan) return;

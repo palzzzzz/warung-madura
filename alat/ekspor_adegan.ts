@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 
 /** Membekukan adegan game yang sedang tampil menjadi satu GLB + daftar lampu untuk Blender (lihat render/render.py). Hanya dipakai alat, tidak ikut ke game. */
-export async function eksporAdegan(game: any) {
+export async function eksporAdegan(game: any, tanpaOrang = false) {
+  /** Pose tiap orang (posisi tulang di dunia), dipakai Blender untuk memasang manusia realistis di tempat yang sama. */
+  const orang: { model: string; baju: string; tulang: Record<string, number[]>; depan: number[] }[] = [];
   const akar = new THREE.Scene(), bahan = new Map<string, THREE.MeshStandardMaterial>(), V = new THREE.Vector3(), W = new THREE.Vector3();
   const lampu: { jenis: string; p: number[]; arah?: number[] }[] = [];
   game.adegan.updateMatrixWorld(true);
@@ -30,6 +32,15 @@ export async function eksporAdegan(game: any) {
   game.adegan.traverseVisible((o: any) => {
     for (let a = o; a; a = a.parent) if (a === kamera) return; // tangan pemain
     if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (Math.abs(M.determinant()) > 1e-12) tambah(o, M.premultiply(o.matrixWorld).clone(), o.instanceColor ? (o.getColorAt(i, C), C.clone()) : undefined); }
+    else if (tanpaOrang && o.isSkinnedMesh) {
+      if (o.material.name !== 'kulit') return;
+      const t: Record<string, number[]> = {};
+      for (const b of o.skeleton.bones) t[b.name] = b.getWorldPosition(V).toArray();
+      const c = o.geometry.attributes.color, n: Record<string, number> = {};
+      for (let i = 0; i < c.count; i++) { C.fromBufferAttribute(c, i); const h = { h: 0, s: 0, l: 0 }; C.getHSL(h); if (h.s < 0.2 || h.l < 0.03 || (h.h > 0.02 && h.h < 0.12)) continue; const k = C.getHexString(); n[k] = (n[k] ?? 0) + 1; }
+      orang.push({ model: o.name || o.parent.name, baju: Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '808080', tulang: t, depan: new THREE.Vector3(0, 0, 1).transformDirection(o.skeleton.bones[0].parent!.matrixWorld).toArray() });
+    }
+    else if (tanpaOrang && o.isMesh && (() => { for (let a = o.parent; a; a = a.parent) if (a.isBone) return true; return false; })()) return;
     else if (o.isMesh) tambah(o, o.matrixWorld);
     else if (o.isPointLight) lampu.push({ jenis: 'warung', p: o.getWorldPosition(V).toArray() });
     else if (o.isPoints) {
@@ -40,5 +51,5 @@ export async function eksporAdegan(game: any) {
   const glb = new Uint8Array((await new GLTFExporter().parseAsync(akar, { binary: true })) as ArrayBuffer);
   let s = '';
   for (let i = 0; i < glb.length; i += 32768) s += String.fromCharCode(...glb.subarray(i, i + 32768));
-  return { glb: btoa(s), lampu };
+  return { glb: btoa(s), lampu, orang };
 }

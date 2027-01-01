@@ -11,7 +11,7 @@ const T0 = Date.now(), jejak = (t) => console.log(((Date.now() - T0) / 1000).toF
 jejak('terbuka');
 const sudut = { '1-kasir': [0, 1.45, 6, 0, 0.95], '2-teras': [-1.5, 1.3, 12, 0.6, 5.2], '3-tepi': [9, 1.1, 11.8, -1.5, 6.05], '4-tepi-kanan': [-10, 1.3, 12, 1.5, 6.05], '5-warung': [0, 1.35, 2, 0.8, 5.9], '6-rak': [-1.6, 1.15, -1.7, -0.5, 0.6] };
 const pilih = process.argv.slice(2);
-await h.evaluate(() => { const W = __warung, g = W.game; W.manual(true); g.kunciMouse = () => {}; g.mulai(); for (let i = 0; i < 9000 && !g.depan?.sudahPesan; i++) g.langkah(1 / 30); for (let i = 0; i < 40; i++) g.langkah(1 / 30); });
+await h.evaluate(() => { const W = __warung, g = W.game; W.manual(true); g.kunciMouse = () => {}; document.querySelector('#menu .play').click(); document.querySelector('#menu').remove(); for (let i = 0; i < 9000 && !g.depan?.sudahPesan; i++) g.langkah(1 / 30); for (let i = 0; i < 40; i++) g.langkah(1 / 30); });
 jejak('simulasi siap');
 for (const [n, s] of Object.entries(sudut)) {
   if (pilih.length && !pilih.some((p) => n.startsWith(p))) continue;

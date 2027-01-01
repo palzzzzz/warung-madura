@@ -1,0 +1,20 @@
+// Menu pembuka: nama, Settings, Cara main, latar bergerak, lalu Play masuk ke warung. Pakai: bash uji/server.sh node uji/menu.mjs
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const h = await b.newPage({ viewport: { width: 1366, height: 768 } }), galat = [];
+h.on('pageerror', (e) => galat.push(e.message)); h.on('console', (m) => m.type() === 'error' && galat.push(m.text()));
+const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; }, foto = (n) => h.screenshot({ path: `uji/hasil/menu-${n}.png` });
+await h.goto(`${process.env.ALAMAT}/?benih=5`); await h.waitForSelector('#menu .play'); await h.waitForFunction(() => [...document.querySelectorAll('#menu img')].every((i) => i.complete && i.naturalWidth)); await h.evaluate(() => document.fonts.ready);
+const geser = () => h.evaluate(() => ['.latar', '.orang'].map((s) => new DOMMatrix(getComputedStyle(document.querySelector('#menu ' + s)).transform).m41));
+await h.waitForTimeout(600); const g1 = await geser(); await foto('1-awal'); await h.waitForTimeout(5000); const g2 = await geser();
+cek('latar dan karakter bergeser', Math.abs(g1[0] - g2[0]) > 4 && Math.abs(g1[1] - g2[1]) > 4, JSON.stringify([g1, g2].map((x) => x.map(Math.round))));
+const fps = await h.evaluate(() => new Promise((ok) => { const t = []; const f = (n) => { t.push(n); t.length < 121 ? requestAnimationFrame(f) : ok(120000 / (t.at(-1) - t[0])); }; requestAnimationFrame(f); })); cek('menu lancar', fps > 50, fps.toFixed(1));
+const tepi = await h.evaluate(async () => { const el = document.querySelector('#menu .latar'), i = el.querySelector('img'), a = el.getAnimations()[0]; a.pause(); let ok = true; for (const t of [0, 24000 - 1]) { a.currentTime = t; const r = i.getBoundingClientRect(); ok &&= r.left <= 0 && r.right >= innerWidth && r.top <= 0 && r.bottom >= innerHeight; } a.play(); return ok; }); cek('tepi foto tidak pernah kelihatan', tepi);
+await h.getByRole('button', { name: 'Settings' }).click(); await h.waitForTimeout(200); cek('Settings terbuka', await h.getByText('Omongan pembeli').isVisible()); await foto('2-settings'); await h.keyboard.press('Escape'); await h.waitForTimeout(100); cek('Esc menutup Settings', await h.locator('#panel').isHidden());
+await h.getByRole('button', { name: 'Cara main' }).click(); await h.waitForTimeout(200); await foto('3-cara'); await h.getByRole('button', { name: 'Kembali' }).click();
+await h.locator('#nama').fill('<b>Cak Evan & "kawan" panjang sekali'); cek('nama dibatasi', (await h.locator('#nama').inputValue()).length <= 16); await h.locator('#nama').fill('Cak  Evan'); await h.keyboard.press('E');
+await h.locator('#nama').fill('Cak Evan'); await h.getByRole('button', { name: 'Play' }).click(); await h.waitForTimeout(650); await foto('4-masuk'); await h.waitForTimeout(1500); await foto('5-dalam');
+const s = await h.evaluate(() => ({ fase: __warung.game.fase, kunci: !!document.pointerLockElement, menu: !!document.querySelector('#menu'), nama: localStorage.getItem('warung.nama') })); cek('langsung main di dalam warung', s.fase === 'main' && s.kunci && !s.menu && s.nama === 'Cak Evan', JSON.stringify(s));
+await h.evaluate(() => document.exitPointerLock()); await h.waitForTimeout(300); cek('nama muncul saat jeda', await h.getByText('Cak Evan').isVisible()); await foto('6-jeda');
+await h.setViewportSize({ width: 390, height: 780 }); await h.reload(); await h.waitForSelector('#menu .play'); await h.waitForTimeout(1200); await foto('7-hp'); cek('nama diingat', (await h.locator('#nama').inputValue()) === 'Cak Evan');
+console.log('galat', JSON.stringify(galat)); await b.close();

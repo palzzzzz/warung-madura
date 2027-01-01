@@ -1,6 +1,7 @@
 import { CONFIG, type IdBarang } from '../config';
 import { TINGKAT, type Tingkat } from '../audio/naskah';
 import { gantiMutu, ULTRA } from '../ultra/mode';
+import { bukaMenu, namaPemain } from './menu';
 import { rupiah } from '../economy/uang';
 import { perIsi, type Pegangan } from '../economy/stok';
 
@@ -159,16 +160,21 @@ export class Ui {
     this.pasangPilihan(p, [{ ...tombol, utama: true }]);
     this.tombol.delete('1');
   }
-  awal(mulai: () => void) {
-    this.penuh(`<h1>Warung Madura 24 Jam</h1><p>Layani pembeli sampai jam 4 pagi. Jangan sampai kas habis atau reputasi 0.</p>
+  /** Menu pembuka; settings dan cara main dibuka di atasnya. */
+  awal(mulai: () => void, hujan: (ya: boolean) => void) {
+    const tutup = () => this.tutup(), kembali = { teks: 'Kembali', aksi: tutup };
+    bukaMenu({ main: mulai, hujan, settings: () => { this.penuh('<h2>Settings</h2>', kembali); this.tombol.set('Escape', tutup); }, cara: () => {
+      const p = this.buka(`<div class="cara"><h2>Cara main</h2><p>Layani pembeli sampai jam 4 pagi. Jangan sampai kas habis atau reputasi 0.</p>
       <table><tr><td>Jalan / jalan cepat</td><td>WASD / Shift</td></tr><tr><td>Melihat</td><td>Mouse</td></tr><tr><td>Ambil barang</td><td>Klik kiri</td></tr><tr><td>Taruh barang</td><td>Klik kanan</td></tr><tr><td>Buka atau lipat dus</td><td>Tahan E</td></tr><tr><td>Susun isi dus ke rak</td><td>Tahan klik kiri</td></tr><tr><td>Serahkan, terima uang</td><td>E</td></tr><tr><td>Kembalikan ke tempat asal</td><td>Q</td></tr><tr><td>Bicara ke pembeli</td><td>Tahan V</td></tr><tr><td>Jeda</td><td>Esc</td></tr></table>
-      <p>Rak bisa kosong. Buka dus di gudang belakang, angkat dengan E, lalu susun isinya ke rak. Kardus kosong bisa dijual ke tukang rongsok.</p>`, { teks: 'Mulai', aksi: mulai });
+      <p>Rak bisa kosong. Buka dus di gudang belakang, angkat dengan E, lalu susun isinya ke rak. Kardus kosong bisa dijual ke tukang rongsok.</p><div class="tombol pilihan"></div></div>`, false);
+      this.pasangPilihan(p, [{ ...kembali, utama: true }]); this.tombol.delete('1'); this.tombol.set('Escape', tutup);
+    } });
   }
-  jeda(lanjut: () => void) { this.penuh('<h2>Jeda</h2><p>Warung menunggumu.</p>', { teks: 'Lanjut', aksi: lanjut }); }
+  jeda(lanjut: () => void) { this.penuh(`<h2>Jeda</h2><p>Warung menunggumu, ${namaPemain()}.</p>`, { teks: 'Lanjut', aksi: lanjut }); }
   laporan(l: Laporan, lagi: () => void) {
     const untung = l.omzet + l.kardus - l.modal - l.operasional;
     const b = (k: string, v: string) => `<tr><td>${k}</td><td>${v}</td></tr>`;
-    this.penuh(`<h1>${l.judul}</h1><p>${l.alasan}</p><table>
+    this.penuh(`<h1>${l.judul}</h1><p>${l.alasan} Penjaga malam ini: <b>${namaPemain()}</b>.</p><table>
       ${b('Pembeli dilayani', String(l.dilayani))}${b('Pembeli pergi', String(l.pergi))}
       ${b('Uang masuk', rupiah(l.omzet))}${b('Jual kardus bekas', rupiah(l.kardus))}${b('Modal barang terjual', rupiah(-l.modal))}${b('Listrik dan sewa', rupiah(-l.operasional))}
       ${l.utang ? b('Utang tercatat (belum dibayar)', rupiah(l.utang)) : ''}${l.hilang ? b('Rugi maling dan QRIS palsu', rupiah(-l.hilang)) : ''}

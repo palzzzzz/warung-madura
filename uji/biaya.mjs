@@ -4,7 +4,7 @@ const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--u
 const h = await b.newPage({ viewport: { width: 1366, height: 768 } });
 await h.goto(`${process.env.ALAMAT}/?benih=5${process.argv[2] ? '&coba' : ''}`); await h.waitForFunction(() => window.__warung);
 console.log(JSON.stringify(await h.evaluate(async () => {
-  const W = __warung, g = W.game, R = W.perender, gl = R.getContext(), px = new Uint8Array(4); W.manual(true); g.kunciMouse = () => {}; g.mulai();
+  const W = __warung, g = W.game, R = W.perender, gl = R.getContext(), px = new Uint8Array(4); W.manual(true); g.kunciMouse = () => {}; document.querySelector('#menu .play').click(); document.querySelector('#menu').remove();
   for (let i = 0; i < 9000 && g.antrean.length < 4; i++) { g.antrean.forEach((p) => (p.kesabaran = 1)); g.waktu = Math.min(g.waktu, 78); g.langkah(1 / 30); }
   g.jawab('maling'); for (let i = 0; i < 40; i++) g.langkah(1 / 30); g.pemain.x = -0.4; g.pemain.z = 0.2; g.pemain.yaw = Math.PI; g.pemain.pitch = -0.08; g.pemain.pasangKamera();
   const gambar = (n = 40) => { const t = performance.now(); for (let i = 0; i < n; i++) { R.render(g.adegan, g.pemain.kamera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - t) / n).toFixed(2); };

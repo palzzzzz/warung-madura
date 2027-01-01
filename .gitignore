@@ -1,8 +1,11 @@
 node_modules
 dist
+__pycache__/
 uji/hasil
 .venv-blender/
 render/adegan.*
+render/realistis.*
+render/*.blend*
 render/hasil/
 warung-render.tar.gz
 suara/mentah/

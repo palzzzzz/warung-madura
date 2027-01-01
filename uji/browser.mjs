@@ -18,11 +18,11 @@ await h.waitForFunction(() => window.__warung);
 if (mode === 'paketA') {
   const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; };
   await foto('0-menu');
-  await h.getByRole('button', { name: 'Tes suara' }).click();
+  await h.getByRole('button', { name: 'Settings' }).click(); await h.getByRole('button', { name: 'Tes suara' }).click();
   await h.waitForTimeout(600);
   const keras = () => h.evaluate(async () => { const l = __warung.game.suara.pendengar, a = l.context.createAnalyser(); a.fftSize = 2048; l.filter.connect(a); const x = new Float32Array(2048); let m = 0; for (let i = 0; i < 75 && (i < 15 || m < 0.1); i++) { await new Promise((r) => setTimeout(r, 40)); a.getFloatTimeDomainData(x); for (const v of x) m = Math.max(m, Math.abs(v)); } return m; });
   let k = await keras(); cek('tes suara berbunyi', k > 0.1, k.toFixed(2));
-  await h.getByRole('button', { name: 'Mulai', exact: true }).click(); await h.waitForTimeout(400);
+  await h.getByRole('button', { name: 'Kembali' }).click(); await h.getByRole('button', { name: 'Play', exact: true }).click(); await h.waitForTimeout(400);
   const baca = () => h.evaluate(() => { const g = __warung.game; return { fase: g.fase, tangan: g.tangan.isi.map((x) => x.jenis + ':' + x.id), meja: g.meja, lepas: g.dunia.lepas.length, rak: { ...g.stok.rak }, calon: g.calon && { j: g.calon.jenis, m: g.calon.muat }, kunci: !!document.pointerLockElement, rep: g.reputasi }; });
   const arah = async (x, y, z, px, pz) => { await h.evaluate(([x, y, z, px, pz]) => { const p = __warung.game.pemain; p.x = px; p.z = pz; const dx = x - px, dz = z - pz; p.yaw = Math.atan2(-dx, -dz); p.pitch = Math.atan2(y - 1.6, Math.hypot(dx, dz)); }, [x, y, z, px, pz]); await h.waitForTimeout(120); };
   const klik = async (button) => { await h.mouse.down({ button }); await h.mouse.up({ button }); await h.waitForTimeout(60); };
@@ -59,7 +59,7 @@ if (mode === 'paketA') {
 } else if (mode === 'dus') {
   // Alur dus dengan tombol dan mouse sungguhan, dari gudang sampai kardusnya terjual.
   const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; };
-  await h.getByRole('button', { name: 'Mulai', exact: true }).click(); await h.waitForTimeout(400);
+  await h.getByRole('button', { name: 'Play', exact: true }).click(); await h.waitForTimeout(1900);
   await h.evaluate(() => { const g = __warung.game; g.datangLagi = 999; g.stok.rak.mi = 0; g.stok.rak.sampo = 7; });
   const S = () => h.evaluate(() => { const g = __warung.game, t = g.tangan.isi[0]; return { t: t && { ...t }, n: g.tangan.isi.length, mi: g.stok.rak.mi, sampo: g.stok.rak.sampo, dusMi: g.stok.dus.mi.map((d) => [d.buka, d.isi, d.sayat]), lepas: g.dunia.lepas.map((l) => l.isi.jenis), kas: g.kas }; });
   const arah = async (x, y, z, px, pz) => { await h.evaluate(([x, y, z, px, pz]) => { const p = __warung.game.pemain; p.x = px; p.z = pz; const dx = x - px, dz = z - pz; p.yaw = Math.atan2(-dx, -dz); p.pitch = Math.atan2(y - 1.6, Math.hypot(dx, dz)); }, [x, y, z, px, pz]); await h.waitForTimeout(100); };
@@ -80,8 +80,8 @@ if (mode === 'paketA') {
   await h.mouse.down(); await h.mouse.up(); await h.waitForTimeout(80); s = await S(); cek('sachet disobek satu per satu', s.sampo === 9 && s.t?.jenis === 'barang');
 } else if (mode === 'suara') {
   const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; };
-  await h.locator('[data-tingkat=kasar]').click(); await foto('0-menu'); cek('Kasar terpilih dan sensor bisa dinyalakan', await h.evaluate(() => document.querySelector('[data-tingkat=kasar]').ariaPressed === 'true' && !document.querySelector('#sensor').disabled));
-  await h.getByRole('button', { name: 'Mulai', exact: true }).click(); await h.waitForTimeout(200);
+  await h.getByRole('button', { name: 'Settings' }).click(); await h.locator('[data-tingkat=kasar]').click(); await foto('0-menu'); cek('Kasar terpilih dan sensor bisa dinyalakan', await h.evaluate(() => document.querySelector('[data-tingkat=kasar]').ariaPressed === 'true' && !document.querySelector('#sensor').disabled));
+  await h.getByRole('button', { name: 'Kembali' }).click(); await h.getByRole('button', { name: 'Play', exact: true }).click(); await h.waitForTimeout(200);
   await h.evaluate(async () => {
     const W = __warung, g = W.game; W.manual(true); g.kunciMouse = () => {}; g.datangLagi = 1e9; g.malingDatang = 1e9; g.rongsokKe = 9;
     const { Pembeli } = await import('/src/customers/pembeli.ts'); window.kata = [];
@@ -119,7 +119,7 @@ if (mode === 'paketA') {
   const c = await main(() => { const r = [...__warung.game.suara.rekaman.keys()]; return { n: r.length, salah: r.filter((k) => /^(ibu|keramas|utang|mas_keramas|tukang_utang|buru_|maling_01)/.test(k)) }; }); cek('hanya rekaman yang benar yang terpakai', c.n === 95 && !c.salah.length, JSON.stringify(c));
 } else if (mode === 'paketC') {
   const cek = (n, ok, info = '') => { console.log(ok ? 'LOLOS' : 'GAGAL', n, info); if (!ok) process.exitCode = 1; };
-  await h.getByRole('button', { name: 'Mulai', exact: true }).click(); await h.waitForTimeout(300);
+  await h.getByRole('button', { name: 'Play', exact: true }).click(); await h.waitForTimeout(300);
   // Arah dan jarak: satu mobil diam di tiap sisi, diukur per telinga.
   const ukur = (x, z) => h.evaluate(async ([x, z]) => {
     const g = __warung.game, l = g.suara.pendengar, c = l.context; __warung.manual(true); g.jalan.kendaraan.forEach((k) => k.berhenti());
@@ -156,14 +156,14 @@ if (mode === 'paketA') {
   cek('pembeli datang naik kendaraan', r.turun >= 10 && r.minta - r.turun <= 1, JSON.stringify(r)); cek('ketujuh jenis kendaraan lewat', r.jenis.length === 7); cek('tidak ada kendaraan bertumpuk', r.tabrak === 0); cek('motor tidak menembus gerobak bakso', r.gerobak > 0.9);
 } else if (mode === 'ramai') {
   // FPS terberat: antrean penuh, dua warga berlari, menghadap teras.
-  await h.evaluate(() => { const W = __warung, g = W.game; g.kunciMouse = () => {}; g.mulai(); W.manual(true); for (let i = 0; i < 9000 && g.antrean.length < 4; i++) { g.antrean.forEach((p) => (p.kesabaran = 1)); g.waktu = Math.min(g.waktu, 78); g.langkah(1 / 30); } g.jawab('maling'); W.manual(false); g.pemain.x = -0.4; g.pemain.z = 0.2; });
-  await h.waitForTimeout(1500);
+  await h.evaluate(() => { const W = __warung, g = W.game; g.kunciMouse = () => {}; document.querySelector('#menu .play').click(); document.querySelector('#menu').remove(); W.manual(true); for (let i = 0; i < 9000 && g.antrean.length < 4; i++) { g.antrean.forEach((p) => (p.kesabaran = 1)); g.waktu = Math.min(g.waktu, 78); g.langkah(1 / 30); } g.jawab('maling'); W.manual(false); g.pemain.x = -0.4; g.pemain.z = 0.2; });
+  await h.waitForTimeout(2200);
   const r = await h.evaluate(() => new Promise((ok) => { const t = []; const f = (n) => { __warung.game.antrean.forEach((p) => (p.kesabaran = 1)); t.push(n); if (t.length < 301) return requestAnimationFrame(f); const d = t.slice(1).map((x, i) => x - t[i]).sort((a, c) => a - c), i = __warung.perender.info; ok({ fps: +(300000 / (t[300] - t[0])).toFixed(1), p95: +d[285].toFixed(1), orang: __warung.game.antrean.length + __warung.game.warga.length, rasio: __warung.perender.getPixelRatio(), draw: i.render.calls, segitiga: i.render.triangles }); }; requestAnimationFrame(f); }));
   console.log(r.fps > 55 ? 'LOLOS' : 'GAGAL', 'FPS saat ramai', JSON.stringify(r)); await foto('1');
 } else {
   const hasil = await h.evaluate(async (diam) => {
     const W = __warung, g = W.game, DT = 1 / 60, catatan = [], hitung = { tawar: 0, tenang: 0, isiUlang: 0, lipat: 0, jualKardus: 0, macet: 0 };
-    W.manual(true); g.kunciMouse = () => {}; g.mulai();
+    W.manual(true); g.kunciMouse = () => {}; document.querySelector('#menu .play').click(); document.querySelector('#menu').remove();
     const jenis = Object.keys(g.stok.rak), total0 = Object.fromEntries(jenis.map((i) => [i, g.stok.tersedia(i)])), jual = Object.fromEntries(jenis.map((i) => [i, 0]));
     const serahAsli = g.serahkan.bind(g); g.serahkan = (p) => { p.pesanan.forEach((i) => jual[i]++); serahAsli(p); }; let dicuri = 0; hitung.tipe = {}; const lepasAsli = g.lepas.bind(g); g.lepas = (p, j, k) => { hitung.tipe[`${p.tipe}:${j}`] = (hitung.tipe[`${p.tipe}:${j}`] ?? 0) + 1; lepasAsli(p, j, k); }; const malingAsli = g.perbaruiMaling.bind(g); g.perbaruiMaling = (dt) => { const a = g.stok.rak.mi; malingAsli(dt); dicuri += a - g.stok.rak.mi; }; const tangkapAsli = g.tangkap.bind(g); g.tangkap = (m) => { dicuri -= m.bawaan; tangkapAsli(m); };
     let n = 0; const main = () => g.fase === 'main';

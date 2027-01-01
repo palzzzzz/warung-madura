@@ -39,7 +39,7 @@ export class Suara {
     if (this.ctx.state !== 'running') void this.ctx.resume();
     if (this.sudahMuat) return;
     this.sudahMuat = true;
-    if (ULTRA) this.hujan();
+    if (ULTRA) this.hujan(0.035);
     this.siapkan('pemain'); this.siapkan('warga');
   }
   /** Mengambil rekaman satu tokoh sebelum ia bicara. File baru di folder `suara` langsung terpakai asal namanya sama dengan id di naskah. */
@@ -151,14 +151,21 @@ export class Suara {
     const w = 2 * Math.PI;
     return this.racik('#mesin', 1, (t) => [1, 2, 3, 4, 6].reduce((a, k) => a + Math.sin(w * 46 * k * t + k) / k, 0) * 0.2 * (1 + 0.35 * Math.sin(w * 23 * t)) + Math.sin(w * 311 * t + 3 * Math.sin(w * 97 * t)) * 0.05);
   }
-  /** Gerimis di atap terpal: desis halus berulang, sengaja jauh lebih pelan dari suara orang. */
-  private hujan() {
+  private hujanMenu: (() => void) | null = null;
+  /** Hujan di menu pembuka; dipanggil setelah pemain mengklik sesuatu. */
+  bunyiHujan(ya: boolean) {
+    if (ya && !this.hujanMenu) { void this.ctx.resume(); this.hujanMenu = this.hujan(0.16); }
+    if (!ya) { this.hujanMenu?.(); this.hujanMenu = null; }
+  }
+  /** Gerimis di atap terpal: desis halus berulang, sengaja jauh lebih pelan dari suara orang. Mengembalikan cara menghentikannya. */
+  private hujan(keras: number) {
     let a = 0, b = 0;
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), n = 6 * HZ;
     s.buffer = this.racik('#hujan', 6, (t) => { const r = Math.random() * 2 - 1; a += (r - a) * 0.35; b += (r - b) * 0.03; return ((a - b) * 0.6 + (Math.random() < 0.0012 ? r * 0.9 : 0)) * Math.min(1, t * 8, (n / HZ - t) * 8) ** 0.5; });
-    s.loop = true; g.gain.value = 0.035;
+    s.loop = true; g.gain.value = keras;
     s.connect(g).connect(this.pendengar.getInput());
     s.start();
+    return () => { const t = this.ctx.currentTime; g.gain.setValueAtTime(keras, t); g.gain.linearRampToValueAtTime(0, t + 0.6); s.stop(t + 0.7); };
   }
   klakson() { return this.racik('#klakson', 0.5, (t) => (t < 0.12 || (t > 0.18 && t < 0.42) ? [392, 494].reduce((a, f) => a + [1, 3, 5].reduce((x, k) => x + Math.sin(2 * Math.PI * f * k * t) / k, 0), 0) * 0.3 : 0)); }
   ting() { return this.racik('#ting', 1, (t) => [0, 0.18, 0.36].reduce((a, m) => (t < m ? a : a + Math.sin(2 * Math.PI * 1870 * (t - m)) * Math.exp(-(t - m) * 14)), 0) * 0.4); }
