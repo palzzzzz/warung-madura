@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TAJAM } from './mode';
 import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js';
 
 const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
@@ -31,11 +32,11 @@ export class AdeganBersudut extends Pass {
       uniforms: { tW: { value: this.rt.texture }, tA: { value: this.rtAo.texture }, tD: { value: this.rt.depthTexture }, uBalik: { value: new THREE.Matrix4() }, uPx: { value: new THREE.Vector2() } },
       vertexShader: VS,
       fragmentShader: `${umum} uniform sampler2D tW,tA;
-        void main(){ float z=posisi(vUv).z, s=0., j=0.; for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){ vec2 u=vUv+vec2(x,y)*uPx*2.4; float w=exp(-abs(posisi(u).z-z)*9./max(1.,-z*.35)); s+=texture2D(tA,u).r*w; j+=w; }
+        void main(){ float z=posisi(vUv).z, s=0., j=0.; for(int x=-${TAJAM ? 2 : 1};x<=${TAJAM ? 2 : 1};x++) for(int y=-${TAJAM ? 2 : 1};y<=${TAJAM ? 2 : 1};y++){ vec2 u=vUv+vec2(x,y)*uPx*${TAJAM ? '1.2' : '2.4'}; float w=exp(-abs(posisi(u).z-z)*9./max(1.,-z*.35)); s+=texture2D(tA,u).r*w; j+=w; }
           vec3 c=texture2D(tW,vUv).rgb; float terang=dot(c,vec3(.3,.6,.1)), a=mix(s/j,1.,smoothstep(.7,2.,terang)); gl_FragColor=vec4(c*mix(vec3(a),vec3(1.),vec3(.12,.05,0.)*(1.-a)),1.); }`,
     }));
   }
-  override setSize(l: number, t: number) { this.rt.setSize(l, t); this.rtAo.setSize(Math.ceil(l / 2), Math.ceil(t / 2)); for (const q of [this.ao, this.gabung]) (q.material as THREE.ShaderMaterial).uniforms.uPx.value.set(1 / l, 1 / t); }
+  override setSize(l: number, t: number) { this.rt.setSize(l, t); this.rtAo.setSize(Math.ceil(l / (TAJAM ? 1 : 2)), Math.ceil(t / (TAJAM ? 1 : 2))); for (const q of [this.ao, this.gabung]) (q.material as THREE.ShaderMaterial).uniforms.uPx.value.set(1 / l, 1 / t); }
   override render(R: THREE.WebGLRenderer, tulis: THREE.WebGLRenderTarget) {
     R.setRenderTarget(this.rt); R.clear(); R.render(this.adegan, this.kamera);
     const a = (this.ao.material as THREE.ShaderMaterial).uniforms;

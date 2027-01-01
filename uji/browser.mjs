@@ -221,7 +221,7 @@ if (mode === 'paketA') {
   console.log(mode, benih, JSON.stringify(hasil));
   await h.evaluate(() => __warung.manual(false));
   await h.waitForTimeout(200); await foto(`laporan-${benih}`);
-  await h.getByRole('button', { name: 'Main lagi' }).click();
+  { const t = Date.now(); await h.getByRole('button', { name: 'Main lagi' }).click({ timeout: 80000 }); console.log('klik Main lagi', Date.now() - t, 'ms'); } // dua bot sekaligus bisa membuat laptop lambat
   console.log('main lagi', await h.evaluate(() => { const g = __warung.game; return [g.fase, g.waktu, g.kas, g.antrean.length]; }));
 }
 console.log('galat', galat);

@@ -7,6 +7,7 @@ import type { Game } from '../game';
 import { LAMPU } from '../world/jalan';
 import { BASAH, DERAU } from './bahan';
 import { AdeganBersudut } from './sudut';
+import { TAJAM } from './mode';
 
 const JALAN_Y = -0.06;
 /** Efek kamera sesudah gambar jadi: blur gerak saat menoleh, tepi lensa, vinyet, dan butir film. */
@@ -193,9 +194,10 @@ export function pasangUltra(R: THREE.WebGLRenderer, game: Game) {
     pandang.setFromProjectionMatrix(mp.multiplyMatrices(K.projectionMatrix, K.matrixWorldInverse));
     hitung++;
     const tampak = berbayangan.filter((l) => pandang.intersectsSphere(jangkau.set(l.position, l.distance * 0.8)));
-    if (tampak.length) tampak[hitung % tampak.length].shadow.needsUpdate = true;
+    if (TAJAM) tampak.forEach((l) => (l.shadow.needsUpdate = true));
+    else if (tampak.length) tampak[hitung % tampak.length].shadow.needsUpdate = true;
     hujan.visible = tetes.visible = pandang.intersectsBox(ruangHujan);
-    return pandang.intersectsBox(jalanBasah) && hitung % 2 === 0;
+    return pandang.intersectsBox(jalanBasah) && (TAJAM || hitung % 2 === 0);
   };
   let yaw = K.rotation.y, pitch = K.rotation.x, lalu = 0;
   const arah = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ');

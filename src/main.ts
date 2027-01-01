@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { Game } from './game';
 import { acakBenih } from './acak';
 import { muatAset } from './aset';
-import { ULTRA } from './ultra/mode';
+import { MUTU, TAJAM, ULTRA } from './ultra/mode';
+import { PengaturRasio } from './rasio';
 
 await muatAset();
 
@@ -14,9 +15,9 @@ const perender = new THREE.WebGLRenderer({ canvas: kanvas, antialias: !ULTRA, po
 const info = perender.getContext().getExtension('WEBGL_debug_renderer_info'), kartu = info ? String(perender.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
 game.ui.kartu = (/ANGLE \([^,]*, (.*?)(?: \(0x| Direct3D|, |\)$)/.exec(kartu)?.[1] ?? kartu).replace(/[<>&]/g, '');
 const BATAS_RASIO = Math.min(devicePixelRatio, ULTRA ? 0.6 : 0.85); // mode Ringan tidak pernah di bawah 85%
-// Ultra dibatasi sekitar 2,3 juta titik: layar 2K dan 4K tidak perlu digambar penuh supaya tetap tajam.
-let rasio = ULTRA ? Math.min(devicePixelRatio, 1.5, Math.sqrt(2.3e6 / (innerWidth * innerHeight))) : Math.min(devicePixelRatio, 1.5);
-perender.setPixelRatio(rasio);
+// Ultra Lancar dibatasi sekitar 2,3 juta titik: layar 2K dan 4K tidak perlu digambar penuh supaya tetap tajam.
+const pengatur = new PengaturRasio(TAJAM ? Math.min(devicePixelRatio, 2) : ULTRA ? Math.min(devicePixelRatio, 1.5, Math.sqrt(2.3e6 / (innerWidth * innerHeight))) : Math.min(devicePixelRatio, 1.5), BATAS_RASIO, MUTU);
+perender.setPixelRatio(pengatur.rasio);
 
 /** Mode Ultra punya jalur gambar sendiri; kodenya hanya dimuat kalau dipilih. */
 const ultra = ULTRA ? (await import('./ultra/ultra')).pasangUltra(perender, game) : null;
@@ -24,7 +25,7 @@ const ukur = () => {
   perender.setSize(innerWidth, innerHeight, false);
   game.pemain.kamera.aspect = innerWidth / innerHeight;
   game.pemain.kamera.updateProjectionMatrix();
-  ultra?.ukur(innerWidth, innerHeight, rasio);
+  ultra?.ukur(innerWidth, innerHeight, pengatur.rasio);
 };
 addEventListener('resize', ukur);
 ukur();
@@ -34,7 +35,7 @@ if (ultra) {
   m.style.cssText = 'z-index:99;background:#0d1020';
   await ultra.siapkan();
   // Gambar pertama ditunggu sampai kartu grafis benar-benar selesai. Kalau menu muncul lebih dulu, layar bisa membeku
-  // puluhan detik sesudah Play, dan pernah membuat tab Chrome mati.
+  // puluhan detik sesudah Play.
   const gl = perender.getContext() as WebGL2RenderingContext;
   for (let i = 0; i < 4; i++) {
     ultra.gambar(i / 30);
@@ -86,16 +87,12 @@ addEventListener('keyup', (e) => { if (e.code === 'KeyV') game.selesaiBicara(); 
 addEventListener('blur', () => { tekan.clear(); terapkan(); game.lepasE(); game.lepasKlik(); game.selesaiBicara(); game.jeda(); });
 
 // ---------- Putaran utama ----------
-/** Laptop yang tersendat menurunkan resolusi sedikit demi sedikit, supaya geraknya tetap mulus. */
-let lamaFrame = 0, jumlahFrame = 0, sudahSaran = false;
+/** Laptop yang tersendat menurunkan resolusi sedikit demi sedikit, supaya geraknya tetap mulus; Ultra menaikkannya lagi kalau sanggup. */
+let sudahSaran = false;
 const jagaKelancaran = (ms: number) => {
-  if (ms > (ULTRA ? 1000 : 200) || game.fase !== 'main') { lamaFrame = jumlahFrame = 0; return; } // tab baru dibuka lagi atau sedang di menu
-  lamaFrame += ms;
-  if (++jumlahFrame < 120 && !(ULTRA && lamaFrame > 2000)) return;
-  const rata = lamaFrame / jumlahFrame;
-  if (rata > 19 && rasio > BATAS_RASIO) { rasio = Math.max(BATAS_RASIO, rasio * (ULTRA ? Math.max(0.75, Math.min(0.94, Math.sqrt(17 / rata))) : 0.94)); perender.setPixelRatio(rasio); ukur(); }
-  else if (ULTRA && rata > 33 && !sudahSaran) { sudahSaran = true; game.ui.pesan('Ultra masih berat di laptop ini. Tekan Esc, lalu ganti gambar ke Ringan.', 'buruk'); }
-  lamaFrame = jumlahFrame = 0;
+  if (game.fase !== 'main') return pengatur.jeda();
+  if (pengatur.catat(ms)) { perender.setPixelRatio(pengatur.rasio); ukur(); }
+  if (pengatur.mentok && !sudahSaran) { sudahSaran = true; game.ui.pesan(`Ultra masih berat di laptop ini. Tekan Esc, lalu ganti gambar ke ${TAJAM ? 'Ultra Lancar atau ' : ''}Ringan.`, 'buruk'); }
 };
 const gambar = (detik: number) => (ultra ? ultra.gambar(detik) : perender.render(game.adegan, game.pemain.kamera));
 let lalu = performance.now();

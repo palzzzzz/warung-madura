@@ -37,7 +37,7 @@ label{display:flex;gap:12px;align-items:center;margin-top:14px}input[type=range]
 #petunjuk:not(:empty) { background: rgb(20 16 40 / 0.72); border-radius: 8px; padding: 4px 10px; }
 
 @media(min-width:760px){.kartu:has(.omongan),.kartu:has(.cara){width:720px;padding:16px 26px}:is(.kartu:has(.omongan),.cara) tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}:is(.kartu:has(.omongan),.cara) tr{display:flex;justify-content:space-between;border-bottom:1px solid #33231a22}:is(.kartu:has(.omongan),.cara) td{border:0;padding:3px 0}.kartu:has(.omongan) h1{font-size:26px}}
-.omongan{border:1px solid #33231a33;border-radius:10px;margin:12px 0 0;padding:4px 12px 10px}.omongan legend{font-weight:600;padding:0 6px}.omongan .tombol{margin-top:4px}.tiga{grid-template-columns:repeat(3,1fr)}
+.omongan p{margin:6px 0 0}.omongan{border:1px solid #33231a33;border-radius:10px;margin:12px 0 0;padding:4px 12px 10px}.omongan legend{font-weight:600;padding:0 6px}.omongan .tombol{margin-top:4px}.tiga{grid-template-columns:repeat(3,1fr)}
 .tiga button[aria-pressed=true]{background:#c8402c;color:#fff}.sensor{display:flex;gap:8px;align-items:center}.sensor:has(:disabled){opacity:.55}
 
 /* Menu pembuka */
