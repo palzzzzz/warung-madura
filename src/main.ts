@@ -33,6 +33,16 @@ if (ultra) {
   m.textContent = 'Menyiapkan cahaya dan hujan... (bisa sampai satu menit)';
   m.style.cssText = 'z-index:99;background:#0d1020';
   await ultra.siapkan();
+  // Gambar pertama ditunggu sampai kartu grafis benar-benar selesai. Kalau menu muncul lebih dulu, layar bisa membeku
+  // puluhan detik sesudah Play, dan pernah membuat tab Chrome mati.
+  const gl = perender.getContext() as WebGL2RenderingContext;
+  for (let i = 0; i < 4; i++) {
+    ultra.gambar(i / 30);
+    const tanda = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    while (tanda && !gl.isContextLost() && gl.clientWaitSync(tanda, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((r) => setTimeout(r, 60));
+    gl.deleteSync(tanda);
+  }
 }
 document.getElementById('memuat')!.remove();
 
