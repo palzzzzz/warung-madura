@@ -95,7 +95,7 @@ perender.setAnimationLoop((t) => {
   lalu = t;
   if (manual) return; // uji otomatis menjalankan waktunya sendiri
   // Di belakang menu pembuka warungnya cukup digambar sesekali, supaya siap tanpa membebani laptop.
-  if (game.fase === 'awal' && ++gambarAwal % 20) return;
+  if (game.fase === 'awal' && (++gambarAwal % 20 || (ULTRA && gambarAwal > 40))) return; // Ultra sudah disiapkan sebelum menu muncul
   game.langkah(dt);
   gambar(t / 1000);
 });
