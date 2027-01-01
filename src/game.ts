@@ -95,9 +95,9 @@ export class Game {
     this.ui.saatKeluar = () => this.keluar();
     this.ui.otomatis = () => this.otomatis;
     this.siapkan();
-    this.bukaMenu();
   }
-  private bukaMenu() { this.ui.awal(() => this.mulai(), (ya) => this.suara.bunyiHujan(ya)); }
+  /** Dipanggil main.ts sesudah gambar siap; menu yang muncul lebih dulu bisa diklik sebelum efek Ultra selesai disusun. */
+  bukaMenu() { this.ui.awal(() => this.mulai(), (ya) => this.suara.bunyiHujan(ya)); }
   /** Kembali ke menu pembuka; malam yang sedang berjalan dibuang. */
   keluar() {
     this.fase = 'awal';

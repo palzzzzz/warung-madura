@@ -45,6 +45,7 @@ if (ultra) {
   }
 }
 document.getElementById('memuat')!.remove();
+game.bukaMenu();
 
 // ---------- Mouse dan papan tombol ----------
 game.kunciMouse = (ya) => {
